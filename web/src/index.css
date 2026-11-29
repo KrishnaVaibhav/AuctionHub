@@ -216,10 +216,14 @@
   border-radius: 22px;
   border: 1px solid rgb(41 37 36 / 0.06);
   --card-tint: color-mix(in srgb, var(--color-white) 62%, transparent);
-  --lg-rim-shine: 0.22;
+  /* Bright lit rim with a fine dark edge line, so the glass reads on a light page. */
+  --lg-rim-shine: 0.55;
+  --lg-edge: rgb(41 37 36 / 0.16);
   background-color: var(--card-tint);
-  background-image: var(--lg-rim, none);
+  background-image: var(--lg-glare, none), var(--lg-rim, none);
   background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition: box-shadow 300ms var(--ease-spring, ease);
   --card-frost: 10px;
   -webkit-backdrop-filter: blur(var(--card-frost)) var(--lg-filter, saturate(1.6));
   backdrop-filter: blur(var(--card-frost)) var(--lg-filter, saturate(1.6));
@@ -238,7 +242,33 @@
       0 1px 2px rgb(41 37 36 / 0.04),
       0 14px 36px -20px rgb(41 37 36 / 0.22);
   }
+  /* Under the mouse: a glare and a lit edge that follow the pointer (lib/glass installCardHover). */
+  &[data-lens] {
+    --lg-glare: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 45%, transparent 75%);
+    --lg-edge-light: rgb(251 191 36 / 0.95);
+    --lg-edge-glow: rgb(255 255 255 / 0.9);
+    box-shadow:
+      0 1px 2px rgb(41 37 36 / 0.05),
+      0 22px 48px -22px rgb(41 37 36 / 0.32);
+  }
+  &[data-lens]:where(:not(.absolute, .fixed, .sticky)) {
+    position: relative;
+  }
+  /* The rim lights up where the pointer is: a 1.5px ring, masked to the edge. */
+  &[data-lens]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 0%), var(--lg-edge-light), var(--lg-edge-glow) 40%, rgb(41 37 36 / 0.08) 75%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
   &:where(.dark, .dark *) {
+    --lg-rim-shine: 0.26;
+    --lg-edge: rgb(255 255 255 / 0.1);
     border-color: rgb(255 255 255 / 0.07);
     --card-tint: color-mix(in srgb, var(--color-white) 64%, transparent);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
@@ -246,6 +276,12 @@
   &:where(.dark, .dark *)[data-rim] {
     border-color: transparent;
     box-shadow: 0 14px 36px -20px rgb(0 0 0 / 0.5);
+  }
+  &:where(.dark, .dark *)[data-lens] {
+    --lg-glare: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04) 45%, transparent 75%);
+    --lg-edge-light: rgb(251 191 36 / 0.9);
+    --lg-edge-glow: rgb(255 255 255 / 0.35);
+    box-shadow: 0 22px 48px -20px rgb(0 0 0 / 0.65);
   }
   @media (prefers-reduced-transparency: reduce) {
     -webkit-backdrop-filter: none;
@@ -287,9 +323,9 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(60% 50% at 100% 0%, rgb(251 191 36 / 0.16), transparent 70%),
-      radial-gradient(45% 40% at 0% 30%, rgb(20 184 166 / 0.07), transparent 70%),
-      radial-gradient(50% 45% at 85% 100%, rgb(244 63 94 / 0.07), transparent 70%);
+      radial-gradient(60% 50% at 100% 0%, rgb(251 191 36 / 0.22), transparent 70%),
+      radial-gradient(45% 40% at 0% 30%, rgb(20 184 166 / 0.11), transparent 70%),
+      radial-gradient(50% 45% at 85% 100%, rgb(244 63 94 / 0.1), transparent 70%);
   }
   .dark body::before {
     opacity: 0.55;
