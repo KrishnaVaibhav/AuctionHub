@@ -23,6 +23,23 @@ Steps for Brevo:
 
 Never commit the SMTP key. It lives only in the Supabase dashboard.
 
+### Email alerts (optional)
+
+Winners and deal-chat partners can get an email when a notification stays unread for 2 minutes (at most one
+deal-chat email per person per hour; anyone can turn them off under Account → Privacy & contact). The database sends
+them through Brevo's API every minute (`send_email_alerts()`), and does nothing until these three secrets exist.
+
+1. In Brevo, go to SMTP & API → API Keys and create a key.
+2. In Supabase, open the SQL Editor and run, with your own values:
+   ```sql
+   select vault.create_secret('<brevo api key>', 'brevo_api_key');
+   select vault.create_secret('<verified sender address>', 'email_from');
+   select vault.create_secret('https://<your site>', 'site_url');
+   ```
+3. Win a test lot and leave the notification unread: the email arrives within about 3 minutes.
+
+The key lives only in Supabase Vault. To stop all emails, delete the `brevo_api_key` secret.
+
 ## 2. Backups (encrypted, nightly)
 
 `.github/workflows/backup.yml` runs daily at 02:40 UTC. It can also be started by hand from Actions → backup → Run workflow.

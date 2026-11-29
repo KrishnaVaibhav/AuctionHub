@@ -159,6 +159,7 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
   const [share, setShare] = useState(false);
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [emailAlerts, setEmailAlerts] = useState(true);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -173,6 +174,7 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
           setShare(data.share_contact);
           setPhone(data.phone ?? "");
           setNote(data.note ?? "");
+          setEmailAlerts(data.email_alerts ?? true);
         }
       });
   }, [userId]);
@@ -182,7 +184,7 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
     setBusy(true);
     const { error } = await supabase
       .from("contact_settings")
-      .upsert({ user_id: userId, share_contact: share, phone: phone.trim() || null, note: note.trim() || null });
+      .upsert({ user_id: userId, share_contact: share, phone: phone.trim() || null, note: note.trim() || null, email_alerts: emailAlerts });
     setBusy(false);
     setStatus(error ? errorMessage(error) : "Privacy settings saved");
   }
@@ -207,6 +209,15 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
             </span>
           </span>
           <Toggle checked={share} onChange={(v) => setShare(v)} className="mt-0.5" />
+        </label>
+        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl bg-stone-900/[0.04] p-4 dark:bg-snow/[0.05]">
+          <span>
+            <span className="block text-sm font-semibold">{t("Email me when I win a lot or get a deal message")}</span>
+            <span className="block text-xs text-stone-500">
+              {t("Only if you haven't seen it in the app within a couple of minutes, and at most one deal-chat email an hour.")}
+            </span>
+          </span>
+          <Toggle checked={emailAlerts} onChange={(v) => setEmailAlerts(v)} className="mt-0.5" />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
