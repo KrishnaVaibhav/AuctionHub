@@ -178,7 +178,7 @@ export function Home() {
               {t("Browse auctions")}
               <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
             </button>
-            <Link to="/host" className="btn px-7 py-3.5 text-base bg-snow/10 text-snow ring-1 ring-snow/25 hover:bg-snow/20">
+            <Link viewTransition to="/host" className="btn px-7 py-3.5 text-base bg-snow/10 text-snow ring-1 ring-snow/25 hover:bg-snow/20">
               {t("Host an auction")}
             </Link>
           </div>
@@ -285,7 +285,7 @@ function EmptyState({ tab, counts, onShow }: { tab: Tab; counts: Record<Tab, num
             {t("See {n} upcoming", { n: counts.upcoming })}
           </button>
         )}
-        <Link to="/host" className="btn-accent">
+        <Link viewTransition to="/host" className="btn-accent">
           {t("Host an auction")}
         </Link>
       </div>
@@ -317,7 +317,7 @@ function Cover({ a, className, sizes = "(min-width: 1280px) 25vw, (min-width: 64
 
 function FeaturedCard({ a }: { a: Row }) {
   return (
-    <Link
+    <Link viewTransition
       to={`/a/${a.id}`}
       className="card reveal group grid overflow-hidden transition duration-500 hover:shadow-[0_24px_60px_-24px_rgb(41_37_36/0.35)] md:grid-cols-[1.4fr_1fr]"
     >
@@ -348,7 +348,7 @@ function AuctionCard({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; r
   return (
     <div className="reveal relative" style={{ ["--i" as string]: i % 4 }}>
     {remind && <RemindButton auctionId={a.id} on={remind.on} onChange={remind.set} />}
-    <Link
+    <Link viewTransition
       to={`/a/${a.id}`}
       className="card group h-full flex flex-col overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_48px_-20px_rgb(41_37_36/0.35)]"
     >
@@ -436,7 +436,7 @@ function HeroBoard() {
       <ul>
         {lots.map((l, i) => (
           <li key={l.id} className="enter" style={{ ["--i" as string]: i + 5 }}>
-            <Link to={`/a/${l.auction_id}`} className="flex items-center gap-3 rounded-[20px] px-3 py-2.5 transition hover:bg-white/60 dark:hover:bg-snow/5">
+            <Link viewTransition to={`/a/${l.auction_id}`} className="flex items-center gap-3 rounded-[20px] px-3 py-2.5 transition hover:bg-white/60 dark:hover:bg-snow/5">
               <Cover a={l.auctions} sizes="48px" className="h-12 w-12 shrink-0 rounded-2xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-stone-900">{l.title}</span>
@@ -462,7 +462,7 @@ function HeroBoard() {
         {lots.length === 0 &&
           upcoming.map((a, i) => (
             <li key={a.id} className="enter" style={{ ["--i" as string]: i + 5 }}>
-              <Link to={`/a/${a.id}`} className="flex items-center gap-3 rounded-[20px] px-3 py-2.5 transition hover:bg-white/60 dark:hover:bg-snow/5">
+              <Link viewTransition to={`/a/${a.id}`} className="flex items-center gap-3 rounded-[20px] px-3 py-2.5 transition hover:bg-white/60 dark:hover:bg-snow/5">
                 <Cover a={a} className="h-12 w-12 shrink-0 rounded-2xl" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-stone-900">{a.title}</span>

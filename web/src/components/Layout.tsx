@@ -74,9 +74,9 @@ export function Layout() {
         {t("Skip to content")}
       </a>
       {/* Floating glass navigation: content scrolls underneath it. */}
-      <header className="sticky top-0 z-30 px-3 sm:px-6" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
+      <header className="site-header sticky top-0 z-30 px-3 sm:px-6" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
         <div className="glass mx-auto flex h-14 max-w-page items-center gap-2 rounded-full pr-2 pl-3 sm:pl-4">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+          <Link viewTransition to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
             <img src="/favicon.svg" alt="" className="h-8 w-8" />
             <span>
               Auction<span className="text-brand-600">Hub</span>
@@ -85,7 +85,7 @@ export function Layout() {
 
           <nav className="ml-4 hidden items-center gap-1 md:flex">
             {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>
+              <NavLink viewTransition key={l.to} to={l.to} end={l.end} className={navClass}>
                 {l.label}
               </NavLink>
             ))}
@@ -97,7 +97,7 @@ export function Layout() {
             <ThemeToggle />
             {session ? (
               <>
-                <Link to="/account" className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 transition hover:bg-stone-900/5 dark:hover:bg-snow/5">
+                <Link viewTransition to="/account" className="flex items-center gap-2 rounded-full py-1 pr-3 pl-1 transition hover:bg-stone-900/5 dark:hover:bg-snow/5">
                   <Avatar name={profile?.display_name} url={profile?.avatar_url} size={32} />
                   <span className="max-w-32 truncate text-sm font-medium">{profile?.display_name ?? t("Account")}</span>
                 </Link>
@@ -106,7 +106,7 @@ export function Layout() {
                 </button>
               </>
             ) : (
-              <Link to="/login" className="btn-primary">
+              <Link viewTransition to="/login" className="btn-primary">
                 {t("Sign in")}
               </Link>
             )}
@@ -125,7 +125,7 @@ export function Layout() {
           <div className="glass-thick mx-auto mt-2 max-w-page animate-rise rounded-[28px] p-3 md:hidden">
             {isAdmin && (
               <nav className="mb-3 flex flex-col gap-1 border-b border-stone-900/5 pb-3 dark:border-snow/5">
-                <NavLink to="/admin" className={navClass}>
+                <NavLink viewTransition to="/admin" className={navClass}>
                   {t("Admin")}
                 </NavLink>
               </nav>
@@ -140,7 +140,7 @@ export function Layout() {
                   {t("Sign out")}
                 </button>
               ) : (
-                <Link to="/login" className="btn-primary w-full">
+                <Link viewTransition to="/login" className="btn-primary w-full">
                   {t("Sign in")}
                 </Link>
               )}
@@ -169,12 +169,12 @@ export function Layout() {
       {showTabBar && (
         <nav
           aria-label={t("Main")}
-          className="fixed inset-x-0 bottom-0 z-30 px-3 md:hidden"
+          className="tab-bar fixed inset-x-0 bottom-0 z-30 px-3 md:hidden"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <div className="glass mx-auto flex max-w-md items-stretch justify-around gap-1 rounded-full p-1.5">
             {tabs.map(({ to, label, icon: TabIcon, end }) => (
-              <NavLink
+              <NavLink viewTransition
                 key={to}
                 to={to}
                 end={end}
@@ -202,13 +202,13 @@ export function Layout() {
             <span className="font-semibold text-stone-700">AuctionHub</span> · {t("Live auctions, real-time bidding")}
           </span>
           <span className="flex gap-4">
-            <Link to="/privacy" className="hover:text-stone-900">
+            <Link viewTransition to="/privacy" className="hover:text-stone-900">
               {t("Privacy")}
             </Link>
-            <Link to="/terms" className="hover:text-stone-900">
+            <Link viewTransition to="/terms" className="hover:text-stone-900">
               {t("Terms")}
             </Link>
-            <Link to="/support" className="hover:text-stone-900">
+            <Link viewTransition to="/support" className="hover:text-stone-900">
               {t("Support")}
             </Link>
           </span>

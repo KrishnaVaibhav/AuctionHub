@@ -88,7 +88,7 @@ export function Privacy() {
       <p>Hosts can delete their draft, ended or cancelled auctions at any time, which removes the auction's lots, bids, chat and files.</p>
       <p>
         We keep the rest of your data while your account exists. To delete your account and personal data, open a request at{" "}
-        <Link className="underline" to="/support">
+        <Link viewTransition className="underline" to="/support">
           the support form
         </Link>
         . Bid records tied to completed sales may be kept where needed to resolve disputes.
@@ -103,7 +103,7 @@ export function Privacy() {
       <h2>Contact</h2>
       <p>
         Questions:{" "}
-        <Link className="underline" to="/support">
+        <Link viewTransition className="underline" to="/support">
           the support form
         </Link>
       </p>

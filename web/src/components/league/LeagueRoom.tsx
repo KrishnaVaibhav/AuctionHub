@@ -440,7 +440,8 @@ function OnTheBlock({
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 h-1.5 bg-snow/10">
-          <div className="h-full bg-brand-400 transition-[width] duration-200" style={{ width: `${pct}%` }} />
+          {/* Updates 5 times a second: scale on the GPU instead of re-laying out a width. */}
+          <div className="h-full w-full origin-left bg-brand-400 transition-transform duration-200 ease-linear" style={{ transform: `scaleX(${pct / 100})` }} />
         </div>
       </div>
 
@@ -727,11 +728,11 @@ function Leaderboard({ auction, lots, teams }: { auction: Auction; lots: Lot[]; 
       ))}
       <p className="px-4 py-3 text-xs text-stone-500">
         {fantasy ? "Ranked by match points, captains and vice-captains included" : "Ranked by total player points (set by the host)"}, then purse left.{" "}
-        <Link to={`/league/${auction.id}/season`} className="font-medium text-brand-700 hover:underline">
+        <Link viewTransition to={`/league/${auction.id}/season`} className="font-medium text-brand-700 hover:underline">
           Season table
         </Link>
         {" · "}
-        <Link to="/terms" className="underline">
+        <Link viewTransition to="/terms" className="underline">
           Virtual points only, no real money.
         </Link>
       </p>

@@ -92,6 +92,26 @@ installPress();
 installGlass();
 installTabThumbs();
 
+// Once the first page is up and the browser is idle, fetch the pages people
+// open next, so following a link doesn't wait for a download. Skipped when the
+// user asked to save data.
+const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+if (!connection?.saveData) {
+  // One page per idle moment, so loading them never competes with a tap or a scroll.
+  const queue = [
+    () => import("./pages/AuctionRoom"),
+    () => import("./pages/Login"),
+    () => import("./pages/MyActivity"),
+    () => import("./pages/host/HostDashboard"),
+  ];
+  const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 1500));
+  const next = () => {
+    const load = queue.shift();
+    if (load) void load().finally(() => idle(next));
+  };
+  idle(next);
+}
+
 void initI18n().then(() =>
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

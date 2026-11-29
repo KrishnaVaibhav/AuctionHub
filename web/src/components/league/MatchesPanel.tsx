@@ -40,7 +40,7 @@ export function MatchesPanel({ auction, lots, teams, myTeam, isHost }: { auction
         <p className="text-sm text-stone-500">
           Captains score <strong>{capX}x</strong>, vice-captains <strong>{viceX}x</strong>. Virtual points only.
         </p>
-        <Link to={`/league/${auction.id}/season`} className="btn-ghost">
+        <Link viewTransition to={`/league/${auction.id}/season`} className="btn-ghost">
           <TrophyIcon size={16} aria-hidden="true" />
           Season table
         </Link>

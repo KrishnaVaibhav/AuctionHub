@@ -105,7 +105,7 @@ export function MysteryDrop() {
           </div>
         </div>
       ) : (
-        <Link to={`/a/${m.auction_id}`} className="group mt-3 flex items-center gap-4">
+        <Link viewTransition to={`/a/${m.auction_id}`} className="group mt-3 flex items-center gap-4">
           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-3xl bg-stone-100">
             {m.cover && <img src={publicUrl("lot-media", m.cover)} alt="" className="h-full w-full animate-bump object-cover transition duration-700 group-hover:scale-110" />}
           </div>

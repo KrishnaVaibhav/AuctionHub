@@ -3,6 +3,7 @@ import { ArrowRightIcon, FireIcon, GavelIcon, MegaphoneSimpleIcon, SwordIcon, Ti
 import { serverNow, useServerNow } from "../../lib/clock";
 import { confirmDialog } from "../../lib/confirm";
 import { money, remaining } from "../../lib/format";
+import { useTween } from "../../lib/useTween";
 import { funOn, hypeLevel, showdown, sounds, vibrate, type PulseEvent } from "../../lib/fun";
 import { useProfileNames } from "../../lib/profiles";
 import { errorMessage, supabase } from "../../lib/supabase";
@@ -42,6 +43,10 @@ export function LiveStage({
   onSelect: (lotId: string) => void;
 }) {
   const now = useServerNow(250);
+  // A new bid counts up to its amount instead of jumping (rounded to the currency's cents while moving).
+  const target = Number(lot.current_bid ?? lot.start_price);
+  const tweened = useTween(target, 450, lot.id);
+  const shownPrice = tweened === target ? target : Math.round(tweened * 100) / 100;
   const open = lot.status === "open";
   const live = auction.status === "live" && open;
   const ms = lot.ends_at ? new Date(lot.ends_at).getTime() - now : 0;
@@ -123,7 +128,7 @@ export function LiveStage({
             #{lot.position + 1} · {lot.title}
           </p>
           <p key={String(lot.current_bid)} className="mt-0.5 inline-block origin-left animate-bump rounded-lg font-display text-5xl leading-none font-extrabold tracking-tight tabular-nums sm:text-6xl">
-            {money(lot.current_bid ?? lot.start_price, auction.settings)}
+            {money(shownPrice, auction.settings)}
           </p>
           <p className="mt-1 text-xs text-stone-500 tabular-nums">
             {lot.bid_count > 0 ? t("Bids: {n}", { n: lot.bid_count }) : t("Opening price")}

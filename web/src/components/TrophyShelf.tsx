@@ -30,7 +30,7 @@ export function TrophyShelf({ userId }: { userId: string }) {
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-8">
         {rows.map((r, i) => (
-          <Link key={r.lot_id} to={`/a/${r.auction_id}`} className="card card-hover reveal group overflow-hidden" style={{ ["--i" as string]: i }}>
+          <Link viewTransition key={r.lot_id} to={`/a/${r.auction_id}`} className="card card-hover reveal group overflow-hidden" style={{ ["--i" as string]: i }}>
             <div className="aspect-square bg-stone-100">
               {r.cover ? (
                 <img src={publicUrl("lot-media", r.cover)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />

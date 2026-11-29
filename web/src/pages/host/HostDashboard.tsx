@@ -101,7 +101,7 @@ export function HostDashboard() {
           <h1 className="page-title">Host dashboard</h1>
           <p className="page-sub">Your auctions, what needs you next, and how they went.</p>
         </div>
-        <Link to="/host/new" className="btn-accent px-5 py-2.5 text-base">
+        <Link viewTransition to="/host/new" className="btn-accent px-5 py-2.5 text-base">
           <PlusIcon size={18} weight="bold" aria-hidden="true" />
           New auction
         </Link>
@@ -217,7 +217,7 @@ function AuctionCard({ a, i, cohost, onDuplicate, onDelete }: { a: Row; i: numbe
 
   return (
     <article className="reveal card group flex flex-col overflow-hidden" style={{ ["--i" as string]: i % 4 }}>
-      <Link to={primary.to} className="relative block aspect-[16/7] overflow-hidden" tabIndex={-1} aria-hidden="true">
+      <Link viewTransition to={primary.to} className="relative block aspect-[16/7] overflow-hidden" tabIndex={-1} aria-hidden="true">
         {a.cover_url ? (
           <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url, a.cover_thumb_url, 960, 2400)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" decoding="async" alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
         ) : (
@@ -234,14 +234,14 @@ function AuctionCard({ a, i, cohost, onDuplicate, onDelete }: { a: Row; i: numbe
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="line-clamp-2 text-lg leading-snug font-semibold">
-          <Link to={primary.to} className="hover:underline">
+          <Link viewTransition to={primary.to} className="hover:underline">
             {a.title}
           </Link>
         </h3>
         <p className="text-sm text-stone-600">{facts}</p>
         {next && <span className={`chip self-start ${next.tone}`}>{next.hint}</span>}
         <div className="mt-auto flex items-center gap-2 pt-2">
-          <Link to={primary.to} className={`${primary.cls} flex-1`}>
+          <Link viewTransition to={primary.to} className={`${primary.cls} flex-1`}>
             {primary.label}
           </Link>
           {!cohost && (
@@ -259,11 +259,11 @@ function AuctionCard({ a, i, cohost, onDuplicate, onDelete }: { a: Row; i: numbe
           )}
           {cohost &&
             (primary.to === `/a/${a.id}` ? (
-              <Link to={`/host/a/${a.id}`} className="btn-ghost">
+              <Link viewTransition to={`/host/a/${a.id}`} className="btn-ghost">
                 Manage
               </Link>
             ) : (
-              <Link to={`/a/${a.id}`} className="btn-ghost">
+              <Link viewTransition to={`/a/${a.id}`} className="btn-ghost">
                 Open room
               </Link>
             ))}
@@ -283,7 +283,7 @@ function FirstAuction() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {TEMPLATES.map((t) => (
-          <Link key={t.key} to={`/host/new?format=${t.key}`} className="choice block p-4">
+          <Link viewTransition key={t.key} to={`/host/new?format=${t.key}`} className="choice block p-4">
             <span className="block font-semibold">{t.title}</span>
             <span className="mt-0.5 block text-sm text-stone-600">{t.blurb}</span>
           </Link>

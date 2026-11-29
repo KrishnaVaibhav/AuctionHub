@@ -76,7 +76,7 @@ export function Account() {
             <p className="truncate font-display text-xl font-extrabold tracking-tight">{profile.display_name}</p>
             <p className="truncate text-sm text-stone-500">
               {profile.username && (
-                <Link to={`/u/${profile.username}`} className="font-medium text-brand-700 hover:underline">
+                <Link viewTransition to={`/u/${profile.username}`} className="font-medium text-brand-700 hover:underline">
                   @{profile.username}
                 </Link>
               )}{" "}

@@ -73,7 +73,7 @@ export function SeasonTable() {
         </div>
         <div className="enter flex gap-2" style={{ ["--i" as string]: 1 }}>
           {latest && (
-            <Link to={`/a/${latest.auction_id}`} className="btn-glass">
+            <Link viewTransition to={`/a/${latest.auction_id}`} className="btn-glass">
               {t("Open latest season")}
             </Link>
           )}
@@ -112,7 +112,7 @@ export function SeasonTable() {
                 <th className="px-4 py-2.5">{t("Team")}</th>
                 {data.seasons.map((s) => (
                   <th key={s.auction_id} className="px-4 py-2.5 text-right">
-                    <Link to={`/a/${s.auction_id}`} className="hover:text-stone-900">
+                    <Link viewTransition to={`/a/${s.auction_id}`} className="hover:text-stone-900">
                       S{s.season}
                     </Link>
                   </th>

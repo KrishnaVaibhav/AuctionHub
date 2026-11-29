@@ -141,7 +141,7 @@ function AuctionEditorInner() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/host" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+        <Link viewTransition to="/host" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
           <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
           Dashboard
         </Link>
@@ -153,7 +153,7 @@ function AuctionEditorInner() {
       <div className="-mt-2 flex flex-wrap items-end justify-between gap-4">
         <h1 className="page-title min-w-0 break-words">{auction.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/a/${auction.id}`} className={live ? "btn-accent" : "btn-ghost"}>
+          <Link viewTransition to={`/a/${auction.id}`} className={live ? "btn-accent" : "btn-ghost"}>
             {live ? "Run the room" : "Open room"}
           </Link>
           {role.canRun && auction.status === "draft" && (

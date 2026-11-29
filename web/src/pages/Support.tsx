@@ -45,7 +45,7 @@ export function Support() {
         <p className="mt-2 text-sm text-stone-500">
           {session ? "We'll follow up on your account if needed." : contact ? "We'll reply using the contact you gave." : "We read every message."}
         </p>
-        <Link to="/" className="btn-primary mt-6">
+        <Link viewTransition to="/" className="btn-primary mt-6">
           Back to auctions
         </Link>
       </div>

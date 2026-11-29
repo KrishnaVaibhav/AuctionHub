@@ -158,7 +158,7 @@ export function BidReplay({ auction, lots, media }: { auction: Auction; lots: Lo
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 h-1.5 bg-snow/10">
-          <div className="h-full bg-brand-400 transition-[width] duration-300" style={{ width: `${(index / bids.length) * 100}%` }} />
+          <div className="h-full w-full origin-left bg-brand-400 transition-transform duration-300 ease-linear" style={{ transform: `scaleX(${index / bids.length})` }} />
         </div>
       </div>
 

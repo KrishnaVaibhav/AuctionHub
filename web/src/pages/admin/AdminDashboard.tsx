@@ -501,7 +501,7 @@ function UserDetail({ userId, onClose, onChanged }: { userId: string; onClose: (
         </Section>
         <Section title={`Auctions hosted (${list("auctions").length})`}>
           {list("auctions").map((a) => (
-            <Link key={String(a.id)} to={`/a/${a.id}`} className="flex justify-between py-1 text-sm hover:underline">
+            <Link viewTransition key={String(a.id)} to={`/a/${a.id}`} className="flex justify-between py-1 text-sm hover:underline">
               <span>{String(a.title)}</span>
               <span className="text-xs text-stone-500">
                 {String(a.status)} · {String(a.mode)} · {String(a.visibility)}
@@ -655,7 +655,7 @@ function Auctions() {
             {(data ?? []).map((a) => (
               <tr key={a.id}>
                 <td className="px-4 py-2.5">
-                  <Link to={`/a/${a.id}`} className="font-medium hover:underline">
+                  <Link viewTransition to={`/a/${a.id}`} className="font-medium hover:underline">
                     {a.title}
                   </Link>
                   <p className="text-xs text-stone-500">
@@ -746,7 +746,7 @@ function Activity() {
                 {r.summary}
               </p>
               {r.auction_id && (
-                <Link to={`/a/${r.auction_id}`} className="text-xs text-sky-700 hover:underline">
+                <Link viewTransition to={`/a/${r.auction_id}`} className="text-xs text-sky-700 hover:underline">
                   open auction
                 </Link>
               )}

@@ -22,7 +22,7 @@ export function HostLine({ hostId, category }: { hostId: string; category: strin
   if (!host) return null;
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-      <Link to={`/u/${host.username}`} className="flex items-center gap-2 hover:underline">
+      <Link viewTransition to={`/u/${host.username}`} className="flex items-center gap-2 hover:underline">
         <Avatar name={host.display_name} url={host.avatar_url} size={24} />
         <span>
           Hosted by <strong>{host.display_name}</strong>
