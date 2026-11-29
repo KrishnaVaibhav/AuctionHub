@@ -63,7 +63,6 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      onKeyDown={key}
       className={`seg ${className}`}
       style={{ "--seg-w": `${width}px`, "--seg-i": index } as CSSProperties}
     >
@@ -78,6 +77,7 @@ export function Segmented<T extends string>({
           aria-checked={i === index}
           tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(item.value)}
+          onKeyDown={key}
           className="seg-item"
         >
           {item.label}
