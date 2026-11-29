@@ -10,7 +10,6 @@ import { minNextBid } from "../lib/bidding";
 import { useCloseDue } from "../lib/useCloseDue";
 import { useQuickBid, type QuickBidState } from "../lib/useQuickBid";
 import { useProfileNames } from "../lib/profiles";
-import { thumbUrl } from "../lib/media";
 import type { Auction, Lot, LotMedia } from "../lib/types";
 import { AuctionBadge, LotBadge } from "../components/StatusBadge";
 import { BidPanel } from "../components/BidPanel";
@@ -40,6 +39,7 @@ import { WatchParty } from "../components/live/WatchParty";
 import { HostRoomControls } from "../components/live/HostRoomControls";
 import { usePageTitle } from "../lib/usePageTitle";
 import { useOnline } from "../lib/useOnline";
+import { MediaThumb } from "../components/MediaThumb";
 
 type Tab = "lot" | "lots" | "bids" | "results" | "games" | "party" | "replay" | "chat";
 
@@ -436,7 +436,7 @@ function LotGrid({
   return (
     <div className="grid animate-rise gap-3 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5">
       {lots.map((l) => {
-        const cover = media.get(l.id)?.find((m) => m.kind === "image");
+        const cover = media.get(l.id)?.[0];
         const mine = userId != null && l.current_winner_id === userId;
         const leader = mine ? t("You") : l.current_winner_id ? names.get(l.current_winner_id) : null;
         const biddable = auction.status === "live" && l.status === "open" && l.sale_type === "english" && userId != null && !isTeam;
@@ -447,7 +447,7 @@ function LotGrid({
             <button type="button" onClick={() => onOpen(l.id)} className="absolute inset-0 rounded-[inherit]" aria-label={t("Open lot #{n}: {title}", { n: l.position + 1, title: l.title })} />
             <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-stone-100">
               {cover ? (
-                <img src={thumbUrl(cover)} alt="" className="h-full w-full object-cover transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" loading="lazy" />
+                <MediaThumb media={cover} className="h-full w-full transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" />
               ) : (
                 <div className="flex h-full items-center justify-center font-mono text-xs text-stone-500">#{l.position + 1}</div>
               )}

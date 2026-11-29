@@ -5,6 +5,8 @@ import { uploadMedia } from "../../lib/media";
 import { planPhotos, runLimited, titleFromGroup, type PhotoPlan, type Target } from "../../lib/bulkPhotos";
 import type { Auction, Lot, LotMedia } from "../../lib/types";
 import { bulkSaleType } from "../../lib/saleTypes";
+import { LOT_MEDIA_ACCEPT, mediaFiles } from "../../lib/media";
+import { DropZone } from "../../components/DropZone";
 
 const MAX_FILES = 300;
 
@@ -30,7 +32,7 @@ export function BulkPhotos({
   const league = auction.mode === "league";
   const noun = league ? "player" : "lot";
 
-  function choose(files: FileList | null) {
+  function choose(files: FileList | File[] | null) {
     setMsg(null);
     setFailed([]);
     const list = Array.from(files ?? []);
@@ -128,7 +130,8 @@ export function BulkPhotos({
   };
 
   return (
-    <div className="card space-y-4 border-dashed p-5">
+    <DropZone disabled={progress !== null} label="Drop photos and videos to match them to lots" onFiles={(list) => choose(mediaFiles(list))} className="card">
+    <div className="space-y-4 border-dashed p-5">
       <div className="flex flex-wrap items-start gap-3">
         <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
           <ImagesIcon size={22} aria-hidden="true" />
@@ -145,7 +148,7 @@ export function BulkPhotos({
           <input
             type="file"
             multiple
-            accept="image/*,video/mp4,video/webm"
+            accept={LOT_MEDIA_ACCEPT}
             className="sr-only"
             disabled={progress !== null}
             onChange={(e) => {
@@ -226,5 +229,6 @@ export function BulkPhotos({
         </ul>
       )}
     </div>
+    </DropZone>
   );
 }

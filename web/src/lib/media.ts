@@ -8,6 +8,34 @@ export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 export type Bucket = "lot-media" | "auction-branding" | "avatars";
 
+/** What file pickers offer for lot media: every photo and video format (some only by extension on Windows). */
+export const LOT_MEDIA_ACCEPT = "image/*,video/*,.heic,.heif,.avif,.mov,.m4v,.webm,.ogv";
+export const IMAGE_ACCEPT = "image/*,.heic,.heif,.avif";
+
+// Videos are stored as they are, so only formats browsers can play are kept.
+const VIDEO_TYPES: Record<string, string> = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", ogv: "video/ogg", ogg: "video/ogg" };
+const IMAGE_EXT = /^(jpe?g|png|webp|gif|avif|bmp|heic|heif|tiff?|svg|ico)$/;
+// Kept as uploaded (animation, vector); everything else becomes WebP.
+const KEEP_AS_IS = new Set(["image/gif", "image/svg+xml"]);
+// Upload limits per bucket for files stored unconverted (GIF, SVG).
+const RAW_LIMIT: Record<Bucket, number> = { "lot-media": 50 * 1024 * 1024, "auction-branding": 5 * 1024 * 1024, avatars: 2 * 1024 * 1024 };
+
+/** The file's type, from the browser or (when it gives none, as Windows often does for .mov or .heic) its extension. */
+export function mediaType(file: File): { kind: "image" | "video" | null; type: string; ext: string } {
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const type = file.type || (VIDEO_TYPES[ext] ?? (IMAGE_EXT.test(ext) ? `image/${ext === "jpg" ? "jpeg" : ext}` : ""));
+  const kind = type.startsWith("image/") ? "image" : type.startsWith("video/") ? "video" : null;
+  return { kind, type, ext };
+}
+
+/** Files from a drop or picker that are photos or videos (folders and documents are skipped). */
+export function mediaFiles(list: FileList | File[] | null | undefined, imagesOnly = false): File[] {
+  return Array.from(list ?? []).filter((f) => {
+    const kind = mediaType(f).kind;
+    return kind === "image" || (!imagesOnly && kind === "video");
+  });
+}
+
 export function publicUrl(bucket: Bucket, path: string): string {
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
@@ -23,32 +51,48 @@ export async function uploadMedia(
   file: File,
   opts: { maxSide?: number; maxMB?: number; thumbSide?: number } = {},
 ): Promise<{ path: string; kind: "image" | "video"; url: string; thumbPath: string | null; thumbUrl: string | null }> {
-  const isImage = file.type.startsWith("image/");
-  const isVideo = file.type.startsWith("video/");
-  if (!isImage && !isVideo) throw new Error("Only images and videos are allowed");
+  const info = mediaType(file);
+  const isImage = info.kind === "image";
+  const isVideo = info.kind === "video";
+  if (!isImage && !isVideo) throw new Error(`${file.name}: only photos and videos can be uploaded`);
   if (isVideo && bucket !== "lot-media") throw new Error("Videos are only allowed on lots");
+  if (isVideo && !Object.values(VIDEO_TYPES).includes(info.type)) {
+    throw new Error(`${file.name}: this video format can't play in browsers. Use MP4, MOV or WebM.`);
+  }
   if (isImage && file.size > MAX_IMAGE_BYTES) throw new Error("Image is too large (max 20 MB)");
   if (isVideo && file.size > MAX_VIDEO_BYTES) throw new Error("Video is too large (max 50 MB)");
+  // SVG stays vector only for covers; elsewhere it is drawn into a WebP like any photo.
+  const keep = KEEP_AS_IS.has(info.type) && (info.type !== "image/svg+xml" || bucket === "auction-branding");
+  if (isImage && keep && file.size > RAW_LIMIT[bucket]) {
+    throw new Error(`${file.name} is too large (max ${RAW_LIMIT[bucket] / 1024 / 1024} MB for an animated GIF here)`);
+  }
 
   let body: Blob = file;
   let thumb: Blob | null = null;
-  let ext = file.name.split(".").pop()?.toLowerCase() || "bin";
-  let contentType = file.type;
+  let ext = isVideo ? (info.ext === "m4v" ? "mp4" : info.ext === "ogg" ? "ogv" : info.ext) || "mp4" : info.ext || "bin";
+  let contentType = info.type;
 
-  if (isImage && file.type !== "image/gif" && file.type !== "image/svg+xml") {
+  if (isImage && !keep) {
     // Loaded on the first upload only: most visitors never upload anything.
     const { default: imageCompression } = await import("browser-image-compression");
-    body = await imageCompression(file, {
+    // Any format this browser can draw (JPEG, PNG, WebP, AVIF, BMP; HEIC in Safari) becomes WebP.
+    const readable = (err: unknown) =>
+      new Error(`${file.name}: this browser can't read this photo format${/heic|heif|tiff?/.test(info.ext) ? ` (${info.ext.toUpperCase()})` : ""}. Save it as JPEG or PNG and try again.`, { cause: err });
+    // Windows often leaves the type empty: give the compressor the one read from the extension.
+    const source = file.type ? file : new File([file], file.name, { type: info.type });
+    body = await imageCompression(source, {
       maxWidthOrHeight: opts.maxSide ?? 1600,
       maxSizeMB: opts.maxMB ?? 0.4,
       fileType: "image/webp",
       useWebWorker: true,
       // The worker runs from a blob: URL, so it needs an absolute address.
       libURL: new URL(compressorScript, window.location.href).href,
+    }).catch((err: unknown) => {
+      throw readable(err);
     });
     // A small copy for lists (cards, grids, strips): about a tenth of the bytes.
     if (opts.thumbSide) {
-      thumb = await imageCompression(file, {
+      thumb = await imageCompression(source, {
         maxWidthOrHeight: opts.thumbSide,
         maxSizeMB: 0.05,
         fileType: "image/webp",

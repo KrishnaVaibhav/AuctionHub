@@ -7,7 +7,7 @@ import { auctionRole, useAuctionRoom } from "../../lib/useAuctionRoom";
 import { dateTime, formatIncrements, fromLocalInput, money, parseIncrements, toLocalInput } from "../../lib/format";
 import { DURATIONS, INCREMENT_PRESETS, SNIPE_WINDOWS, durationLabel } from "../../lib/templates";
 import { SALE_TYPES, type SaleType } from "../../lib/saleTypes";
-import { uploadMedia } from "../../lib/media";
+import { uploadMedia, IMAGE_ACCEPT, mediaFiles } from "../../lib/media";
 import { DEFAULT_INCREMENTS } from "../../lib/bidding";
 import { LEAGUE_DEFAULTS, LEAGUE_INCREMENTS } from "../../lib/useLeagueTeams";
 import type { Auction, AuctionSettings } from "../../lib/types";
@@ -26,6 +26,7 @@ import { Toggle } from "../../components/Glass";
 import { Menu } from "../../components/Menu";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
+import { DropZone } from "../../components/DropZone";
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "PTS"];
 
@@ -686,7 +687,14 @@ function AuctionForm({
               </div>
             </div>
           </div>
-          <div>
+          <DropZone
+            disabled={busy}
+            label="Drop a picture to use it as the cover"
+            onFiles={(list) => {
+              const [first] = mediaFiles(list, true);
+              if (first) void cover(first);
+            }}
+          >
             <p className="label">Cover image</p>
             <div className="aspect-[16/9] overflow-hidden rounded-2xl bg-stone-900/[0.05] dark:bg-snow/[0.05]">
               {auction.cover_url ? (
@@ -697,10 +705,10 @@ function AuctionForm({
             </div>
             <label className="btn-ghost mt-3 w-full cursor-pointer">
               {auction.cover_url ? "Change cover" : "Upload cover"}
-              <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && void cover(e.target.files[0])} />
+              <input type="file" accept={IMAGE_ACCEPT} className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && void cover(e.target.files[0])} />
             </label>
-            <Hint>Saved straight away. Wide pictures (16:9) look best.</Hint>
-          </div>
+            <Hint>Saved straight away. Drag a picture here or upload one; GIFs stay animated. Wide pictures (16:9) look best.</Hint>
+          </DropZone>
         </div>
 
         <div>
