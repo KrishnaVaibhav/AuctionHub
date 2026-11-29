@@ -242,12 +242,29 @@
       0 1px 2px rgb(41 37 36 / 0.04),
       0 14px 36px -20px rgb(41 37 36 / 0.22);
   }
-  /* Under the mouse: a glare that follows the pointer (lib/glass installCardHover). */
+  /* Under the mouse: a glare and a lit edge that follow the pointer (lib/glass installCardHover). */
   &[data-lens] {
     --lg-glare: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 45%, transparent 75%);
+    --lg-edge-light: rgb(251 191 36 / 0.95);
+    --lg-edge-glow: rgb(255 255 255 / 0.9);
     box-shadow:
       0 1px 2px rgb(41 37 36 / 0.05),
       0 22px 48px -22px rgb(41 37 36 / 0.32);
+  }
+  &[data-lens]:where(:not(.absolute, .fixed, .sticky)) {
+    position: relative;
+  }
+  /* The rim lights up where the pointer is: a 1.5px ring, masked to the edge. */
+  &[data-lens]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 0%), var(--lg-edge-light), var(--lg-edge-glow) 40%, rgb(41 37 36 / 0.08) 75%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
   &:where(.dark, .dark *) {
     --lg-rim-shine: 0.26;
@@ -262,6 +279,8 @@
   }
   &:where(.dark, .dark *)[data-lens] {
     --lg-glare: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04) 45%, transparent 75%);
+    --lg-edge-light: rgb(251 191 36 / 0.9);
+    --lg-edge-glow: rgb(255 255 255 / 0.35);
     box-shadow: 0 22px 48px -20px rgb(0 0 0 / 0.65);
   }
   @media (prefers-reduced-transparency: reduce) {
