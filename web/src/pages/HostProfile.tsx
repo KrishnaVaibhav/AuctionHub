@@ -87,7 +87,7 @@ export function HostProfile() {
 
   return (
     <div className="space-y-6">
-      <div className="aurora flex flex-wrap items-center gap-5 rounded-[32px] border border-white/60 p-6 sm:p-8 dark:border-snow/[0.06]">
+      <div className="aurora band flex flex-wrap items-center gap-5 rounded-[28px] p-6 sm:p-8">
         <Avatar name={profile.display_name} url={profile.avatar_url} size={88} />
         <div className="min-w-0 flex-1">
           <h1 className="page-title">{profile.display_name}</h1>

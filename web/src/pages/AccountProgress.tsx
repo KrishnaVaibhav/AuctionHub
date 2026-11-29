@@ -8,7 +8,7 @@ import { shareCard } from "../lib/shareCard";
 import { badgeInfo } from "../lib/fun";
 import { CATEGORIES } from "../lib/categories";
 import { BadgeGrid, LevelBar } from "../components/Progress";
-import { Toggle } from "../components/Glass";
+import { Toggle } from "../components/Controls";
 
 interface Me {
   xp: number;

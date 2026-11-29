@@ -176,7 +176,7 @@ function AuctionRoomInner() {
       {/* Header */}
       {/* While live, the header steps back so the live stage below leads. */}
       <div
-        className={`aurora flex flex-col gap-4 rounded-[32px] border border-white/60 lg:flex-row lg:items-start lg:justify-between dark:border-snow/[0.06] ${
+        className={`aurora band flex flex-col gap-4 rounded-[28px] lg:flex-row lg:items-start lg:justify-between ${
           live ? "p-4 sm:p-5" : "p-5 sm:p-7"
         }`}
       >

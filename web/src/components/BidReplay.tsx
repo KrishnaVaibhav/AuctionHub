@@ -6,7 +6,7 @@ import { useProfileNames } from "../lib/profiles";
 import { t } from "../lib/i18n";
 import { publicUrl } from "../lib/media";
 import type { Auction, Lot, LotMedia } from "../lib/types";
-import { Segmented } from "./Glass";
+import { Segmented } from "./Controls";
 
 interface ReplayBid {
   id: number;

@@ -3,7 +3,7 @@ import { supabase, errorMessage } from "../../lib/supabase";
 import { useProfileNames } from "../../lib/profiles";
 import type { Auction } from "../../lib/types";
 import type { StaffRow } from "../../lib/useAuctionRoom";
-import { Toggle } from "../../components/Glass";
+import { Toggle } from "../../components/Controls";
 
 /**
  * Owner adds people by username. Everyone added moderates chat and sees the

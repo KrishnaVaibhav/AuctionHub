@@ -4,7 +4,7 @@ import { supabase, errorMessage } from "../../lib/supabase";
 import { serverNow } from "../../lib/clock";
 import { FEATURES, funOn, type FeatureKey } from "../../lib/fun";
 import type { Auction, Lot } from "../../lib/types";
-import { Toggle } from "../Glass";
+import { Toggle } from "../Controls";
 import { ModalPanel } from "../ModalPanel";
 
 /** Everything the host can change mid-auction, in one sheet. */

@@ -59,7 +59,7 @@ export function Layout() {
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-3.5 py-2 text-sm font-medium transition duration-300 ${
       isActive
-        ? "bg-white/90 text-stone-900 shadow-[0_1px_3px_rgb(41_37_36/0.14)] dark:bg-snow/10"
+        ? "bg-stone-900 text-white dark:text-stone-50"
         : "text-stone-600 hover:bg-stone-900/5 hover:text-stone-900 dark:hover:bg-snow/5"
     }`;
 
@@ -73,7 +73,7 @@ export function Layout() {
       >
         {t("Skip to content")}
       </a>
-      {/* Floating glass navigation: content scrolls underneath it. */}
+      {/* Floating navigation: a raised paper bar; content scrolls underneath it. */}
       <header className="site-header sticky top-0 z-30 px-3 sm:px-6" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
         <div className="glass mx-auto flex h-14 max-w-page items-center gap-2 rounded-full pr-2 pl-3 sm:pl-4">
           <Link viewTransition to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">

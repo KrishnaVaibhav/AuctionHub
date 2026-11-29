@@ -11,7 +11,7 @@ import { NotFound } from "../NotFound";
 import { SafetyTab } from "./SafetyTab";
 import type { AuctionStatus } from "../../lib/types";
 import { confirmDialog } from "../../lib/confirm";
-import { Segmented } from "../../components/Glass";
+import { Segmented } from "../../components/Controls";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 import { ModalPanel } from "../../components/ModalPanel";
