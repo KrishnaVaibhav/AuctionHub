@@ -223,7 +223,25 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
     dutchFloor: "",
     dutchInterval: "60",
   };
-  const [v, setV] = useState<LotFields>(empty);
+  // A half-typed lot survives a reload or a look at another page (photos have to be picked again).
+  const draftKey = `lot-draft:${auction.id}`;
+  const [v, setV] = useState<LotFields>(() => {
+    try {
+      const saved = sessionStorage.getItem(draftKey);
+      return saved ? { ...empty, ...(JSON.parse(saved) as Partial<LotFields>) } : empty;
+    } catch {
+      return empty;
+    }
+  });
+  useEffect(() => {
+    try {
+      if (JSON.stringify(v) === JSON.stringify(empty)) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, JSON.stringify(v));
+    } catch {
+      /* storage blocked: nothing to keep */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `empty` is rebuilt every render; only the fields matter
+  }, [v, draftKey]);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -443,20 +461,64 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
   const removeLot = async () => {
     if (!(await confirmDialog({ title: `Delete "${lot.title}"?`, body: "Its photos are removed too.", confirmLabel: "Delete lot", danger: true }))) return;
     void run(async () => {
-      await Promise.all(media.map((m) => deleteMedia("lot-media", m.path).catch(() => undefined)));
+      await Promise.all(media.map((m) => deleteMedia("lot-media", m.path, m.thumb_path).catch(() => undefined)));
       const { error } = await supabase.from("lots").delete().eq("id", lot.id);
       if (error) throw error;
     });
   };
 
+  // One file that can't be read doesn't stop the rest; the ones that failed are named.
   const upload = (files: FileList | File[]) =>
     run(async () => {
       let pos = media.length;
+      const failed: string[] = [];
       for (const file of Array.from(files)) {
-        const up = await uploadMedia("lot-media", `${auction.id}/${lot.id}`, file, { thumbSide: 480 });
-        const { error } = await supabase.from("lot_media").insert({ lot_id: lot.id, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position: pos++ });
-        if (error) throw error;
+        try {
+          const up = await uploadMedia("lot-media", `${auction.id}/${lot.id}`, file, { thumbSide: 480 });
+          const { error } = await supabase.from("lot_media").insert({ lot_id: lot.id, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position: pos++ });
+          if (error) throw error;
+        } catch (err) {
+          failed.push(errorMessage(err));
+        }
       }
+      if (failed.length) throw new Error(failed.join(" · "));
+    });
+
+  // The first item is the cover: order is saved for every item at once.
+  const reorder = (ids: string[]) =>
+    run(async () => {
+      const { error } = await supabase.rpc("reorder_lot_media", { p_lot_id: lot.id, p_media_ids: ids });
+      if (error) throw error;
+    });
+  const ids = media.map((m) => m.id);
+  const makeCover = (id: string) => void reorder([id, ...ids.filter((x) => x !== id)]);
+  const shift = (i: number, dir: -1 | 1) => {
+    const next = ids.slice();
+    [next[i], next[i + dir]] = [next[i + dir], next[i]];
+    void reorder(next);
+  };
+
+  // A new lot with the same details and rules, at the end (photos stay with the original).
+  const copyLot = () =>
+    run(async () => {
+      const { data: reserve } = await supabase.from("lot_reserves").select("reserve_price").eq("lot_id", lot.id).maybeSingle();
+      const { data, error } = await supabase
+        .from("lots")
+        .insert({
+          auction_id: auction.id,
+          position: total,
+          title: `${lot.title} (copy)`.slice(0, 120),
+          description: lot.description,
+          start_price: lot.start_price,
+          buy_now_price: lot.buy_now_price,
+          custom_fields: lot.custom_fields,
+          sale_type: lot.sale_type,
+          sale_settings: lot.sale_settings ?? {},
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      if (reserve) await saveReserve(data.id, Number(reserve.reserve_price));
     });
 
   const removeMedia = (m: LotMedia) =>
@@ -509,6 +571,11 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
             {open ? "Done" : editable ? "Edit" : "Photos"}
           </button>
           {editable && (
+            <button className="btn-ghost" disabled={busy} onClick={() => void copyLot()} aria-label={`Copy ${lot.title} as a new lot`} title="Copy as a new lot">
+              Copy
+            </button>
+          )}
+          {editable && (
             <button className="btn-ghost text-red-600" disabled={busy} onClick={() => void removeLot()} aria-label={`Delete ${lot.title}`}>
               Delete
             </button>
@@ -528,9 +595,36 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
           >
             <p className="label">Photos and video</p>
             <div className="flex flex-wrap items-center gap-2">
-              {media.map((m) => (
+              {media.map((m, i) => (
                 <div key={m.id} className="group relative h-20 w-20 overflow-hidden rounded-2xl bg-stone-100">
                   <MediaThumb media={m} className="h-full w-full" />
+                  {i === 0 ? (
+                    <span className="absolute bottom-1 left-1 rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-ink">Cover</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="absolute bottom-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-snow transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
+                      onClick={() => makeCover(m.id)}
+                      disabled={busy}
+                      aria-label="Use as the cover"
+                    >
+                      Make cover
+                    </button>
+                  )}
+                  {media.length > 1 && (
+                    <span className="absolute top-1 left-1 flex gap-0.5 transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [&:focus-within]:opacity-100">
+                      {i > 0 && (
+                        <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-snow" onClick={() => shift(i, -1)} disabled={busy} aria-label="Move earlier">
+                          &larr;
+                        </button>
+                      )}
+                      {i < media.length - 1 && (
+                        <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-snow" onClick={() => shift(i, 1)} disabled={busy} aria-label="Move later">
+                          &rarr;
+                        </button>
+                      )}
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-sm text-snow transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
@@ -559,7 +653,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
               </label>
             </div>
             <p className="mt-1 text-xs text-stone-500">
-              {media.length > 0 ? "The first one is the cover bidders see. " : ""}Drag photos or videos here, or tap Add.
+              {media.length > 1 ? "The cover is what bidders see first: pick one with Make cover, or use the arrows to reorder. " : ""}Drag photos or videos here, or tap Add.
             </p>
           </DropZone>
 
