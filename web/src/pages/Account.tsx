@@ -10,6 +10,7 @@ import { AccountProgress } from "./AccountProgress";
 import { Toggle } from "../components/Glass";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
+import { confirmDialog } from "../lib/confirm";
 
 export function Account() {
   usePageTitle(t("Account"));
@@ -143,6 +144,8 @@ export function Account() {
 
       <ContactPrivacy userId={profile.id} email={session.user.email ?? ""} />
 
+      <YourData />
+
       <div className="group-list">
         <button className="group-row w-full justify-center text-sm font-semibold text-red-600 transition hover:bg-red-50" onClick={() => void signOut()}>
           Sign out
@@ -156,6 +159,7 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
   const [share, setShare] = useState(false);
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [emailAlerts, setEmailAlerts] = useState(true);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -170,6 +174,7 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
           setShare(data.share_contact);
           setPhone(data.phone ?? "");
           setNote(data.note ?? "");
+          setEmailAlerts(data.email_alerts ?? true);
         }
       });
   }, [userId]);
@@ -179,7 +184,7 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
     setBusy(true);
     const { error } = await supabase
       .from("contact_settings")
-      .upsert({ user_id: userId, share_contact: share, phone: phone.trim() || null, note: note.trim() || null });
+      .upsert({ user_id: userId, share_contact: share, phone: phone.trim() || null, note: note.trim() || null, email_alerts: emailAlerts });
     setBusy(false);
     setStatus(error ? errorMessage(error) : "Privacy settings saved");
   }
@@ -205,6 +210,15 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
           </span>
           <Toggle checked={share} onChange={(v) => setShare(v)} className="mt-0.5" />
         </label>
+        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl bg-stone-900/[0.04] p-4 dark:bg-snow/[0.05]">
+          <span>
+            <span className="block text-sm font-semibold">{t("Email me when I win a lot or get a deal message")}</span>
+            <span className="block text-xs text-stone-500">
+              {t("Only if you haven't seen it in the app within a couple of minutes, and at most one deal-chat email an hour.")}
+            </span>
+          </span>
+          <Toggle checked={emailAlerts} onChange={(v) => setEmailAlerts(v)} className="mt-0.5" />
+        </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="ph">
@@ -224,6 +238,65 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
           Save privacy settings
         </button>
       </form>
+    </section>
+  );
+}
+
+/** Download everything AuctionHub holds about you, or delete the account (privacy law: access and erasure). */
+function YourData() {
+  const [busy, setBusy] = useState<"export" | "delete" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function download() {
+    setBusy("export");
+    setError(null);
+    const { data, error } = await supabase.rpc("export_my_data");
+    setBusy(null);
+    if (error) return setError(errorMessage(error));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = `auctionhub-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async function remove() {
+    const ok = await confirmDialog({
+      title: t("Delete your account?"),
+      body: t(
+        "Your profile, contact details, messages, watchlist and notifications are deleted and you are signed out. Bids, sales and ratings stay for the other people involved, shown as \"Deleted user\". This can't be undone.",
+      ),
+      confirmLabel: t("Delete my account"),
+      danger: true,
+    });
+    if (!ok) return;
+    setBusy("delete");
+    setError(null);
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      setBusy(null);
+      return setError(errorMessage(error));
+    }
+    // The server already ended every session; just forget it here.
+    await supabase.auth.signOut({ scope: "local" });
+    window.location.assign("/");
+  }
+
+  return (
+    <section className="space-y-2">
+      <h2 className="label px-4">{t("Your data")}</h2>
+      <div className="group-list">
+        <button className="group-row w-full justify-between text-sm font-medium" disabled={busy !== null} onClick={() => void download()}>
+          <span>{t("Download my data")}</span>
+          <span className="text-xs text-stone-500">{busy === "export" ? t("Please wait...") : "JSON"}</span>
+        </button>
+        <button className="group-row w-full justify-between text-sm font-medium text-red-600" disabled={busy !== null} onClick={() => void remove()}>
+          <span>{t("Delete my account")}</span>
+          {busy === "delete" && <span className="text-xs">{t("Please wait...")}</span>}
+        </button>
+      </div>
+      {error && <p className="px-4 text-sm text-red-600">{error}</p>}
+      <p className="px-4 text-xs text-stone-500">{t("Finish or cancel your live auctions and wait for lots you're leading to close before deleting.")}</p>
     </section>
   );
 }

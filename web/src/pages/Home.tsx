@@ -304,9 +304,9 @@ function When({ a }: { a: Row }) {
   return <>{t("Ended {date}", { date: dateTime(a.ends_at) })}</>;
 }
 
-function Cover({ a, className }: { a: Pick<Row, "cover_url" | "title">; className: string }) {
+function Cover({ a, className }: { a: Pick<Row, "cover_url" | "cover_thumb_url" | "title">; className: string }) {
   return a.cover_url ? (
-    <img src={a.cover_url} alt="" className={`${className} object-cover`} loading="lazy" />
+    <img src={a.cover_thumb_url ?? a.cover_url} alt="" className={`${className} object-cover`} loading="lazy" />
   ) : (
     <div className={`${className} flex items-center justify-center bg-gradient-to-br from-brand-200 via-orange-100 to-rose-200 dark:from-brand-200 dark:via-stone-100 dark:to-rose-200`}>
       <span className="font-display text-5xl font-extrabold text-ink/25 dark:text-snow/25">{a.title.slice(0, 1).toUpperCase()}</span>

@@ -170,7 +170,8 @@ Settings in `settings.league`:
 - The language is the saved choice, else the browser language, else English.
 - Changing the language remounts the routed UI.
 - `i18n.test.ts` checks that every language has every key and keeps every `{placeholder}`.
-- Server-generated text stays in English for now: error messages, chat system lines and notifications.
+- Server-generated text (error messages, notifications, chat system lines) is written in English by the database and translated in the browser by `lib/serverText.ts`: fixed sentences are looked up directly, and sentences with names or amounts are matched by pattern and rebuilt from a translated template. A deal-chat message is the sender's own words and is never translated. `serverText.test.ts` scans every migration and fails if a server message has no translation.
+- Email alerts are sent in English.
 
 ## Auction settings (`auctions.settings` jsonb)
 

@@ -102,8 +102,8 @@ export function BulkPhotos({
         3,
         async ({ p, id, position }) => {
           try {
-            const up = await uploadMedia("lot-media", `${auction.id}/${id}`, p.file);
-            const { error } = await supabase.from("lot_media").insert({ lot_id: id, path: up.path, kind: up.kind, position });
+            const up = await uploadMedia("lot-media", `${auction.id}/${id}`, p.file, { thumbSide: 480 });
+            const { error } = await supabase.from("lot_media").insert({ lot_id: id, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position });
             if (error) throw error;
           } catch (err) {
             bad.push(`${p.file.name}: ${errorMessage(err)}`);

@@ -218,7 +218,7 @@ function AuctionCard({ a, i, cohost, onDuplicate, onDelete }: { a: Row; i: numbe
     <article className="reveal card group flex flex-col overflow-hidden" style={{ ["--i" as string]: i % 4 }}>
       <Link to={primary.to} className="relative block aspect-[16/7] overflow-hidden" tabIndex={-1} aria-hidden="true">
         {a.cover_url ? (
-          <img src={a.cover_url} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
+          <img src={a.cover_thumb_url ?? a.cover_url} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-200 via-orange-100 to-rose-200">
             <CategoryIcon name={a.category ?? "Other"} className="h-10 w-10 text-ink/30" />

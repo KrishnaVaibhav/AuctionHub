@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { t } from "./i18n";
+import { serverText } from "./serverText";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -20,7 +21,8 @@ export function errorMessage(err: unknown): string {
   if (!message) return t("Something went wrong");
   // "TypeError: Failed to fetch" means nothing to a bidder.
   if (NO_NETWORK.test(message)) return t("Can't reach AuctionHub. Check your connection and try again.");
-  return message;
+  // Database messages are English; show them in the app's language.
+  return serverText(message);
 }
 
 /** Unique realtime channel name per subscription (same component may mount twice, e.g. desktop + mobile). */

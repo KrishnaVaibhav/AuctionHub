@@ -7,6 +7,7 @@ import { CHAT_COLORS } from "../lib/fun";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { LevelChip } from "./Progress";
 import type { Auction, ChatMessage } from "../lib/types";
+import { serverText } from "../lib/serverText";
 
 interface Props {
   auction: Auction;
@@ -193,7 +194,7 @@ export function ChatPanel({ auction, userId, isStaff, compact = false, onClose, 
               key={m.id}
               className={`rounded-full px-3 py-1 text-xs ${m.kind === "bid" ? "bg-emerald-50 text-emerald-800" : "bg-stone-900/[0.05] text-stone-600"}`}
             >
-              {m.body}
+              {serverText(m.body)}
             </p>
           ),
         )}
