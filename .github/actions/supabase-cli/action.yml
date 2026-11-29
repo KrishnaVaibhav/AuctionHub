@@ -9,14 +9,16 @@ runs:
   steps:
     # The official setup action installs Node and Bun on every run first;
     # the release binary alone is all the jobs need, and it caches well.
-    - id: cache
+    - name: 💾 Restore Supabase CLI cache
+      id: cache
       uses: actions/cache@v6
       with:
         path: ~/.supabase-cli
         # A new version, or any change to how it's installed (this file), misses
         # the cache: the fresh install below is then cached for the next runs.
         key: supabase-cli-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/actions/supabase-cli/action.yml') }}
-    - if: steps.cache.outputs.cache-hit != 'true'
+    - name: ⬇️ Download and verify Supabase CLI
+      if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       env:
         VERSION: ${{ inputs.version }}
@@ -33,7 +35,8 @@ runs:
         mkdir -p ~/.supabase-cli
         tar -xzf "$tmp/$file" -C ~/.supabase-cli
         rm -rf "$tmp"
-    - shell: bash
+    - name: ✅ Add Supabase CLI to PATH
+      shell: bash
       run: |
         echo "$HOME/.supabase-cli" >> "$GITHUB_PATH"
         "$HOME/.supabase-cli/supabase" --version
