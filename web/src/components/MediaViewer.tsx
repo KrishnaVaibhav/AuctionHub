@@ -74,6 +74,8 @@ export function MediaViewer({ items, start, title, onClose }: { items: ViewerIte
         </div>
       </div>
 
+      {/* Swipe and tap-outside for pointers; keyboard users have ← →, Escape and the buttons. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
         className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center overflow-hidden"
         onPointerDown={(e) => {
@@ -99,6 +101,8 @@ export function MediaViewer({ items, start, title, onClose }: { items: ViewerIte
         {item.kind === "video" ? (
           <video key={src} src={src} controls autoPlay playsInline className="max-h-full max-w-full" />
         ) : (
+          // Double-click zooms; the zoom button does the same from the keyboard.
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
           <img
             key={src}
             src={src}
