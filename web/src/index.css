@@ -495,11 +495,19 @@
     overflow: hidden;
     background-color: var(--color-brand-300);
     color: var(--color-ink);
+    /* Always the light palette on amber, in both themes, so text and buttons read. */
+    --color-white: #ffffff;
+    --color-stone-50: #fafaf9;
+    --color-stone-100: #f5f5f4;
+    --color-stone-200: #e7e5e4;
+    --color-stone-300: #d6d3d1;
+    --color-stone-400: #78716c;
     --color-stone-500: #57534e;
     --color-stone-600: #44403c;
     --color-stone-700: #292524;
+    --color-stone-800: #1c1917;
     --color-stone-900: #0c0a09;
-    --color-white: #ffffff;
+    --color-stone-950: #0c0a09;
     --edge: #0c0a09;
     --drop: #0c0a09;
   }
