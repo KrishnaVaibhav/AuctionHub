@@ -40,6 +40,7 @@ import { HostRoomControls } from "../components/live/HostRoomControls";
 import { usePageTitle } from "../lib/usePageTitle";
 import { useOnline } from "../lib/useOnline";
 import { MediaThumb } from "../components/MediaThumb";
+import { ShareButton } from "../components/ShareButton";
 
 type Tab = "lot" | "lots" | "bids" | "results" | "games" | "party" | "replay" | "chat";
 
@@ -239,6 +240,7 @@ function AuctionRoomInner() {
                         {selected.title}
                       </h2>
                       <div className="flex shrink-0 gap-1">
+                        <ShareButton title={selected.title} url={`${window.location.origin}/a/${auction.id}?lot=${selected.id}`} />
                         <WatchButton lotId={selected.id} userId={userId} />
                         <button className="btn-ghost h-10 w-10 p-0" disabled={selectedIndex <= 0} onClick={() => setSelectedId(lots[selectedIndex - 1]?.id ?? null)} aria-label="Previous lot">
                           <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
