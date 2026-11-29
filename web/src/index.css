@@ -203,9 +203,8 @@
 }
 
 /*
- * Content card: glass too. While a card is on screen the glass engine makes it
- * a lens (lib/glass: CARD_SELECTOR) and paints its lit rim (--lg-rim) and
- * bending backdrop (--lg-filter); off screen it lets go and stays a plain
+ * Content card: glass too. While a card is on screen the glass engine paints
+ * its lit rim (--lg-rim, lib/glass: CARD_SELECTOR); off screen it stays a plain
  * translucent material, so a grid of hundreds of cards costs only what shows.
  * The tint stays high enough for text to read like on paper.
  */

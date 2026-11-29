@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type Ref, useId } from "react";
 import { supabase, errorMessage } from "../../lib/supabase";
-import { LOT_MEDIA_ACCEPT, deleteMedia, mediaFiles, mediaType, uploadMedia } from "../../lib/media";
+import { LOT_MEDIA_ACCEPT, deleteMedia, mediaFiles, mediaType, uploadMedia, THUMB_SIDE } from "../../lib/media";
 import { money } from "../../lib/format";
 import type { Auction, Lot, LotMedia } from "../../lib/types";
 import { LotBadge } from "../../components/StatusBadge";
@@ -299,7 +299,7 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
     try {
       let pos = 0;
       for (const file of picked) {
-        const up = await uploadMedia("lot-media", `${auction.id}/${lotId}`, file, { thumbSide: 480 });
+        const up = await uploadMedia("lot-media", `${auction.id}/${lotId}`, file, { thumbSide: THUMB_SIDE });
         const { error } = await supabase.from("lot_media").insert({ lot_id: lotId, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position: pos++ });
         if (error) throw error;
       }
@@ -499,7 +499,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
       const failed: string[] = [];
       for (const file of Array.from(files)) {
         try {
-          const up = await uploadMedia("lot-media", `${auction.id}/${lot.id}`, file, { thumbSide: 480 });
+          const up = await uploadMedia("lot-media", `${auction.id}/${lot.id}`, file, { thumbSide: THUMB_SIDE });
           const { error } = await supabase.from("lot_media").insert({ lot_id: lot.id, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position: pos++ });
           if (error) throw error;
         } catch (err) {
@@ -566,7 +566,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-stone-900/[0.05] font-mono text-xs font-semibold text-stone-600 tabular-nums dark:bg-snow/[0.06]">{index + 1}</span>
         <button type="button" onClick={() => setOpen((o) => !o)} className="h-14 w-14 flex-none overflow-hidden rounded-2xl bg-stone-100 dark:bg-snow/[0.06]" aria-label={open ? `Close ${lot.title}` : `Open ${lot.title}`}>
           {cover ? (
-            <MediaThumb media={cover} className="h-full w-full" playBadge={false} />
+            <MediaThumb media={cover} sizes="56px" className="h-full w-full" playBadge={false} />
           ) : (
             <span className="flex h-full items-center justify-center text-[10px] font-semibold text-stone-500">No photo</span>
           )}
@@ -625,7 +625,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
               {media.map((m, i) => (
                 <div key={m.id} className="group relative h-20 w-20 overflow-hidden rounded-2xl bg-stone-100">
                   <button type="button" className="h-full w-full cursor-zoom-in" onClick={() => setViewing(i)} aria-label="View full screen">
-                    <MediaThumb media={m} className="h-full w-full" />
+                    <MediaThumb media={m} sizes="80px" className="h-full w-full" />
                   </button>
                   {i === 0 ? (
                     <span className="absolute bottom-1 left-1 rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-ink">Cover</span>

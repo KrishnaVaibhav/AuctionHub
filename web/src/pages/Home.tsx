@@ -12,6 +12,7 @@ import { t } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { TIER_STYLE, tierRank, useHostTiers, type Tier } from "../lib/hostTiers";
 import { EventBanner, MysteryDrop, RemindButton, TopGuessers, useActiveEvent, useMyReminders } from "../components/HomeExtras";
+import { photoSrcSet } from "../lib/media";
 
 const tr = t;
 
@@ -304,9 +305,9 @@ function When({ a }: { a: Row }) {
   return <>{t("Ended {date}", { date: dateTime(a.ends_at) })}</>;
 }
 
-function Cover({ a, className }: { a: Pick<Row, "cover_url" | "cover_thumb_url" | "title">; className: string }) {
+function Cover({ a, className, sizes = "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" }: { a: Pick<Row, "cover_url" | "cover_thumb_url" | "title">; className: string; sizes?: string }) {
   return a.cover_url ? (
-    <img src={a.cover_thumb_url ?? a.cover_url} alt="" className={`${className} object-cover`} loading="lazy" />
+    <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url, a.cover_thumb_url, 960, 2400)} sizes={sizes} alt="" decoding="async" className={`${className} object-cover`} loading="lazy" />
   ) : (
     <div className={`${className} flex items-center justify-center bg-gradient-to-br from-brand-200 via-orange-100 to-rose-200 dark:from-brand-200 dark:via-stone-100 dark:to-rose-200`}>
       <span className="font-display text-5xl font-extrabold text-ink/25 dark:text-snow/25">{a.title.slice(0, 1).toUpperCase()}</span>
@@ -321,7 +322,7 @@ function FeaturedCard({ a }: { a: Row }) {
       className="card reveal group grid overflow-hidden transition duration-500 hover:shadow-[0_24px_60px_-24px_rgb(41_37_36/0.35)] md:grid-cols-[1.4fr_1fr]"
     >
       <div className="overflow-hidden">
-        <Cover a={a} className="aspect-[16/9] h-full w-full transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-80" />
+        <Cover a={a} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[16/9] h-full w-full transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-80" />
       </div>
       <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
         <div className="flex items-center gap-2">
@@ -436,7 +437,7 @@ function HeroBoard() {
         {lots.map((l, i) => (
           <li key={l.id} className="enter" style={{ ["--i" as string]: i + 5 }}>
             <Link to={`/a/${l.auction_id}`} className="flex items-center gap-3 rounded-[20px] px-3 py-2.5 transition hover:bg-white/60 dark:hover:bg-snow/5">
-              <Cover a={l.auctions} className="h-12 w-12 shrink-0 rounded-2xl" />
+              <Cover a={l.auctions} sizes="48px" className="h-12 w-12 shrink-0 rounded-2xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-stone-900">{l.title}</span>
                 <span className="text-xs text-stone-600">

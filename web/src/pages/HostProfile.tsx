@@ -16,6 +16,7 @@ import { useBadges, useEventTitles } from "../lib/progress";
 import { TIER_STYLE, useHostTiers } from "../lib/hostTiers";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
+import { photoSrcSet } from "../lib/media";
 
 interface PublicProfile {
   id: string;
@@ -150,7 +151,7 @@ function AuctionList({ title, rows, empty }: { title: string; rows: Auction[]; e
           {rows.map((a) => (
             <Link key={a.id} to={`/a/${a.id}`} className="card flex gap-3 overflow-hidden p-3 card-hover">
               <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-stone-100">
-                {a.cover_url && <img src={a.cover_thumb_url ?? a.cover_url} alt="" className="h-full w-full object-cover" loading="lazy" />}
+                {a.cover_url && <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url!, a.cover_thumb_url, 960, 2400)} sizes="(min-width: 640px) 33vw, 100vw" decoding="async" alt="" className="h-full w-full object-cover" loading="lazy" />}
               </div>
               <div className="min-w-0">
                 <AuctionBadge status={a.status} />

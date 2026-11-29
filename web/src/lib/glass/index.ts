@@ -10,9 +10,9 @@ import { attachGlass } from "./refraction";
 export const GLASS_SELECTOR = ".glass, .glass-thick, .glass-clear, .segmented, .sheet, .toolbar, .btn-glass";
 
 /**
- * Content cards are glass too, but a page can hold hundreds of them (lot
- * grids, lists), so a card is only a lens while it is on screen (or about to
- * be): off screen it lets go and keeps its plain translucent look.
+ * Content cards are glass too: a lit rim drawn for their shape, but no
+ * bending lens (dozens of filters would slow scrolling), and only while on
+ * screen or about to be. Similar sizes share one rim (see paintRim's step).
  */
 export const CARD_SELECTOR = ".card, .group-list";
 
@@ -27,8 +27,10 @@ export function installGlass(selector = GLASS_SELECTOR, cards = CARD_SELECTOR): 
   const watched = new Set<HTMLElement>();
   const all = `${selector}, ${cards}`;
 
+  // Cards get the lit rim only: a bending lens on each of dozens of cards costs
+  // more rendering than it adds over the soft page wash.
   const lens = (el: HTMLElement) => {
-    if (!attached.has(el)) attached.set(el, attachGlass(el));
+    if (!attached.has(el)) attached.set(el, attachGlass(el, { rimOnly: !el.matches(selector) && el.matches(cards) }));
   };
   const release = (el: HTMLElement) => {
     attached.get(el)?.();

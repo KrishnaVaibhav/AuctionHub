@@ -49,7 +49,7 @@ export function Account() {
   async function avatar(file: File) {
     setBusy(true);
     try {
-      const { url } = await uploadMedia("avatars", profile!.id, file, { maxSide: 256, maxMB: 0.1 });
+      const { url } = await uploadMedia("avatars", profile!.id, file, { maxSide: 384, maxMB: 0.15 });
       const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", profile!.id);
       if (error) throw error;
       await refreshProfile();

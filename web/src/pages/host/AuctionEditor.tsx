@@ -632,7 +632,7 @@ function AuctionForm({
     onError(null);
     setBusy(true);
     try {
-      const { url, thumbUrl } = await uploadMedia("auction-branding", auction.id, file, { maxSide: 1920, maxMB: 0.5, thumbSide: 640 });
+      const { url, thumbUrl } = await uploadMedia("auction-branding", auction.id, file, { maxSide: 2400, maxMB: 1.2, thumbSide: 960 });
       const { error } = await supabase.from("auctions").update({ cover_url: url, cover_thumb_url: thumbUrl }).eq("id", auction.id);
       if (error) throw error;
       await onSaved("Cover updated");

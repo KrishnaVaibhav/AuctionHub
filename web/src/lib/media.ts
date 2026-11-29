@@ -81,8 +81,10 @@ export async function uploadMedia(
     // Windows often leaves the type empty: give the compressor the one read from the extension.
     const source = file.type ? file : new File([file], file.name, { type: info.type });
     body = await imageCompression(source, {
-      maxWidthOrHeight: opts.maxSide ?? 1600,
-      maxSizeMB: opts.maxMB ?? 0.4,
+      // Sharp on large and high-density screens; WebP keeps it around 1 MB.
+      maxWidthOrHeight: opts.maxSide ?? FULL_SIDE,
+      maxSizeMB: opts.maxMB ?? 1,
+      initialQuality: 0.88,
       fileType: "image/webp",
       useWebWorker: true,
       // The worker runs from a blob: URL, so it needs an absolute address.
@@ -94,7 +96,8 @@ export async function uploadMedia(
     if (opts.thumbSide) {
       thumb = await imageCompression(source, {
         maxWidthOrHeight: opts.thumbSide,
-        maxSizeMB: 0.05,
+        maxSizeMB: 0.15,
+        initialQuality: 0.85,
         fileType: "image/webp",
         useWebWorker: true,
         libURL: new URL(compressorScript, window.location.href).href,
@@ -135,4 +138,17 @@ export async function deleteMedia(bucket: Bucket, ...paths: (string | null | und
 /** The URL to show a lot photo at list size: its thumbnail when it has one. */
 export function thumbUrl(m: { path: string; thumb_path?: string | null }): string {
   return publicUrl("lot-media", m.thumb_path ?? m.path);
+}
+
+/** Longest side of stored photos, and of their thumbnails (sized for 2-3x screens). */
+export const FULL_SIDE = 2048;
+export const THUMB_SIDE = 720;
+
+/**
+ * srcset for a photo with an optional thumbnail: the browser downloads the
+ * small copy where it is sharp enough for the box and the screen density, and
+ * the full photo where it isn't, so nothing shows blurry or oversized.
+ */
+export function photoSrcSet(full: string, thumb: string | null | undefined, thumbSide = THUMB_SIDE, fullSide = FULL_SIDE): string | undefined {
+  return thumb && thumb !== full ? `${thumb} ${thumbSide}w, ${full} ${fullSide}w` : undefined;
 }

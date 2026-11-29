@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ImagesIcon } from "@phosphor-icons/react";
 import { supabase, errorMessage } from "../../lib/supabase";
-import { uploadMedia } from "../../lib/media";
+import { uploadMedia, THUMB_SIDE } from "../../lib/media";
 import { planPhotos, runLimited, titleFromGroup, type PhotoPlan, type Target } from "../../lib/bulkPhotos";
 import type { Auction, Lot, LotMedia } from "../../lib/types";
 import { bulkSaleType } from "../../lib/saleTypes";
@@ -104,7 +104,7 @@ export function BulkPhotos({
         3,
         async ({ p, id, position }) => {
           try {
-            const up = await uploadMedia("lot-media", `${auction.id}/${id}`, p.file, { thumbSide: 480 });
+            const up = await uploadMedia("lot-media", `${auction.id}/${id}`, p.file, { thumbSide: THUMB_SIDE });
             const { error } = await supabase.from("lot_media").insert({ lot_id: id, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position });
             if (error) throw error;
           } catch (err) {
