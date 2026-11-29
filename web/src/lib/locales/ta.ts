@@ -597,5 +597,16 @@ const d: Dict = {
   "This auction only takes the next bid: {amount}": "இந்த ஏலம் அடுத்த ஏலத்தை மட்டுமே ஏற்கும்: {amount}",
   "This league only takes the next bid: {amount}": "இந்த லீக் அடுத்த ஏலத்தை மட்டுமே ஏற்கும்: {amount}",
   "Your team already has {n} {category} players": "உங்கள் அணியில் ஏற்கனவே {n} {category} வீரர்கள் உள்ளனர்",
+  "Previous": "முந்தையது",
+  "Next": "அடுத்தது",
+  "Zoom in": "பெரிதாக்கு",
+  "Zoom out": "சிறிதாக்கு",
+  "View full screen": "முழுத் திரையில் பார்",
+  "Photos of {title}": "{title}-இன் படங்கள்",
+  "Copy this link": "இந்த இணைப்பை நகலெடுக்கவும்",
+  "Share this lot": "இந்த லாட்டைப் பகிரவும்",
+  "Preview as bidder": "ஏலதாரராகப் பார்",
+  "Back to host view": "ஹோஸ்ட் பார்வைக்குத் திரும்பு",
+  "You're seeing this room as bidders do. Host tools are hidden, and you still can't bid in your own auction.": "ஏலதாரர்கள் பார்ப்பது போல் இந்த அறையைப் பார்க்கிறீர்கள். ஹோஸ்ட் கருவிகள் மறைக்கப்பட்டுள்ளன; உங்கள் சொந்த ஏலத்தில் இன்னும் ஏலம் கேட்க முடியாது.",
 };
 export default d;

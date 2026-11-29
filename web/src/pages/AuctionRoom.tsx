@@ -123,9 +123,21 @@ function AuctionRoomInner() {
 
   const role = auctionRole(auction, staff, userId);
   // "Host" in the room means anyone allowed to run it: the owner or a co-host with Run.
-  const isHost = role.canRun;
-  const isTeam = role.canRun || role.canEdit;
-  const isStaff = isHost || isAdmin || (userId != null && moderatorIds.includes(userId));
+  // ?as=bidder: the host sees the room the way bidders do (host tools hidden).
+  const previewing = params.get("as") === "bidder" && (role.canRun || role.canEdit);
+  const isHost = role.canRun && !previewing;
+  const isTeam = (role.canRun || role.canEdit) && !previewing;
+  const isStaff = isHost || (!previewing && (isAdmin || (userId != null && moderatorIds.includes(userId))));
+  const setPreview = (on: boolean) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (on) next.set("as", "bidder");
+        else next.delete("as");
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
   const selected: Lot | undefined =
     lots.find((l) => l.id === selectedId) ?? lots.find((l) => l.id === auction.spotlight_lot_id) ?? lots.find((l) => l.status === "open") ?? lots[0];
   const selectedIndex = selected ? lots.indexOf(selected) : -1;
@@ -188,8 +200,21 @@ function AuctionRoomInner() {
         </div>
 
         {isHost && <HostBar auction={auction} onAction={hostAction} canEdit={role.canEdit} cohost={role.cohost} lots={lots} selected={selected} />}
+        {isTeam && (
+          <button type="button" className="btn-ghost self-start" onClick={() => setPreview(true)}>
+            {t("Preview as bidder")}
+          </button>
+        )}
       </div>
       {hostError && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{hostError}</p>}
+      {previewing && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-100 px-4 py-2.5 text-sm text-sky-900">
+          <span>{t("You're seeing this room as bidders do. Host tools are hidden, and you still can't bid in your own auction.")}</span>
+          <button type="button" className="btn-ghost py-1.5" onClick={() => setPreview(false)}>
+            {t("Back to host view")}
+          </button>
+        </div>
+      )}
 
       {/* Offline is announced by the layout; this covers a dropped live connection. */}
       {!finished && online && !connected && (

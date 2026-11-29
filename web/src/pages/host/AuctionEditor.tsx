@@ -19,6 +19,7 @@ import { ImportLots } from "./ImportLots";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { EmbedPanel } from "./EmbedPanel";
 import { BulkPhotos } from "./BulkPhotos";
+import { BulkPrices } from "./BulkPrices";
 import { canDelete, deleteAuctionCompletely } from "../../lib/auctions";
 import { CATEGORIES, parseTags } from "../../lib/categories";
 import { confirmDialog, type ConfirmOptions } from "../../lib/confirm";
@@ -27,6 +28,7 @@ import { Menu } from "../../components/Menu";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 import { DropZone } from "../../components/DropZone";
+import { PhotoEditor } from "../../components/PhotoEditor";
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "PTS"];
 
@@ -172,6 +174,7 @@ function AuctionEditorInner() {
           <Menu
             label="More auction actions"
             items={[
+              { label: "Preview as bidder", onSelect: () => navigate(`/a/${auction.id}?as=bidder`) },
               { label: "Duplicate", onSelect: () => void duplicate(), hidden: !role.owner },
               {
                 label: "Cancel auction",
@@ -281,6 +284,7 @@ function AuctionEditorInner() {
             />
           ))}
           {editable && <NewLotForm auction={auction} nextPosition={lots.length} onCreated={reload} />}
+          {editable && <BulkPrices auction={auction} lots={lots} onDone={reload} />}
           {/* Many at once: side by side, so they read as two options, not two more walls of form. */}
           <div className="grid items-start gap-4 xl:grid-cols-2">
             {editable && <ImportLots auction={auction} nextPosition={lots.length} onDone={reload} />}
@@ -620,6 +624,10 @@ function AuctionForm({
     await onSaved("Auction saved");
   }
 
+  // Photos open in the editor first (16:9 frame); GIFs and SVGs upload as they are.
+  const [coverEdit, setCoverEdit] = useState<File | null>(null);
+  const pickCover = (file: File) => (/gif|svg/.test(file.type) ? void cover(file) : setCoverEdit(file));
+
   async function cover(file: File) {
     onError(null);
     setBusy(true);
@@ -692,7 +700,7 @@ function AuctionForm({
             label="Drop a picture to use it as the cover"
             onFiles={(list) => {
               const [first] = mediaFiles(list, true);
-              if (first) void cover(first);
+              if (first) pickCover(first);
             }}
           >
             <p className="label">Cover image</p>
@@ -705,10 +713,24 @@ function AuctionForm({
             </div>
             <label className="btn-ghost mt-3 w-full cursor-pointer">
               {auction.cover_url ? "Change cover" : "Upload cover"}
-              <input type="file" accept={IMAGE_ACCEPT} className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && void cover(e.target.files[0])} />
+              <input type="file" accept={IMAGE_ACCEPT} className="hidden" disabled={busy} onChange={(e) => {
+                  if (e.target.files?.[0]) pickCover(e.target.files[0]);
+                  e.target.value = "";
+                }} />
             </label>
-            <Hint>Saved straight away. Drag a picture here or upload one; GIFs stay animated. Wide pictures (16:9) look best.</Hint>
+            <Hint>Drag, paste or upload a picture, then crop it; it's saved straight away. GIFs stay animated.</Hint>
           </DropZone>
+          {coverEdit && (
+            <PhotoEditor
+              file={coverEdit}
+              initialRatio={16 / 9}
+              onCancel={() => setCoverEdit(null)}
+              onDone={(edited) => {
+                setCoverEdit(null);
+                void cover(edited);
+              }}
+            />
+          )}
         </div>
 
         <div>
