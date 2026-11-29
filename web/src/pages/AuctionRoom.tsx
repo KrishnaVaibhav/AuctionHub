@@ -10,7 +10,7 @@ import { minNextBid } from "../lib/bidding";
 import { useCloseDue } from "../lib/useCloseDue";
 import { useQuickBid, type QuickBidState } from "../lib/useQuickBid";
 import { useProfileNames } from "../lib/profiles";
-import { publicUrl } from "../lib/media";
+import { thumbUrl } from "../lib/media";
 import type { Auction, Lot, LotMedia } from "../lib/types";
 import { AuctionBadge, LotBadge } from "../components/StatusBadge";
 import { BidPanel } from "../components/BidPanel";
@@ -447,7 +447,7 @@ function LotGrid({
             <button type="button" onClick={() => onOpen(l.id)} className="absolute inset-0 rounded-[inherit]" aria-label={t("Open lot #{n}: {title}", { n: l.position + 1, title: l.title })} />
             <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-stone-100">
               {cover ? (
-                <img src={publicUrl("lot-media", cover.path)} alt="" className="h-full w-full object-cover transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" loading="lazy" />
+                <img src={thumbUrl(cover)} alt="" className="h-full w-full object-cover transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" loading="lazy" />
               ) : (
                 <div className="flex h-full items-center justify-center font-mono text-xs text-stone-500">#{l.position + 1}</div>
               )}

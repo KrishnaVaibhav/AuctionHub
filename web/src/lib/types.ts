@@ -65,6 +65,8 @@ export interface Auction {
   paused_at: string | null;
   settings: AuctionSettings;
   cover_url: string | null;
+  /** Small copy of the cover for cards, when one was made at upload. */
+  cover_thumb_url?: string | null;
   stream_url: string | null;
   announcement?: string | null;
   spotlight_lot_id?: string | null;
@@ -103,6 +105,8 @@ export interface LotMedia {
   id: string;
   lot_id: string;
   path: string;
+  /** Small copy for lists, when one was made at upload. */
+  thumb_path?: string | null;
   kind: "image" | "video";
   position: number;
 }

@@ -21,8 +21,8 @@ export async function uploadMedia(
   bucket: Bucket,
   folder: string,
   file: File,
-  opts: { maxSide?: number; maxMB?: number } = {},
-): Promise<{ path: string; kind: "image" | "video"; url: string }> {
+  opts: { maxSide?: number; maxMB?: number; thumbSide?: number } = {},
+): Promise<{ path: string; kind: "image" | "video"; url: string; thumbPath: string | null; thumbUrl: string | null }> {
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
   if (!isImage && !isVideo) throw new Error("Only images and videos are allowed");
@@ -31,6 +31,7 @@ export async function uploadMedia(
   if (isVideo && file.size > MAX_VIDEO_BYTES) throw new Error("Video is too large (max 50 MB)");
 
   let body: Blob = file;
+  let thumb: Blob | null = null;
   let ext = file.name.split(".").pop()?.toLowerCase() || "bin";
   let contentType = file.type;
 
@@ -45,21 +46,49 @@ export async function uploadMedia(
       // The worker runs from a blob: URL, so it needs an absolute address.
       libURL: new URL(compressorScript, window.location.href).href,
     });
+    // A small copy for lists (cards, grids, strips): about a tenth of the bytes.
+    if (opts.thumbSide) {
+      thumb = await imageCompression(file, {
+        maxWidthOrHeight: opts.thumbSide,
+        maxSizeMB: 0.05,
+        fileType: "image/webp",
+        useWebWorker: true,
+        libURL: new URL(compressorScript, window.location.href).href,
+      });
+    }
     ext = "webp";
     contentType = "image/webp";
   }
 
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from(bucket).upload(path, body, {
-    contentType,
-    cacheControl: "31536000",
-    upsert: false,
-  });
+  const name = `${folder}/${crypto.randomUUID()}`;
+  const path = `${name}.${ext}`;
+  const put = (key: string, blob: Blob) => supabase.storage.from(bucket).upload(key, blob, { contentType, cacheControl: "31536000", upsert: false });
+  const { error } = await put(path, body);
   if (error) throw error;
-  return { path, kind: isVideo ? "video" : "image", url: publicUrl(bucket, path) };
+  let thumbPath: string | null = null;
+  if (thumb) {
+    // Best effort: without a thumbnail, lists show the full photo.
+    const { error: thumbError } = await put(`${name}.thumb.webp`, thumb);
+    if (!thumbError) thumbPath = `${name}.thumb.webp`;
+  }
+  return {
+    path,
+    kind: isVideo ? "video" : "image",
+    url: publicUrl(bucket, path),
+    thumbPath,
+    thumbUrl: thumbPath ? publicUrl(bucket, thumbPath) : null,
+  };
 }
 
-export async function deleteMedia(bucket: Bucket, path: string): Promise<void> {
-  const { error } = await supabase.storage.from(bucket).remove([path]);
+/** Delete stored files; empty entries (a photo without a thumbnail) are skipped. */
+export async function deleteMedia(bucket: Bucket, ...paths: (string | null | undefined)[]): Promise<void> {
+  const keys = paths.filter((p): p is string => Boolean(p));
+  if (!keys.length) return;
+  const { error } = await supabase.storage.from(bucket).remove(keys);
   if (error) throw error;
+}
+
+/** The URL to show a lot photo at list size: its thumbnail when it has one. */
+export function thumbUrl(m: { path: string; thumb_path?: string | null }): string {
+  return publicUrl("lot-media", m.thumb_path ?? m.path);
 }

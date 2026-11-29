@@ -5,7 +5,7 @@ import { bidIncrement, minNextBid, round2 } from "../../lib/bidding";
 import { dateTime, money, remaining } from "../../lib/format";
 import { useServerNow } from "../../lib/clock";
 import { useProfileNames } from "../../lib/profiles";
-import { publicUrl } from "../../lib/media";
+import { thumbUrl } from "../../lib/media";
 import { LEAGUE_DEFAULTS, freeColors, useLeagueTeams } from "../../lib/useLeagueTeams";
 import type { Auction, LeagueTeam, Lot, LotMedia } from "../../lib/types";
 import { DesktopChat, FloatingChat } from "../FloatingChat";
@@ -401,7 +401,7 @@ function OnTheBlock({
         <div className="flex flex-col gap-5 sm:flex-row">
           <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-snow/10 sm:h-44 sm:w-44">
             {cover ? (
-              <img src={publicUrl("lot-media", cover.path)} alt="" className="h-full w-full object-cover" />
+              <img src={thumbUrl(cover)} alt="" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center font-display text-5xl font-extrabold text-snow/30">#{current.position + 1}</div>
             )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type Ref, useId } from "react";
 import { supabase, errorMessage } from "../../lib/supabase";
-import { deleteMedia, publicUrl, uploadMedia } from "../../lib/media";
+import { deleteMedia, thumbUrl, uploadMedia } from "../../lib/media";
 import { money } from "../../lib/format";
 import type { Auction, Lot, LotMedia } from "../../lib/types";
 import { LotBadge } from "../../components/StatusBadge";
@@ -275,8 +275,8 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
     try {
       let pos = 0;
       for (const file of picked) {
-        const up = await uploadMedia("lot-media", `${auction.id}/${lotId}`, file);
-        const { error } = await supabase.from("lot_media").insert({ lot_id: lotId, path: up.path, kind: up.kind, position: pos++ });
+        const up = await uploadMedia("lot-media", `${auction.id}/${lotId}`, file, { thumbSide: 480 });
+        const { error } = await supabase.from("lot_media").insert({ lot_id: lotId, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position: pos++ });
         if (error) throw error;
       }
       setAdded(`Added "${title}". Add the next one, or go live when you're ready.`);
@@ -442,15 +442,15 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
     run(async () => {
       let pos = media.length;
       for (const file of Array.from(files)) {
-        const up = await uploadMedia("lot-media", `${auction.id}/${lot.id}`, file);
-        const { error } = await supabase.from("lot_media").insert({ lot_id: lot.id, path: up.path, kind: up.kind, position: pos++ });
+        const up = await uploadMedia("lot-media", `${auction.id}/${lot.id}`, file, { thumbSide: 480 });
+        const { error } = await supabase.from("lot_media").insert({ lot_id: lot.id, path: up.path, thumb_path: up.thumbPath, kind: up.kind, position: pos++ });
         if (error) throw error;
       }
     });
 
   const removeMedia = (m: LotMedia) =>
     run(async () => {
-      await deleteMedia("lot-media", m.path);
+      await deleteMedia("lot-media", m.path, m.thumb_path);
       const { error } = await supabase.from("lot_media").delete().eq("id", m.id);
       if (error) throw error;
     });
@@ -465,7 +465,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-stone-900/[0.05] font-mono text-xs font-semibold text-stone-600 tabular-nums dark:bg-snow/[0.06]">{index + 1}</span>
         <button type="button" onClick={() => setOpen((o) => !o)} className="h-14 w-14 flex-none overflow-hidden rounded-2xl bg-stone-100 dark:bg-snow/[0.06]" aria-label={open ? `Close ${lot.title}` : `Open ${lot.title}`}>
           {cover ? (
-            <img src={publicUrl("lot-media", cover.path)} alt="" className="h-full w-full object-cover" loading="lazy" />
+            <img src={thumbUrl(cover)} alt="" className="h-full w-full object-cover" loading="lazy" />
           ) : (
             <span className="flex h-full items-center justify-center text-[10px] font-semibold text-stone-500">No photo</span>
           )}
@@ -514,7 +514,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
                   {m.kind === "video" ? (
                     <div className="flex h-full items-center justify-center bg-stone-800 text-xs text-white">Video</div>
                   ) : (
-                    <img src={publicUrl("lot-media", m.path)} alt="" className="h-full w-full object-cover" />
+                    <img src={thumbUrl(m)} alt="" className="h-full w-full object-cover" loading="lazy" />
                   )}
                   <button
                     type="button"

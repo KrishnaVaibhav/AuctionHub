@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CameraIcon } from "@phosphor-icons/react";
-import { publicUrl } from "../lib/media";
+import { publicUrl, thumbUrl } from "../lib/media";
 import type { LotMedia } from "../lib/types";
 
 export function LotGallery({ items, title }: { items: LotMedia[]; title: string }) {
@@ -41,7 +41,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
               {m.kind === "video" ? (
                 <div className="flex h-full items-center justify-center bg-stone-800 text-xs text-white">Video</div>
               ) : (
-                <img src={publicUrl("lot-media", m.path)} alt="" className="h-full w-full object-cover" loading="lazy" />
+                <img src={thumbUrl(m)} alt="" className="h-full w-full object-cover" loading="lazy" />
               )}
             </button>
           ))}
