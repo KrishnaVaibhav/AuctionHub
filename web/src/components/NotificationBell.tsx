@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../lib/auth";
 import type { Notifications } from "../lib/notifications";
 import { ago } from "../lib/admin";
+import { serverText } from "../lib/serverText";
 
 const icons: Record<string, { Glyph: Icon; tint: string }> = {
   outbid: { Glyph: LightningIcon, tint: "bg-red-100 text-red-700" },
@@ -88,8 +89,9 @@ export function NotificationBell({ notes }: { notes: Notifications }) {
               >
                 <NotifIcon kind={n.kind} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">{n.title}</span>
-                  {n.body && <span className="block text-xs text-stone-500">{n.body}</span>}
+                  <span className="block text-sm font-medium">{serverText(n.title)}</span>
+                  {/* A deal-chat body is the other person's own words: shown as written. */}
+                  {n.body && <span className="block text-xs text-stone-500">{n.kind === "deal" ? n.body : serverText(n.body)}</span>}
                   <span className="mt-0.5 block text-[11px] text-stone-500">{ago(n.created_at)}</span>
                 </span>
                 {!n.read_at && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}

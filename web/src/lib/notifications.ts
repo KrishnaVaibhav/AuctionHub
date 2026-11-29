@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase, channelName } from "./supabase";
+import { serverText } from "./serverText";
 
 export interface AppNotification {
   id: number;
@@ -21,9 +22,10 @@ export function registerServiceWorker() {
 async function popup(n: AppNotification) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted" || !document.hidden) return;
   const reg = await navigator.serviceWorker?.getRegistration();
-  const opts = { body: n.body, icon: "/icon-192.png", badge: "/icon-192.png", tag: `n${n.id}`, data: { url: n.link ?? "/" } };
-  if (reg) await reg.showNotification(n.title, opts);
-  else new Notification(n.title, opts);
+  const body = n.kind === "deal" ? n.body : serverText(n.body);
+  const opts = { body, icon: "/icon-192.png", badge: "/icon-192.png", tag: `n${n.id}`, data: { url: n.link ?? "/" } };
+  if (reg) await reg.showNotification(serverText(n.title), opts);
+  else new Notification(serverText(n.title), opts);
 }
 
 /** The signed-in user's notifications, kept live via Realtime. */
