@@ -474,7 +474,7 @@ function LotGrid({
             <button type="button" onClick={() => onOpen(l.id)} className="absolute inset-0 rounded-[inherit]" aria-label={t("Open lot #{n}: {title}", { n: l.position + 1, title: l.title })} />
             <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-stone-100">
               {cover ? (
-                <MediaThumb media={cover} className="h-full w-full transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" />
+                <MediaThumb media={cover} sizes="80px" className="h-full w-full transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" />
               ) : (
                 <div className="flex h-full items-center justify-center font-mono text-xs text-stone-500">#{l.position + 1}</div>
               )}

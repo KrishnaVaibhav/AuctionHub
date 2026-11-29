@@ -117,9 +117,14 @@ let palette: CanvasRenderingContext2D | null | undefined;
 
 // Sets the glass's --lg-rim for its size, corners and page, and marks it
 // data-rim, as its rim now draws its edge line.
-function paintRim(element: HTMLElement): void {
+// `step` (AuctionHub): round the size up to this many px, so many similar
+// boxes (cards) share one painted rim; it is drawn stretched to the box.
+function paintRim(element: HTMLElement, step = 1): void {
   const style = getComputedStyle(element);
-  const shape = shapeOf(element, style);
+  const measured = shapeOf(element, style);
+  const shape = measured && step > 1
+    ? { width: Math.ceil(measured.width / step) * step, height: Math.ceil(measured.height / step) * step, radius: measured.radius }
+    : measured;
   palette ??= document.createElement("canvas").getContext("2d");
   if (!shape || !palette) return;
   const tuned = parseFloat(style.getPropertyValue("--lg-rim-shine"));
@@ -516,19 +521,22 @@ function fitSelection(element: HTMLElement, filtered: boolean): void {
 
 // AuctionHub addition: the same as useRefraction's effect, without React, so
 // installGlass (index.ts) can turn any element with a glass class into a lens.
-export function attachGlass(element: HTMLElement): () => void {
-  const source = findBackdrop(element);
+// `rimOnly`: just the lit rim, no bending lens (and no backdrop filter to
+// render): for content cards, where a page can show dozens at once.
+export function attachGlass(element: HTMLElement, { rimOnly = false }: { rimOnly?: boolean } = {}): () => void {
+  const step = rimOnly ? 16 : 1;
+  const source = rimOnly ? null : findBackdrop(element);
   const fitting = source
     ? bend(element, source)
     : refitting(
         element,
         () => {
-          paintRim(element);
-          if (refractsBackdrop()) fitBackdropLens(element, GLASS);
+          paintRim(element, step);
+          if (!rimOnly && refractsBackdrop()) fitBackdropLens(element, GLASS);
         },
-        ["--lg-filter", "--lg-rim"],
+        rimOnly ? ["--lg-rim"] : ["--lg-filter", "--lg-rim"],
       );
-  const stopWatching = onThemeChange(() => paintRim(element));
+  const stopWatching = onThemeChange(() => paintRim(element, step));
   return () => {
     stopWatching();
     fitting.stop();

@@ -401,7 +401,7 @@ function OnTheBlock({
         <div className="flex flex-col gap-5 sm:flex-row">
           <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-snow/10 sm:h-44 sm:w-44">
             {cover ? (
-              <MediaThumb media={cover} className="h-full w-full" />
+              <MediaThumb media={cover} sizes="(min-width: 640px) 176px, 100vw" className="h-full w-full" />
             ) : (
               <div className="flex h-full items-center justify-center font-display text-5xl font-extrabold text-snow/30">#{current.position + 1}</div>
             )}

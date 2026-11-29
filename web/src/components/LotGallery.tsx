@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowsOutIcon, CameraIcon } from "@phosphor-icons/react";
 import { MediaViewer } from "./MediaViewer";
 import { t } from "../lib/i18n";
-import { publicUrl } from "../lib/media";
+import { photoSrcSet, publicUrl, thumbUrl } from "../lib/media";
 import type { LotMedia } from "../lib/types";
 import { MediaThumb } from "./MediaThumb";
 
@@ -27,7 +27,15 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
           <video key={src} src={src} controls playsInline preload="metadata" className="h-full w-full bg-black object-contain" />
         ) : (
           <button type="button" className="h-full w-full cursor-zoom-in" onClick={() => setViewing(Math.min(index, items.length - 1))} aria-label={t("View full screen")}>
-            <img src={src} alt={title} className="h-full w-full object-contain" />
+            <img
+              src={src}
+              srcSet={photoSrcSet(src, current.thumb_path ? thumbUrl(current) : null)}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              alt={title}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-full object-contain"
+            />
           </button>
         )}
         <button
@@ -52,7 +60,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
               onClick={() => setIndex(i)}
               className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === index ? "border-brand-500" : "border-transparent opacity-70 hover:opacity-100"}`}
             >
-              <MediaThumb media={m} className="h-full w-full" />
+              <MediaThumb media={m} sizes="64px" className="h-full w-full" />
             </button>
           ))}
         </div>
