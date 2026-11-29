@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent, type Ref, useId } from "react";
 import { supabase, errorMessage } from "../../lib/supabase";
-import { deleteMedia, thumbUrl, uploadMedia } from "../../lib/media";
+import { LOT_MEDIA_ACCEPT, deleteMedia, mediaFiles, mediaType, uploadMedia } from "../../lib/media";
 import { money } from "../../lib/format";
 import type { Auction, Lot, LotMedia } from "../../lib/types";
 import { LotBadge } from "../../components/StatusBadge";
 import { PriceHint } from "../../components/PriceHint";
 import { confirmDialog } from "../../lib/confirm";
 import { SALE_TYPES, dutchSettings, type SaleType } from "../../lib/saleTypes";
+import { DropZone } from "../../components/DropZone";
+import { MediaThumb } from "../../components/MediaThumb";
 
 function parseFields(text: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -231,7 +233,7 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
   // Thumbnails of the photos picked so far.
   const [previews, setPreviews] = useState<string[]>([]);
   useEffect(() => {
-    const urls = files.map((f) => (f.type.startsWith("image/") ? URL.createObjectURL(f) : ""));
+    const urls = files.map((f) => URL.createObjectURL(f));
     setPreviews(urls);
     return () => urls.forEach((u) => u && URL.revokeObjectURL(u));
   }, [files]);
@@ -293,16 +295,23 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
     <form onSubmit={create} onInvalidCapture={openInvalid} className="card space-y-4 border-dashed p-5">
       <h3 className="section-title text-base">Add a lot</h3>
       <LotFieldInputs v={v} set={setV} league={auction.mode === "league"} collapse titleRef={titleRef} disabled={busy} />
-      <div>
+      <DropZone
+        disabled={busy}
+        label="Drop photos or videos to add them"
+        onFiles={(list) => {
+          const picked = mediaFiles(list);
+          if (picked.length) setFiles((prev) => [...prev, ...picked]);
+        }}
+      >
         <p className="label">Photos and video</p>
         <div className="flex flex-wrap items-center gap-2">
           {files.map((f, i) => (
             <div key={`${f.name}-${i}`} className="relative h-16 w-16 overflow-hidden rounded-xl bg-stone-100">
-              {previews[i] ? (
+              {previews[i] && mediaType(f).kind === "video" ? (
+                <video src={`${previews[i]}#t=0.1`} preload="metadata" muted playsInline className="h-full w-full bg-stone-900 object-cover" />
+              ) : previews[i] ? (
                 <img src={previews[i]} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full items-center justify-center bg-stone-800 text-[10px] text-white">Video</div>
-              )}
+              ) : null}
               <button
                 type="button"
                 className="absolute top-0.5 right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-snow"
@@ -318,19 +327,21 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
             <input
               type="file"
               multiple
-              accept="image/*,video/mp4,video/webm"
+              accept={LOT_MEDIA_ACCEPT}
               className="hidden"
               disabled={busy}
               onChange={(e) => {
-                const list = Array.from(e.target.files ?? []);
+                const list = mediaFiles(e.target.files);
                 if (list.length) setFiles((prev) => [...prev, ...list]);
                 e.target.value = "";
               }}
             />
           </label>
         </div>
-        <p className="mt-1 text-xs text-stone-500">Optional. They upload when you add the lot; you can add more later.</p>
-      </div>
+        <p className="mt-1 text-xs text-stone-500">
+          Optional. Drag photos or videos here, or tap Add: any photo format, GIFs, and MP4, MOV or WebM video. They upload when you add the lot.
+        </p>
+      </DropZone>
       {auction.mode !== "league" && <PriceHint category={auction.category} title={v.title} settings={auction.settings} />}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {added && <p role="status" className="text-sm font-medium text-emerald-700">{added}</p>}
@@ -438,7 +449,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
     });
   };
 
-  const upload = (files: FileList) =>
+  const upload = (files: FileList | File[]) =>
     run(async () => {
       let pos = media.length;
       for (const file of Array.from(files)) {
@@ -455,7 +466,8 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
       if (error) throw error;
     });
 
-  const cover = media.find((m) => m.kind === "image");
+  // The first item is the cover, photo or video.
+  const cover = media[0];
   const photoWord = media.length === 1 ? "1 photo" : `${media.length} photos`;
 
   return (
@@ -465,7 +477,7 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-stone-900/[0.05] font-mono text-xs font-semibold text-stone-600 tabular-nums dark:bg-snow/[0.06]">{index + 1}</span>
         <button type="button" onClick={() => setOpen((o) => !o)} className="h-14 w-14 flex-none overflow-hidden rounded-2xl bg-stone-100 dark:bg-snow/[0.06]" aria-label={open ? `Close ${lot.title}` : `Open ${lot.title}`}>
           {cover ? (
-            <img src={thumbUrl(cover)} alt="" className="h-full w-full object-cover" loading="lazy" />
+            <MediaThumb media={cover} className="h-full w-full" playBadge={false} />
           ) : (
             <span className="flex h-full items-center justify-center text-[10px] font-semibold text-stone-500">No photo</span>
           )}
@@ -506,16 +518,19 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
 
       {open && (
         <div className="mt-4 space-y-4 border-t border-stone-900/[0.06] pt-4 dark:border-snow/[0.06]">
-          <div>
+          <DropZone
+            disabled={busy}
+            label="Drop photos or videos to add them"
+            onFiles={(list) => {
+              const picked = mediaFiles(list);
+              if (picked.length) void upload(picked);
+            }}
+          >
             <p className="label">Photos and video</p>
             <div className="flex flex-wrap items-center gap-2">
               {media.map((m) => (
                 <div key={m.id} className="group relative h-20 w-20 overflow-hidden rounded-2xl bg-stone-100">
-                  {m.kind === "video" ? (
-                    <div className="flex h-full items-center justify-center bg-stone-800 text-xs text-white">Video</div>
-                  ) : (
-                    <img src={thumbUrl(m)} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  )}
+                  <MediaThumb media={m} className="h-full w-full" />
                   <button
                     type="button"
                     className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-sm text-snow transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
@@ -532,18 +547,21 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
                 <input
                   type="file"
                   multiple
-                  accept="image/*,video/mp4,video/webm"
+                  accept={LOT_MEDIA_ACCEPT}
                   className="hidden"
                   disabled={busy}
                   onChange={(e) => {
-                    if (e.target.files?.length) void upload(e.target.files);
+                    const picked = mediaFiles(e.target.files);
+                    if (picked.length) void upload(picked);
                     e.target.value = "";
                   }}
                 />
               </label>
             </div>
-            {media.length > 0 && <p className="mt-1 text-xs text-stone-500">The first photo is the cover bidders see.</p>}
-          </div>
+            <p className="mt-1 text-xs text-stone-500">
+              {media.length > 0 ? "The first one is the cover bidders see. " : ""}Drag photos or videos here, or tap Add.
+            </p>
+          </DropZone>
 
           {editable && (
             <form onSubmit={save} onInvalidCapture={openInvalid} className="space-y-3">

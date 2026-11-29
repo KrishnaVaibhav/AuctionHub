@@ -211,7 +211,7 @@ Every page gets a Content Security Policy and related headers (`X-Frame-Options:
 
 Supabase Storage buckets: `lot-media/{auction_id}/{lot_id}/…`, `auction-branding/{auction_id}/…` and `avatars/{user_id}/…`.
 All three are public-read. Writes are limited by path ownership.
-Images are converted to WebP in the browser, because the free tier has no image transforms. All uploads go through
+Images are converted to WebP in the browser, because the free tier has no image transforms. Any format the browser can draw is accepted (JPEG, PNG, WebP, AVIF, BMP; HEIC in Safari); GIFs stay animated, covers may stay SVG, and videos are kept as uploaded in a playable format (MP4, MOV, WebM, Ogg). Every upload area also takes drag and drop (`components/DropZone.tsx`), and lists show a video's first frame with a play badge (`components/MediaThumb.tsx`). All uploads go through
 `web/src/lib/media.ts`, so moving to R2 or Cloudinary only changes that file.
 
 ## Free-tier limits to watch

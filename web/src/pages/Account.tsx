@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../lib/auth";
 import { supabase, errorMessage } from "../lib/supabase";
-import { uploadMedia } from "../lib/media";
+import { IMAGE_ACCEPT, mediaFiles, uploadMedia } from "../lib/media";
 import { Avatar } from "../components/Avatar";
 import { ThemeSegmented } from "../components/ThemeToggle";
 import { LanguagePicker } from "../components/LanguagePicker";
@@ -11,6 +11,7 @@ import { Toggle } from "../components/Glass";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
 import { confirmDialog } from "../lib/confirm";
+import { DropZone } from "../components/DropZone";
 
 export function Account() {
   usePageTitle(t("Account"));
@@ -81,17 +82,26 @@ export function Account() {
           <h2 className="section-title">Public profile</h2>
           <p className="text-sm text-stone-500">Everyone in an auction can see this. Don't use your real name if you prefer not to.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <DropZone
+          disabled={busy}
+          label="Drop a picture to use it as your photo"
+          className="flex items-center gap-3"
+          onFiles={(list) => {
+            const [first] = mediaFiles(list, true);
+            if (first) void avatar(first);
+          }}
+        >
           <label className="btn-ghost cursor-pointer">
             Upload photo
-            <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && void avatar(e.target.files[0])} />
+            <input type="file" accept={IMAGE_ACCEPT} className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && void avatar(e.target.files[0])} />
           </label>
           {profile.avatar_url && (
             <button className="text-sm text-stone-500 hover:text-red-600" onClick={() => void removeAvatar()}>
               Remove
             </button>
           )}
-        </div>
+          <span className="text-xs text-stone-500">or drag a picture here</span>
+        </DropZone>
         <form onSubmit={save} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

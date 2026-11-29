@@ -5,7 +5,6 @@ import { bidIncrement, minNextBid, round2 } from "../../lib/bidding";
 import { dateTime, money, remaining } from "../../lib/format";
 import { useServerNow } from "../../lib/clock";
 import { useProfileNames } from "../../lib/profiles";
-import { thumbUrl } from "../../lib/media";
 import { LEAGUE_DEFAULTS, freeColors, useLeagueTeams } from "../../lib/useLeagueTeams";
 import type { Auction, LeagueTeam, Lot, LotMedia } from "../../lib/types";
 import { DesktopChat, FloatingChat } from "../FloatingChat";
@@ -25,6 +24,7 @@ import { GuessLeaderboard, PickemPanel } from "../live/Predictions";
 import { WatchParty } from "../live/WatchParty";
 import { BidReplay } from "../BidReplay";
 import { teamTotals, useLeagueMatches } from "../../lib/leagueMatches";
+import { MediaThumb } from "../MediaThumb";
 
 type Tab = "block" | "teams" | "players" | "board" | "matches" | "trades" | "games" | "party" | "replay" | "bids" | "chat";
 
@@ -359,7 +359,7 @@ function OnTheBlock({
   // The host can limit bids to the next step only (settings.custom_bids = false).
   const options = s.custom_bids === false ? [minBid] : [minBid, round2(minBid + step), round2(minBid + step * 3)];
   const iLead = myTeam && current.winner_team_id === myTeam.id;
-  const cover = media.get(current.id)?.find((m) => m.kind === "image");
+  const cover = media.get(current.id)?.[0];
   const total = league.lot_seconds * 1000;
   const pct = waiting ? 100 : Math.max(0, Math.min(100, (endsIn / Math.max(total, league.bid_seconds * 1000)) * 100));
 
@@ -401,7 +401,7 @@ function OnTheBlock({
         <div className="flex flex-col gap-5 sm:flex-row">
           <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-snow/10 sm:h-44 sm:w-44">
             {cover ? (
-              <img src={thumbUrl(cover)} alt="" className="h-full w-full object-cover" />
+              <MediaThumb media={cover} className="h-full w-full" />
             ) : (
               <div className="flex h-full items-center justify-center font-display text-5xl font-extrabold text-snow/30">#{current.position + 1}</div>
             )}

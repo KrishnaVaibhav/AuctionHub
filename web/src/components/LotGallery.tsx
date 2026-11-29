@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { CameraIcon } from "@phosphor-icons/react";
-import { publicUrl, thumbUrl } from "../lib/media";
+import { publicUrl } from "../lib/media";
 import type { LotMedia } from "../lib/types";
+import { MediaThumb } from "./MediaThumb";
 
 export function LotGallery({ items, title }: { items: LotMedia[]; title: string }) {
   const [index, setIndex] = useState(0);
@@ -20,7 +21,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
     <div className="space-y-2">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-stone-100">
         {current.kind === "video" ? (
-          <video src={src} controls className="h-full w-full object-contain" />
+          <video key={src} src={src} controls playsInline preload="metadata" className="h-full w-full bg-black object-contain" />
         ) : (
           <img src={src} alt={title} className="h-full w-full object-contain" />
         )}
@@ -38,11 +39,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
               onClick={() => setIndex(i)}
               className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === index ? "border-brand-500" : "border-transparent opacity-70 hover:opacity-100"}`}
             >
-              {m.kind === "video" ? (
-                <div className="flex h-full items-center justify-center bg-stone-800 text-xs text-white">Video</div>
-              ) : (
-                <img src={thumbUrl(m)} alt="" className="h-full w-full object-cover" loading="lazy" />
-              )}
+              <MediaThumb media={m} className="h-full w-full" />
             </button>
           ))}
         </div>
