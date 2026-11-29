@@ -10,9 +10,10 @@ import { attachGlass } from "./refraction";
 export const GLASS_SELECTOR = ".glass, .glass-thick, .glass-clear, .segmented, .sheet, .toolbar, .btn-glass";
 
 /**
- * Content cards are glass too: a lit rim drawn for their shape, but no
- * bending lens (dozens of filters would slow scrolling), and only while on
- * screen or about to be. Similar sizes share one rim (see paintRim's step).
+ * Content cards are glass too: frosted in CSS, plus a lit rim drawn for their
+ * shape while on screen or about to be. No bending lens: measured, an SVG
+ * backdrop lens on even one small card drops scrolling to a stutter (64 slow
+ * frames against 3 with frost alone). Similar sizes share one rim (paintRim's step).
  */
 export const CARD_SELECTOR = ".card, .group-list";
 
@@ -27,8 +28,7 @@ export function installGlass(selector = GLASS_SELECTOR, cards = CARD_SELECTOR): 
   const watched = new Set<HTMLElement>();
   const all = `${selector}, ${cards}`;
 
-  // Cards get the lit rim only: a bending lens on each of dozens of cards costs
-  // more rendering than it adds over the soft page wash.
+  // Cards get the lit rim only (see CARD_SELECTOR).
   const lens = (el: HTMLElement) => {
     if (!attached.has(el)) attached.set(el, attachGlass(el, { rimOnly: !el.matches(selector) && el.matches(cards) }));
   };
@@ -37,7 +37,7 @@ export function installGlass(selector = GLASS_SELECTOR, cards = CARD_SELECTOR): 
     attached.delete(el);
   };
 
-  // Cards: attach while within 300px of the viewport, release once well off it.
+  // Cards: attach while within 150px of the viewport, release once well off it.
   const visible =
     typeof IntersectionObserver === "undefined"
       ? null
@@ -49,7 +49,7 @@ export function installGlass(selector = GLASS_SELECTOR, cards = CARD_SELECTOR): 
               else release(el);
             }
           },
-          { rootMargin: "300px 0px" },
+          { rootMargin: "150px 0px" },
         );
 
   const add = (el: Element) => {
