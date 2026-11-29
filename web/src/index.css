@@ -203,22 +203,42 @@
 }
 
 /*
- * Content card: a thin translucent material over the page's ambient wash.
- * No backdrop-filter (costly across long grids); the wash behind is already
- * soft, so plain translucency reads as frosted.
+ * Content card: glass too. While a card is on screen the glass engine makes it
+ * a lens (lib/glass: CARD_SELECTOR) and paints its lit rim (--lg-rim) and
+ * bending backdrop (--lg-filter); off screen it lets go and stays a plain
+ * translucent material, so a grid of hundreds of cards costs only what shows.
+ * The tint stays high enough for text to read like on paper.
  */
 @utility card {
   border-radius: 22px;
   border: 1px solid rgb(41 37 36 / 0.06);
-  background-color: color-mix(in srgb, var(--color-white) 82%, transparent);
+  background-color: color-mix(in srgb, var(--color-white) 76%, transparent);
+  background-image: var(--lg-rim, none);
+  background-size: 100% 100%;
+  -webkit-backdrop-filter: var(--lg-filter, none);
+  backdrop-filter: var(--lg-filter, none);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.8),
     0 1px 2px rgb(41 37 36 / 0.04),
     0 14px 36px -20px rgb(41 37 36 / 0.22);
+  &[data-rim] {
+    border-color: transparent;
+    box-shadow:
+      0 1px 2px rgb(41 37 36 / 0.04),
+      0 14px 36px -20px rgb(41 37 36 / 0.22);
+  }
   &:where(.dark, .dark *) {
     border-color: rgb(255 255 255 / 0.07);
-    background-color: color-mix(in srgb, var(--color-white) 78%, transparent);
+    background-color: color-mix(in srgb, var(--color-white) 74%, transparent);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  &:where(.dark, .dark *)[data-rim] {
+    border-color: transparent;
+    box-shadow: 0 14px 36px -20px rgb(0 0 0 / 0.5);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-white);
