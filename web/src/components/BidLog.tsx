@@ -4,7 +4,7 @@ import { money } from "../lib/format";
 import { useProfileNames } from "../lib/profiles";
 import type { Auction, Bid, Lot } from "../lib/types";
 import { Avatar } from "./Avatar";
-import { Toggle } from "./Glass";
+import { Toggle } from "./Controls";
 
 const PAGE = 50;
 

@@ -176,14 +176,14 @@ function AuctionRoomInner() {
       {/* Header */}
       {/* While live, the header steps back so the live stage below leads. */}
       <div
-        className={`aurora flex flex-col gap-4 rounded-[32px] border border-white/60 lg:flex-row lg:items-start lg:justify-between dark:border-snow/[0.06] ${
+        className={`aurora band flex flex-col gap-4 rounded-[28px] lg:flex-row lg:items-start lg:justify-between ${
           live ? "p-4 sm:p-5" : "p-5 sm:p-7"
         }`}
       >
         <div className="enter min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <AuctionBadge status={auction.status} />
-            {auction.mode === "league" && <span className="chip bg-violet-100 text-violet-800">Team league</span>}
+            {auction.mode === "league" && <span className="chip bg-ink text-snow">Team league</span>}
             {auction.visibility !== "public" && <span className="chip bg-stone-900 text-white">{visibilityLabel[auction.visibility]}</span>}
             {auction.status === "scheduled" && <span className="text-sm text-stone-500">Starts {dateTime(auction.starts_at)}</span>}
             {auction.status === "live" && auction.mode !== "league" && lastClose && (

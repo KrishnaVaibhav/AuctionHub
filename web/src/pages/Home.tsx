@@ -40,7 +40,7 @@ function useShowcase(): string[] {
   return covers;
 }
 
-/** Hero backdrop: a slow-drifting mosaic of real covers under a dark radial wash; warm aurora when there are none. */
+/** Hero backdrop: a slow-drifting mosaic of real covers under a dark radial wash; ink with amber stripes when there are none. */
 function HeroBackdrop({ covers }: { covers: string[] }) {
   const tiles = covers.slice(0, 6);
   return (
@@ -52,7 +52,7 @@ function HeroBackdrop({ covers }: { covers: string[] }) {
           ))}
         </div>
       ) : (
-        <div className="aurora h-full w-full" />
+        <div className="hero-fallback h-full w-full" />
       )}
       <div
         className={`absolute inset-0 ${
@@ -152,7 +152,7 @@ export function Home() {
   return (
     <div className="space-y-10">
       {/* Hero: cinematic, centred, over a wash of real auction photos. Dark in both themes. */}
-      <section className={`relative isolate overflow-hidden rounded-[40px] bg-ink text-snow ${session ? "" : "lg:rounded-[48px]"}`}>
+      <section className="band relative isolate overflow-hidden rounded-[28px] bg-ink text-snow">
         <HeroBackdrop covers={covers} />
         <div
           className={`relative mx-auto flex max-w-6xl flex-col items-center justify-center px-6 text-center ${
@@ -178,7 +178,7 @@ export function Home() {
               {t("Browse auctions")}
               <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
             </button>
-            <Link viewTransition to="/host" className="btn px-7 py-3.5 text-base bg-snow/10 text-snow ring-1 ring-snow/25 hover:bg-snow/20">
+            <Link viewTransition to="/host" className="btn border-[1.5px] border-snow/70 px-7 py-3.5 text-base text-snow hover:bg-snow hover:text-ink">
               {t("Host an auction")}
             </Link>
           </div>

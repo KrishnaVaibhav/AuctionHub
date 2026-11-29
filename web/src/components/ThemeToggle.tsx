@@ -1,6 +1,6 @@
 import { DesktopIcon, MoonIcon, SunIcon, type Icon as PhIcon } from "@phosphor-icons/react";
 import { useTheme, type Theme } from "../lib/theme";
-import { Segmented } from "./Glass";
+import { Segmented } from "./Controls";
 
 const icons: Record<Theme, PhIcon> = { light: SunIcon, dark: MoonIcon, system: DesktopIcon };
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CodeIcon } from "@phosphor-icons/react";
 import type { Auction } from "../../lib/types";
-import { Segmented } from "../../components/Glass";
+import { Segmented } from "../../components/Controls";
 
 /** Copy-paste iframe for showing a live auction on any website. */
 export function EmbedPanel({ auction }: { auction: Auction }) {

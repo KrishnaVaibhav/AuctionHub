@@ -23,8 +23,10 @@
   --color-snow: #ffffff;
   --color-ink: #0c0a09;
   /*
-   * Shape rule: buttons, chips, tabs and the nav are capsules (full radius);
-   * cards are 20px; inputs 12px; the hero and floating panels 28px.
+   * Shape rule: buttons, chips, tabs, switches and the nav are capsules (full
+   * radius); cards 18px; inputs 12px; the hero and floating panels 28px.
+   * Material rule ("tactile ink"): solid surfaces, a crisp ink outline and a
+   * hard offset shadow, like a printed auction paddle. No blur, no glass.
    * Motion rule: one spring curve for everything.
    */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
@@ -132,167 +134,57 @@
   }
 }
 
+@utility btn-press {
+  border: 1.5px solid var(--edge);
+  box-shadow: 2px 2px 0 0 var(--drop);
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 0 var(--drop);
+  }
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--drop);
+  }
+}
+
 /*
- * Glass: real Liquid Glass optics, not a blur. Every element with a glass
- * class becomes a lens (lib/glass, glisse's engine): it bends the page behind
- * its rim through a rounded bezel with a little colour split (Chromium, via an
- * SVG backdrop filter in --lg-filter) and paints the lit rim iOS draws on
- * glass, sized to the element's exact shape (--lg-rim, every browser). Blur is
- * only a light frost so text on it stays readable; clear glass has almost none.
- * Used on the floating layer: nav, tab bar, toolbars, menus, sheets, the bid
- * bar and panels. Defined as utilities so other classes can @apply them.
+ * Tactile ink: every raised surface is solid paper with a crisp outline and a
+ * hard offset shadow (no blur: nothing to render behind it, so scrolling stays
+ * cheap). --edge is the outline, --drop the shadow colour; both flip in dark.
  */
+@utility surface {
+  background-color: var(--color-white);
+  border: 1.5px solid var(--edge);
+  box-shadow: var(--lift, 3px) var(--lift, 3px) 0 0 var(--drop);
+  @media (prefers-contrast: more) {
+    border-color: var(--color-stone-900);
+  }
+}
+
+/* Floating layer (nav, toolbars, menus, the bid bar, panels): a raised surface. */
 @utility glass {
-  --glass-tint: rgb(255 255 255 / 0.36);
-  --glass-frost: 3px;
-  background-color: var(--glass-tint);
-  background-image: var(--lg-rim, none);
-  background-size: 100% 100%;
-  -webkit-backdrop-filter: blur(var(--glass-frost)) var(--lg-filter, saturate(1.6));
-  backdrop-filter: blur(var(--glass-frost)) var(--lg-filter, saturate(1.6));
-  /* Until the rim is painted (or without JS): a hairline edge and a top light. */
-  box-shadow:
-    inset 0 0 0 0.5px var(--lg-edge),
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 1px 2px rgb(41 37 36 / 0.06),
-    0 14px 44px -16px rgb(41 37 36 / 0.32);
-  &[data-rim] {
-    box-shadow:
-      0 1px 2px rgb(41 37 36 / 0.06),
-      0 14px 44px -16px rgb(41 37 36 / 0.32);
-  }
-  &:where(.dark, .dark *) {
-    --glass-tint: rgb(30 27 25 / 0.42);
-    box-shadow:
-      inset 0 0 0 0.5px var(--lg-edge),
-      0 18px 50px -16px rgb(0 0 0 / 0.65);
-  }
-  &:where(.dark, .dark *)[data-rim] {
-    box-shadow: 0 18px 50px -16px rgb(0 0 0 / 0.65);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--color-white);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--color-white);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  @media (prefers-contrast: more) {
-    box-shadow: inset 0 0 0 1px var(--color-stone-400);
-  }
+  @apply surface;
 }
-
-/* Thick glass: more frost and tint, for sheets, menus and panels full of text. */
+/* Sheets and menus full of text: the same, a little more lift. */
 @utility glass-thick {
-  @apply glass;
-  --glass-tint: rgb(255 255 255 / 0.74);
-  --glass-frost: 14px;
-  &:where(.dark, .dark *) {
-    --glass-tint: rgb(26 24 22 / 0.82);
-  }
+  @apply surface;
+  --lift: 5px;
 }
-
-/* Clear glass: almost no frost, for controls sitting on photos. */
+/* Controls sitting on photos: near-solid paper so text always reads. */
 @utility glass-clear {
-  @apply glass;
-  --glass-tint: rgb(255 255 255 / 0.18);
-  --glass-frost: 1.5px;
+  background-color: rgb(255 255 255 / 0.92);
+  border: 1.5px solid var(--edge);
+  color: var(--color-ink);
   &:where(.dark, .dark *) {
-    --glass-tint: rgb(20 18 16 / 0.26);
+    background-color: rgb(26 24 22 / 0.9);
+    color: var(--color-stone-900);
   }
 }
 
-/*
- * Content card: real glass. A frosted pane (a GPU blur of the page behind it,
- * cheap to scroll) with a light tint, and while on screen a bright lit rim
- * painted for its exact shape (--lg-rim; lib/glass: CARD_SELECTOR). With a
- * mouse, the card under the pointer also bends the page behind its edge
- * (--lg-filter, lib/glass installCardHover). Phones and tablets get a heavier
- * frost instead. Off screen the rim lets go, so a grid of hundreds of cards
- * costs only what shows. The tint stays high enough for text to read on.
- */
+/* Content card: a raised paper tile. Add card-hover where the whole card is a link. */
 @utility card {
-  border-radius: 22px;
-  border: 1px solid rgb(41 37 36 / 0.06);
-  --card-tint: color-mix(in srgb, var(--color-white) 62%, transparent);
-  /* Bright lit rim with a fine dark edge line, so the glass reads on a light page. */
-  --lg-rim-shine: 0.55;
-  --lg-edge: rgb(41 37 36 / 0.16);
-  background-color: var(--card-tint);
-  background-image: var(--lg-glare, none), var(--lg-rim, none);
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  transition: box-shadow 300ms var(--ease-spring, ease);
-  --card-frost: 10px;
-  -webkit-backdrop-filter: blur(var(--card-frost)) var(--lg-filter, saturate(1.6));
-  backdrop-filter: blur(var(--card-frost)) var(--lg-filter, saturate(1.6));
-  /* Touch screens: no hover lens, so a heavier frost carries the glass. */
-  @media (hover: none), (pointer: coarse) {
-    --card-frost: 22px;
-    --card-tint: color-mix(in srgb, var(--color-white) 56%, transparent);
-  }
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 1px 2px rgb(41 37 36 / 0.04),
-    0 14px 36px -20px rgb(41 37 36 / 0.22);
-  &[data-rim] {
-    border-color: transparent;
-    box-shadow:
-      0 1px 2px rgb(41 37 36 / 0.04),
-      0 14px 36px -20px rgb(41 37 36 / 0.22);
-  }
-  /* Under the mouse: a glare and a lit edge that follow the pointer (lib/glass installCardHover). */
-  &[data-lens] {
-    --lg-glare: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 45%, transparent 75%);
-    --lg-edge-light: rgb(251 191 36 / 0.95);
-    --lg-edge-glow: rgb(255 255 255 / 0.9);
-    box-shadow:
-      0 1px 2px rgb(41 37 36 / 0.05),
-      0 22px 48px -22px rgb(41 37 36 / 0.32);
-  }
-  &[data-lens]:where(:not(.absolute, .fixed, .sticky)) {
-    position: relative;
-  }
-  /* The rim lights up where the pointer is: a 1.5px ring, masked to the edge. */
-  &[data-lens]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    pointer-events: none;
-    background: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 0%), var(--lg-edge-light), var(--lg-edge-glow) 40%, rgb(41 37 36 / 0.08) 75%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  }
-  &:where(.dark, .dark *) {
-    --lg-rim-shine: 0.26;
-    --lg-edge: rgb(255 255 255 / 0.1);
-    border-color: rgb(255 255 255 / 0.07);
-    --card-tint: color-mix(in srgb, var(--color-white) 64%, transparent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-  }
-  &:where(.dark, .dark *)[data-rim] {
-    border-color: transparent;
-    box-shadow: 0 14px 36px -20px rgb(0 0 0 / 0.5);
-  }
-  &:where(.dark, .dark *)[data-lens] {
-    --lg-glare: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04) 45%, transparent 75%);
-    --lg-edge-light: rgb(251 191 36 / 0.9);
-    --lg-edge-glow: rgb(255 255 255 / 0.35);
-    box-shadow: 0 22px 48px -20px rgb(0 0 0 / 0.65);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--color-white);
-  }
-  @media (prefers-contrast: more) {
-    border-color: var(--color-stone-400);
-  }
+  @apply surface;
+  border-radius: 18px;
 }
 
 @layer base {
@@ -301,6 +193,14 @@
   }
   html {
     color-scheme: light;
+  }
+  :root {
+    --edge: #292524;
+    --drop: #292524;
+  }
+  .dark {
+    --edge: #4a443f;
+    --drop: #000000;
   }
   html.dark {
     color-scheme: dark;
@@ -315,20 +215,18 @@
     background: var(--color-stone-50);
     transition: background-color 200ms, color 200ms;
   }
-  /* Ambient wash behind every page, so translucent cards and glass pick up colour. */
+  /* Paper texture behind every page: a faint dot grid, fixed so it never repaints on scroll. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(60% 50% at 100% 0%, rgb(251 191 36 / 0.22), transparent 70%),
-      radial-gradient(45% 40% at 0% 30%, rgb(20 184 166 / 0.11), transparent 70%),
-      radial-gradient(50% 45% at 85% 100%, rgb(244 63 94 / 0.1), transparent 70%);
+    background-image: radial-gradient(rgb(41 37 36 / 0.11) 1px, transparent 1.2px);
+    background-size: 22px 22px;
   }
   .dark body::before {
-    opacity: 0.55;
+    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.2px);
   }
   ::selection {
     background: rgb(251 191 36 / 0.35);
@@ -358,8 +256,7 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
-    .reveal,
-    .aurora::before {
+    .reveal {
       animation: none !important;
     }
   }
@@ -427,19 +324,27 @@
 }
 
 @layer components {
+  /*
+   * Buttons press like a stamp: a hard shadow that grows on hover (the button
+   * rises toward you) and disappears when held (pushed flat into the page).
+   */
   .btn-primary {
-    @apply btn bg-stone-900 text-white shadow-[0_8px_20px_-10px_rgb(41_37_36/0.6)] hover:bg-stone-700;
+    @apply btn btn-press bg-stone-900 text-white hover:bg-stone-800;
+    --drop: var(--color-brand-400);
   }
   .btn-accent {
-    @apply btn bg-brand-400 text-ink shadow-[0_6px_20px_-6px_rgb(245_158_11/0.6)] hover:bg-brand-300 hover:shadow-[0_10px_28px_-8px_rgb(245_158_11/0.7)];
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 55%);
+    @apply btn btn-press bg-brand-400 text-ink hover:bg-brand-300;
+    border-color: var(--color-ink);
+  }
+  .dark .btn-accent {
+    --drop: #000000;
   }
   .btn-ghost {
-    @apply btn border border-stone-900/10 bg-white/70 text-stone-800 hover:bg-white dark:border-snow/10;
+    @apply btn btn-press bg-white text-stone-800 hover:bg-stone-100;
   }
-  /* Glass capsule for secondary actions on floating layers and over imagery. */
+  /* Secondary action on a raised layer: same paper as the layer. */
   .btn-glass {
-    @apply btn glass text-stone-900 hover:bg-white/80;
+    @apply btn btn-press bg-white text-stone-900 hover:bg-stone-100;
   }
   .btn-danger {
     @apply btn bg-red-600 text-snow hover:bg-red-500;
@@ -449,9 +354,9 @@
     @apply btn h-11 w-11 p-0 text-stone-700 hover:bg-stone-900/5 dark:hover:bg-snow/10;
   }
 
-  /* iOS filled text field: no hard border until focus. */
+  /* Text field: paper with a quiet outline; focus draws it in ink with an amber halo. */
   .input {
-    @apply w-full rounded-xl border border-transparent bg-stone-900/[0.05] px-3.5 py-2.5 text-sm outline-none transition duration-200 placeholder:text-stone-400 hover:bg-stone-900/[0.07] focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/20 dark:border-snow/[0.08] dark:bg-snow/[0.08] dark:hover:bg-snow/[0.11] dark:focus:border-brand-500 dark:focus:bg-snow/[0.1];
+    @apply w-full rounded-xl border-[1.5px] border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none transition duration-200 placeholder:text-stone-500 hover:border-stone-400 focus:border-[var(--edge)] focus:ring-4 focus:ring-brand-400/35 dark:focus:border-stone-500;
   }
   select.input {
     appearance: none;
@@ -468,9 +373,19 @@
     @apply mb-1.5 block text-[11px] font-semibold tracking-wider text-stone-500 uppercase;
   }
 
-  /* Interactive card: lifts on hover. */
+  /* Interactive card: rises toward you on hover (shadow grows), presses flat when held. */
   .card-hover {
-    @apply transition duration-500 ease-[var(--ease-spring)] hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_24px_48px_-24px_rgb(41_37_36/0.35)];
+    transition:
+      transform 300ms var(--ease-spring),
+      box-shadow 300ms var(--ease-spring);
+    &:hover {
+      transform: translate(-3px, -3px);
+      --lift: 6px;
+    }
+    &:active {
+      transform: translate(1px, 1px);
+      --lift: 2px;
+    }
   }
   .chip {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
@@ -489,7 +404,7 @@
 
   /* Inset grouped list (iOS Settings): rows separated by hairlines. */
   .group-list {
-    @apply card divide-y divide-stone-900/[0.06] overflow-hidden dark:divide-snow/[0.06];
+    @apply card divide-y divide-stone-900/[0.09] overflow-hidden dark:divide-snow/[0.08];
   }
   .group-row {
     @apply flex min-h-12 items-center gap-3 px-4 py-3;
@@ -499,12 +414,13 @@
     @apply inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-stone-600 transition duration-300 hover:text-stone-900 sm:min-h-9;
   }
   .tab-active {
-    @apply bg-white text-stone-900 shadow-[0_1px_3px_rgb(41_37_36/0.12),0_1px_1px_rgb(41_37_36/0.04)] dark:bg-stone-300;
+    @apply bg-stone-900 text-white dark:text-stone-50;
   }
-  /* iOS-style segmented control: a glass track (a real lens, see lib/glass) with a
-     capsule that slides to the selected tab (lib/tabThumb sets --thumb-*). */
+  /* Tab track: an outlined capsule with an ink thumb that slides to the selected
+     tab (lib/tabThumb sets --thumb-*). */
   .segmented {
-    @apply glass relative isolate inline-flex gap-1 rounded-full p-1;
+    @apply surface relative isolate inline-flex gap-1 rounded-full p-1;
+    --lift: 2px;
   }
   .segmented[data-thumb]::before {
     content: "";
@@ -515,51 +431,42 @@
     width: var(--thumb-w);
     height: var(--thumb-h);
     border-radius: 9999px;
-    background: var(--color-white);
-    box-shadow:
-      0 1px 3px rgb(41 37 36 / 0.14),
-      0 1px 1px rgb(41 37 36 / 0.05),
-      inset 0 1px 0 rgb(255 255 255 / 0.9);
+    background: var(--color-stone-900);
     transform: translate(var(--thumb-x), var(--thumb-y));
     transition:
       transform 480ms var(--ease-spring),
       width 480ms var(--ease-spring),
       height 480ms var(--ease-spring);
   }
-  .dark .segmented[data-thumb]::before {
-    background: var(--color-stone-300);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-  }
   .segmented[data-thumb="instant"]::before {
     transition: none;
   }
-  /* The capsule draws the selection now; the tab itself stays clear. */
+  /* The thumb draws the selection now; the tab keeps only its light text. */
   .segmented[data-thumb] .tab-active {
     background: transparent;
-    box-shadow: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .segmented[data-thumb]::before {
       transition: none;
     }
   }
-  /* Floating glass toolbar that pins under the nav (tabs on long pages). */
+  /* Toolbar that pins under the nav (tabs on long pages). */
   .toolbar {
     @apply sticky top-[4.75rem] z-20 -mx-1 w-fit max-w-full rounded-full p-1;
   }
 
   /* Selectable option tile (radio-like). Add choice-on when selected. */
   .choice {
-    @apply rounded-2xl border border-stone-900/[0.08] bg-white/60 p-3.5 text-left transition duration-300 hover:border-stone-900/20 hover:bg-white disabled:opacity-60;
+    @apply rounded-2xl border-[1.5px] border-stone-300 bg-white p-3.5 text-left transition duration-300 hover:border-stone-500 disabled:opacity-60;
   }
   .choice-on {
-    @apply border-brand-500 bg-brand-50 shadow-[0_0_0_3px_rgb(245_158_11/0.18)] hover:border-brand-500 hover:bg-brand-50;
+    @apply border-[var(--edge)] bg-brand-50 shadow-[3px_3px_0_0_var(--color-brand-400)] hover:border-[var(--edge)] hover:bg-brand-50;
   }
 
   /* Tables: tinted header band, hairline rows (use divide-y on tbody), soft row hover. */
   .table {
     & thead {
-      @apply bg-stone-900/[0.035];
+      @apply border-b-[1.5px] border-[var(--edge)] bg-brand-50;
     }
     & th {
       @apply whitespace-nowrap;
@@ -569,39 +476,67 @@
     }
   }
 
-  /* Modal sheet and its dimmed, blurred backdrop. */
+  /* Modal sheet and its dimmed backdrop (no blur: a flat dim is instant). */
   .scrim {
-    @apply fixed inset-0 z-50 bg-ink/30 backdrop-blur-[6px];
+    @apply fixed inset-0 z-50 bg-ink/45;
   }
   .sheet {
-    @apply glass-thick rounded-t-[32px] sm:rounded-[32px];
+    @apply glass-thick rounded-t-[28px] sm:rounded-[28px];
   }
   /* Grabber on sheets that rise from the bottom on phones. */
   .grabber {
     @apply mx-auto mt-2 h-1.5 w-10 rounded-full bg-stone-900/20 sm:hidden dark:bg-snow/25;
   }
 
-  /* Vibrant warm backdrop for the hero; drifts slowly so the glass above it shimmers. */
+  /* Amber backdrop with bold diagonal stripes toward the right, like an auction lot tag. */
   .aurora {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    background-color: var(--color-brand-300);
+    color: var(--color-ink);
+    /* Always the light palette on amber, in both themes, so text and buttons read. */
+    --color-white: #ffffff;
+    --color-stone-50: #fafaf9;
+    --color-stone-100: #f5f5f4;
+    --color-stone-200: #e7e5e4;
+    --color-stone-300: #d6d3d1;
+    --color-stone-400: #78716c;
+    --color-stone-500: #57534e;
+    --color-stone-600: #44403c;
+    --color-stone-700: #292524;
+    --color-stone-800: #1c1917;
+    --color-stone-900: #0c0a09;
+    --color-stone-950: #0c0a09;
+    --edge: #0c0a09;
+    --drop: #0c0a09;
   }
+  /* A page header band on the amber backdrop: ink outline, hard shadow. */
+  .band {
+    border: 1.5px solid var(--color-ink);
+    box-shadow: 5px 5px 0 0 var(--color-ink);
+  }
+  .dark .band {
+    box-shadow: 5px 5px 0 0 #000;
+  }
+  /* Bold diagonal stripes toward the right edge, like an auction lot tag. */
   .aurora::before {
     content: "";
     position: absolute;
-    inset: -20%;
+    inset: 0 0 0 50%;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(38% 45% at 78% 22%, rgb(251 191 36 / 0.55), transparent 70%),
-      radial-gradient(34% 40% at 92% 78%, rgb(244 63 94 / 0.35), transparent 70%),
-      radial-gradient(30% 38% at 58% 92%, rgb(249 115 22 / 0.35), transparent 70%),
-      radial-gradient(26% 30% at 12% 8%, rgb(20 184 166 / 0.16), transparent 70%);
-    animation: drift 22s ease-in-out infinite alternate;
+    background: repeating-linear-gradient(-45deg, rgb(12 10 9 / 0.08) 0 14px, transparent 14px 28px);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 45%);
+    mask: linear-gradient(90deg, transparent, #000 45%);
   }
-  .dark .aurora::before {
-    opacity: 0.6;
+  .dark .aurora {
+    background-color: var(--color-brand-400);
+  }
+  /* Hero without covers: ink with amber stripes. */
+  .hero-fallback {
+    background-color: var(--color-ink);
+    background-image: repeating-linear-gradient(-45deg, rgb(251 191 36 / 0.14) 0 18px, transparent 18px 36px);
   }
 
   /* Hero mosaic drifts slowly so the photos feel alive. */
@@ -650,6 +585,69 @@
       animation-range: entry 0% cover 22%;
     }
   }
+  /* On/off switch (components/Controls.tsx). */
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 28px;
+    border-radius: 9999px;
+    border: 1.5px solid var(--edge);
+    background: var(--color-stone-200);
+    transition: background-color 200ms;
+    &::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--color-white);
+      border: 1.5px solid var(--edge);
+      transition: transform 320ms var(--ease-spring);
+    }
+    &[data-on] {
+      background: var(--color-brand-400);
+    }
+    &[data-on]::after {
+      transform: translateX(18px);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+  /* Segmented control (components/Controls.tsx): an ink thumb slides to the pick. */
+  .seg {
+    @apply surface relative isolate inline-flex rounded-full p-1;
+    --lift: 2px;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      z-index: -1;
+      width: var(--seg-w);
+      border-radius: 9999px;
+      background: var(--color-stone-900);
+      transform: translateX(calc(var(--seg-i) * var(--seg-w)));
+      transition: transform 380ms var(--ease-spring);
+    }
+  }
+  .seg-item {
+    @apply inline-flex min-h-9 items-center justify-center rounded-full text-sm font-medium text-stone-600 transition-colors duration-200 hover:text-stone-900;
+    width: var(--seg-w);
+    &[aria-checked="true"] {
+      @apply text-white dark:text-stone-50;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .switch::after,
+    .seg::before {
+      transition: none;
+    }
+  }
   .scrollbar-none {
     scrollbar-width: none;
     &::-webkit-scrollbar {
@@ -668,44 +666,6 @@ html:not(:lang(en)) .font-display {
 html:not(:lang(en)) .hero-title {
   font-size: clamp(1.85rem, 1.2rem + 2.2vw, 3rem);
   line-height: 1.25;
-}
-
-/*
- * Liquid Glass fusion with glisse (https://github.com/0kzh/glisse, MIT).
- * glisse brings the optics: a lens that bends the page behind each glass's
- * rim (Chromium), a lit rim drawn for each glass's exact shape, a lens thumb
- * on switches and segmented controls. AuctionHub keeps its look: warm stone
- * glass, amber accents, its shadows and capsule shapes. Unlayered, like
- * glisse's own sheet, so these win over it and over utility classes.
- */
-:root {
-  --lg-foreground: var(--color-stone-900);
-  --lg-muted: var(--color-stone-500);
-  --lg-fill: var(--color-brand-500);
-  --lg-on: var(--color-brand-500);
-  --lg-ring: var(--color-brand-600);
-  --lg-glass: rgb(255 255 255 / 0.52);
-  --lg-glass-active: rgb(255 255 255 / 0.78);
-  --lg-edge: rgb(41 37 36 / 0.1);
-  --lg-segment-track: rgb(41 37 36 / 0.06);
-  --lg-segment-label: var(--color-stone-900);
-  --lg-track: rgb(41 37 36 / 0.2);
-  --lg-rim-shine: 0.38;
-}
-:root.dark {
-  --lg-glass: rgb(30 27 25 / 0.5);
-  --lg-glass-active: rgb(60 55 50 / 0.62);
-  --lg-edge: rgb(255 255 255 / 0.1);
-  --lg-segment-track: rgb(255 255 255 / 0.07);
-  --lg-track: rgb(245 240 235 / 0.22);
-  --lg-rim-shine: 0.16;
-}
-
-/* Segmented control: our type, a capsule thumb. */
-.segmented-lg {
-  --lg-tab-height: 36px;
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
 /*

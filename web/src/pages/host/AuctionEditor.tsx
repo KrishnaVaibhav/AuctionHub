@@ -23,7 +23,7 @@ import { BulkPrices } from "./BulkPrices";
 import { canDelete, deleteAuctionCompletely } from "../../lib/auctions";
 import { CATEGORIES, parseTags } from "../../lib/categories";
 import { confirmDialog, type ConfirmOptions } from "../../lib/confirm";
-import { Toggle } from "../../components/Glass";
+import { Toggle } from "../../components/Controls";
 import { Menu } from "../../components/Menu";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";

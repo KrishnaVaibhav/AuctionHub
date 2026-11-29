@@ -7,7 +7,7 @@ import { ThemeSegmented } from "../components/ThemeToggle";
 import { LanguagePicker } from "../components/LanguagePicker";
 import { Link } from "react-router";
 import { AccountProgress } from "./AccountProgress";
-import { Toggle } from "../components/Glass";
+import { Toggle } from "../components/Controls";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
 import { confirmDialog } from "../lib/confirm";

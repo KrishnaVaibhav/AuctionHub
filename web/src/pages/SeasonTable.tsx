@@ -60,7 +60,7 @@ export function SeasonTable() {
 
   return (
     <div className="space-y-6">
-      <header className="aurora flex flex-wrap items-end justify-between gap-4 rounded-[32px] border border-white/60 p-6 sm:p-8 dark:border-white/[0.06]">
+      <header className="aurora band flex flex-wrap items-end justify-between gap-4 rounded-[28px] p-6 sm:p-8">
         <div className="enter min-w-0">
           <span className="glass chip px-3 py-1 text-stone-700">
             <TrophyIcon size={14} weight="fill" aria-hidden="true" /> Season table

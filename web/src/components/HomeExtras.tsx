@@ -67,7 +67,7 @@ export function EventBanner({ ev, active, onToggle }: { ev: SiteEvent; active: b
         <p className="text-xs text-snow/60">{t("Ends in")}</p>
         <p className="font-mono text-xl font-bold tabular-nums">{remaining(new Date(ev.ends_at).getTime() - now)}</p>
       </div>
-      <button className={active ? "btn bg-snow text-ink" : "btn-glass text-snow"} onClick={onToggle}>
+      <button className={active ? "btn bg-snow text-ink" : "btn border-[1.5px] border-snow/50 bg-snow/10 text-snow hover:bg-snow/20"} onClick={onToggle}>
         {active ? t("Show everything") : t("Browse event lots")}
       </button>
     </section>

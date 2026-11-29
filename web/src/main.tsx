@@ -4,8 +4,6 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import "@fontsource-variable/geist/wght.css";
 import "./index.css";
 import { AuthProvider } from "./lib/auth";
-import { installPress } from "./lib/press";
-import { installGlass } from "./lib/glass";
 import { installTabThumbs } from "./lib/tabThumb";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
@@ -88,8 +86,6 @@ function Localized() {
   return <RouterProvider key={lang} router={router} />;
 }
 
-installPress();
-installGlass();
 installTabThumbs();
 
 // Once the first page is up and the browser is idle, fetch the pages people
