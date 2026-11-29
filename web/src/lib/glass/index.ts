@@ -10,17 +10,12 @@ import { attachGlass } from "./refraction";
 export const GLASS_SELECTOR = ".glass, .glass-thick, .glass-clear, .segmented, .sheet, .toolbar, .btn-glass";
 
 /**
- * Content cards are glass too, only while on screen or about to be: a lit rim
- * drawn for their shape and, for cards up to about a screen in size, the
- * bending lens. Bigger cards (long tables, lists) keep the rim and frost only:
- * a lens map that large costs more to build than it shows.
+ * Content cards are glass too: frosted in CSS, plus a lit rim drawn for their
+ * shape while on screen or about to be. No bending lens: measured, an SVG
+ * backdrop lens on even one small card drops scrolling to a stutter (64 slow
+ * frames against 3 with frost alone). Similar sizes share one rim (paintRim's step).
  */
 export const CARD_SELECTOR = ".card, .group-list";
-
-/** Largest card (in CSS px²) that gets a bending lens: about 900 × 700. */
-export const CARD_LENS_AREA = 900 * 700;
-
-const lensFits = (el: HTMLElement) => el.offsetWidth * el.offsetHeight <= CARD_LENS_AREA;
 
 /**
  * Watches the page and turns every element matching the selectors into a lens
@@ -33,11 +28,9 @@ export function installGlass(selector = GLASS_SELECTOR, cards = CARD_SELECTOR): 
   const watched = new Set<HTMLElement>();
   const all = `${selector}, ${cards}`;
 
-  // Cards bigger than about a screen get the lit rim only (see CARD_LENS_AREA).
+  // Cards get the lit rim only (see CARD_SELECTOR).
   const lens = (el: HTMLElement) => {
-    if (attached.has(el)) return;
-    const card = !el.matches(selector) && el.matches(cards);
-    attached.set(el, attachGlass(el, { rimOnly: card && !lensFits(el) }));
+    if (!attached.has(el)) attached.set(el, attachGlass(el, { rimOnly: !el.matches(selector) && el.matches(cards) }));
   };
   const release = (el: HTMLElement) => {
     attached.get(el)?.();
