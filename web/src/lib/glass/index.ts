@@ -23,31 +23,54 @@ export const CARD_SELECTOR = ".card, .group-list";
 const HOVER_LENS_AREA = 1100 * 800;
 
 /**
- * Computers with a mouse: the card under the pointer becomes a full lens (the
- * page behind its edge bends), and lets go when the pointer leaves. Never while
- * the page scrolls: the lens drops at once and comes back on the next mouse
- * move, so scrolling stays smooth. Lens maps are cached per size, so hovering
- * back costs nothing. Chromium only (the others can't bend a backdrop).
+ * Computers with a mouse: the card under the pointer lights up like glass
+ * catching a lamp (a glare that follows the pointer, data-lens; see the card
+ * utility in index.css) and, in Chromium, becomes a full lens (the page behind
+ * its edge bends). Never while the page scrolls: it drops at once and comes
+ * back on the next mouse move, so scrolling stays smooth. Lens maps are cached
+ * per size, so hovering back costs nothing.
  */
 function installCardHover(cards: string): () => void {
-  if (typeof matchMedia === "undefined" || !refractsBackdrop()) return () => {};
+  if (typeof matchMedia === "undefined") return () => {};
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return () => {};
+  const bends = refractsBackdrop();
   let active: HTMLElement | null = null;
   let scrollingUntil = 0;
+  let frame = 0;
+  let px = 0;
+  let py = 0;
   const clear = () => {
-    active?.style.removeProperty("--lg-filter");
+    cancelAnimationFrame(frame);
+    frame = 0;
+    if (!active) return;
+    active.style.removeProperty("--lg-filter");
+    active.style.removeProperty("--mx");
+    active.style.removeProperty("--my");
+    active.removeAttribute("data-lens");
     active = null;
+  };
+  // The glare follows the pointer, once per frame at most.
+  const follow = () => {
+    frame = 0;
+    if (!active) return;
+    const box = active.getBoundingClientRect();
+    active.style.setProperty("--mx", `${Math.round(px - box.left)}px`);
+    active.style.setProperty("--my", `${Math.round(py - box.top)}px`);
   };
   const over = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
+    px = event.clientX;
+    py = event.clientY;
     const card = event.target instanceof Element ? event.target.closest<HTMLElement>(cards) : null;
-    if (card === active) return;
-    clear();
-    if (!card || performance.now() < scrollingUntil) return;
-    if (card.offsetWidth * card.offsetHeight > HOVER_LENS_AREA) return;
-    active = card;
-    fitBackdropLens(card, GLASS);
+    if (card !== active) {
+      clear();
+      if (!card || performance.now() < scrollingUntil) return;
+      active = card;
+      card.setAttribute("data-lens", "");
+      if (bends && card.offsetWidth * card.offsetHeight <= HOVER_LENS_AREA) fitBackdropLens(card, GLASS);
+    }
+    if (!frame) frame = requestAnimationFrame(follow);
   };
   const scrolled = () => {
     scrollingUntil = performance.now() + 150;
