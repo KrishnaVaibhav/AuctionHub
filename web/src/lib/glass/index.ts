@@ -1,4 +1,5 @@
-import { attachGlass } from "./refraction";
+import { fitBackdropLens } from "./lens";
+import { attachGlass, GLASS, refractsBackdrop } from "./refraction";
 
 /**
  * Every surface that is glass. Each one becomes a real lens: glisse's engine
@@ -11,11 +12,60 @@ export const GLASS_SELECTOR = ".glass, .glass-thick, .glass-clear, .segmented, .
 
 /**
  * Content cards are glass too: frosted in CSS, plus a lit rim drawn for their
- * shape while on screen or about to be. No bending lens: measured, an SVG
- * backdrop lens on even one small card drops scrolling to a stutter (64 slow
- * frames against 3 with frost alone). Similar sizes share one rim (paintRim's step).
+ * shape while on screen or about to be. The bending lens only on the card under
+ * a mouse (see installCardHover): measured, an SVG backdrop lens kept on even
+ * one small card drops scrolling to a stutter (64 slow frames against 3 with
+ * frost alone). Similar sizes share one rim (paintRim's step).
  */
 export const CARD_SELECTOR = ".card, .group-list";
+
+/** Largest card (CSS px²) that bends on hover: a bigger lens map costs a visible pause to build. */
+const HOVER_LENS_AREA = 1100 * 800;
+
+/**
+ * Computers with a mouse: the card under the pointer becomes a full lens (the
+ * page behind its edge bends), and lets go when the pointer leaves. Never while
+ * the page scrolls: the lens drops at once and comes back on the next mouse
+ * move, so scrolling stays smooth. Lens maps are cached per size, so hovering
+ * back costs nothing. Chromium only (the others can't bend a backdrop).
+ */
+function installCardHover(cards: string): () => void {
+  if (typeof matchMedia === "undefined" || !refractsBackdrop()) return () => {};
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
+  if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return () => {};
+  let active: HTMLElement | null = null;
+  let scrollingUntil = 0;
+  const clear = () => {
+    active?.style.removeProperty("--lg-filter");
+    active = null;
+  };
+  const over = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    const card = event.target instanceof Element ? event.target.closest<HTMLElement>(cards) : null;
+    if (card === active) return;
+    clear();
+    if (!card || performance.now() < scrollingUntil) return;
+    if (card.offsetWidth * card.offsetHeight > HOVER_LENS_AREA) return;
+    active = card;
+    fitBackdropLens(card, GLASS);
+  };
+  const scrolled = () => {
+    scrollingUntil = performance.now() + 150;
+    clear();
+  };
+  const root = document.documentElement;
+  document.addEventListener("pointerover", over, { passive: true });
+  document.addEventListener("pointermove", over, { passive: true });
+  window.addEventListener("scroll", scrolled, { passive: true, capture: true });
+  root.addEventListener("pointerleave", clear);
+  return () => {
+    clear();
+    document.removeEventListener("pointerover", over);
+    document.removeEventListener("pointermove", over);
+    window.removeEventListener("scroll", scrolled, { capture: true });
+    root.removeEventListener("pointerleave", clear);
+  };
+}
 
 /**
  * Watches the page and turns every element matching the selectors into a lens
@@ -94,10 +144,12 @@ export function installGlass(selector = GLASS_SELECTOR, cards = CARD_SELECTOR): 
   });
 
   scan(document.body);
+  const stopHover = installCardHover(cards);
   observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
   return () => {
     observer.disconnect();
     visible?.disconnect();
+    stopHover();
     for (const stop of attached.values()) stop();
     attached.clear();
     watched.clear();
