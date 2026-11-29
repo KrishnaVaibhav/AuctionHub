@@ -10,6 +10,7 @@ import { AccountProgress } from "./AccountProgress";
 import { Toggle } from "../components/Glass";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
+import { confirmDialog } from "../lib/confirm";
 
 export function Account() {
   usePageTitle(t("Account"));
@@ -143,6 +144,8 @@ export function Account() {
 
       <ContactPrivacy userId={profile.id} email={session.user.email ?? ""} />
 
+      <YourData />
+
       <div className="group-list">
         <button className="group-row w-full justify-center text-sm font-semibold text-red-600 transition hover:bg-red-50" onClick={() => void signOut()}>
           Sign out
@@ -224,6 +227,65 @@ function ContactPrivacy({ userId, email }: { userId: string; email: string }) {
           Save privacy settings
         </button>
       </form>
+    </section>
+  );
+}
+
+/** Download everything AuctionHub holds about you, or delete the account (privacy law: access and erasure). */
+function YourData() {
+  const [busy, setBusy] = useState<"export" | "delete" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function download() {
+    setBusy("export");
+    setError(null);
+    const { data, error } = await supabase.rpc("export_my_data");
+    setBusy(null);
+    if (error) return setError(errorMessage(error));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = `auctionhub-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async function remove() {
+    const ok = await confirmDialog({
+      title: t("Delete your account?"),
+      body: t(
+        "Your profile, contact details, messages, watchlist and notifications are deleted and you are signed out. Bids, sales and ratings stay for the other people involved, shown as \"Deleted user\". This can't be undone.",
+      ),
+      confirmLabel: t("Delete my account"),
+      danger: true,
+    });
+    if (!ok) return;
+    setBusy("delete");
+    setError(null);
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      setBusy(null);
+      return setError(errorMessage(error));
+    }
+    // The server already ended every session; just forget it here.
+    await supabase.auth.signOut({ scope: "local" });
+    window.location.assign("/");
+  }
+
+  return (
+    <section className="space-y-2">
+      <h2 className="label px-4">{t("Your data")}</h2>
+      <div className="group-list">
+        <button className="group-row w-full justify-between text-sm font-medium" disabled={busy !== null} onClick={() => void download()}>
+          <span>{t("Download my data")}</span>
+          <span className="text-xs text-stone-500">{busy === "export" ? t("Please wait...") : "JSON"}</span>
+        </button>
+        <button className="group-row w-full justify-between text-sm font-medium text-red-600" disabled={busy !== null} onClick={() => void remove()}>
+          <span>{t("Delete my account")}</span>
+          {busy === "delete" && <span className="text-xs">{t("Please wait...")}</span>}
+        </button>
+      </div>
+      {error && <p className="px-4 text-sm text-red-600">{error}</p>}
+      <p className="px-4 text-xs text-stone-500">{t("Finish or cancel your live auctions and wait for lots you're leading to close before deleting.")}</p>
     </section>
   );
 }
