@@ -9,6 +9,8 @@ import { confirmDialog } from "../../lib/confirm";
 import { SALE_TYPES, dutchSettings, type SaleType } from "../../lib/saleTypes";
 import { DropZone } from "../../components/DropZone";
 import { MediaThumb } from "../../components/MediaThumb";
+import { MediaViewer } from "../../components/MediaViewer";
+import { PhotoEditor } from "../../components/PhotoEditor";
 
 function parseFields(text: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -243,6 +245,8 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `empty` is rebuilt every render; only the fields matter
   }, [v, draftKey]);
   const [files, setFiles] = useState<File[]>([]);
+  // The picked photo being rotated or cropped, if any.
+  const [editing, setEditing] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
@@ -338,6 +342,16 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
               >
                 &times;
               </button>
+              {mediaType(f).kind === "image" && f.type !== "image/gif" && (
+                <button
+                  type="button"
+                  className="absolute bottom-0.5 left-0.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-snow"
+                  onClick={() => setEditing(i)}
+                  aria-label={`Rotate or crop ${f.name}`}
+                >
+                  Edit
+                </button>
+              )}
             </div>
           ))}
           <label className="flex h-16 min-w-16 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-stone-300 px-3 text-xs font-medium text-stone-500 transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700">
@@ -357,9 +371,20 @@ export function NewLotForm({ auction, nextPosition, onCreated }: { auction: Auct
           </label>
         </div>
         <p className="mt-1 text-xs text-stone-500">
-          Optional. Drag photos or videos here, or tap Add: any photo format, GIFs, and MP4, MOV or WebM video. They upload when you add the lot.
+          Optional. Drag, paste or tap Add: any photo format, GIFs, and MP4, MOV or WebM video. Tap Edit on a photo to rotate or crop it. They upload when you add
+          the lot.
         </p>
       </DropZone>
+      {editing != null && files[editing] && (
+        <PhotoEditor
+          file={files[editing]}
+          onCancel={() => setEditing(null)}
+          onDone={(edited) => {
+            setFiles((list) => list.map((f, j) => (j === editing ? edited : f)));
+            setEditing(null);
+          }}
+        />
+      )}
       {auction.mode !== "league" && <PriceHint category={auction.category} title={v.title} settings={auction.settings} />}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {added && <p role="status" className="text-sm font-medium text-emerald-700">{added}</p>}
@@ -484,6 +509,8 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
       if (failed.length) throw new Error(failed.join(" · "));
     });
 
+  const [viewing, setViewing] = useState<number | null>(null);
+
   // The first item is the cover: order is saved for every item at once.
   const reorder = (ids: string[]) =>
     run(async () => {
@@ -597,7 +624,9 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
             <div className="flex flex-wrap items-center gap-2">
               {media.map((m, i) => (
                 <div key={m.id} className="group relative h-20 w-20 overflow-hidden rounded-2xl bg-stone-100">
-                  <MediaThumb media={m} className="h-full w-full" />
+                  <button type="button" className="h-full w-full cursor-zoom-in" onClick={() => setViewing(i)} aria-label="View full screen">
+                    <MediaThumb media={m} className="h-full w-full" />
+                  </button>
                   {i === 0 ? (
                     <span className="absolute bottom-1 left-1 rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-ink">Cover</span>
                   ) : (
@@ -653,9 +682,10 @@ export function LotEditor({ auction, lot, index, total, siblings, media, editabl
               </label>
             </div>
             <p className="mt-1 text-xs text-stone-500">
-              {media.length > 1 ? "The cover is what bidders see first: pick one with Make cover, or use the arrows to reorder. " : ""}Drag photos or videos here, or tap Add.
+              {media.length > 1 ? "The cover is what bidders see first: pick one with Make cover, or use the arrows to reorder. " : ""}Drag, paste or tap Add to add photos or videos.
             </p>
           </DropZone>
+          {viewing != null && <MediaViewer items={media} start={viewing} title={lot.title} onClose={() => setViewing(null)} />}
 
           {editable && (
             <form onSubmit={save} onInvalidCapture={openInvalid} className="space-y-3">

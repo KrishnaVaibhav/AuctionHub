@@ -597,5 +597,16 @@ const d: Dict = {
   "This auction only takes the next bid: {amount}": "ఈ వేలం తదుపరి బిడ్‌ను మాత్రమే తీసుకుంటుంది: {amount}",
   "This league only takes the next bid: {amount}": "ఈ లీగ్ తదుపరి బిడ్‌ను మాత్రమే తీసుకుంటుంది: {amount}",
   "Your team already has {n} {category} players": "మీ జట్టులో ఇప్పటికే {n} {category} ఆటగాళ్లు ఉన్నారు",
+  "Previous": "మునుపటి",
+  "Next": "తదుపరి",
+  "Zoom in": "జూమ్ ఇన్",
+  "Zoom out": "జూమ్ అవుట్",
+  "View full screen": "పూర్తి స్క్రీన్‌లో చూడండి",
+  "Photos of {title}": "{title} ఫోటోలు",
+  "Copy this link": "ఈ లింక్‌ను కాపీ చేయండి",
+  "Share this lot": "ఈ లాట్‌ను షేర్ చేయండి",
+  "Preview as bidder": "బిడ్డర్‌లా చూడండి",
+  "Back to host view": "హోస్ట్ వీక్షణకు తిరిగి వెళ్లండి",
+  "You're seeing this room as bidders do. Host tools are hidden, and you still can't bid in your own auction.": "బిడ్డర్లు చూసినట్లుగా మీరు ఈ రూమ్‌ను చూస్తున్నారు. హోస్ట్ టూల్స్ దాచబడ్డాయి, మీ సొంత వేలంలో మీరు ఇప్పటికీ బిడ్ చేయలేరు.",
 };
 export default d;

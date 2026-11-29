@@ -597,5 +597,16 @@ const d: Dict = {
   "This auction only takes the next bid: {amount}": "हा लिलाव फक्त पुढची बोली घेतो: {amount}",
   "This league only takes the next bid: {amount}": "ही लीग फक्त पुढची बोली घेते: {amount}",
   "Your team already has {n} {category} players": "तुमच्या संघात आधीच {n} {category} खेळाडू आहेत",
+  "Previous": "मागील",
+  "Next": "पुढील",
+  "Zoom in": "झूम इन",
+  "Zoom out": "झूम आउट",
+  "View full screen": "पूर्ण स्क्रीनवर पाहा",
+  "Photos of {title}": "{title} चे फोटो",
+  "Copy this link": "ही लिंक कॉपी करा",
+  "Share this lot": "हा लॉट शेअर करा",
+  "Preview as bidder": "बोली लावणाऱ्यासारखे पाहा",
+  "Back to host view": "होस्ट दृश्याकडे परत जा",
+  "You're seeing this room as bidders do. Host tools are hidden, and you still can't bid in your own auction.": "बोली लावणारे पाहतात तसा हा रूम तुम्ही पाहत आहात. होस्ट टूल्स लपवले आहेत, आणि तुमच्या लिलावात तुम्ही अजूनही बोली लावू शकत नाही.",
 };
 export default d;
