@@ -24,7 +24,7 @@ export function FollowButton({ hostId, onChange }: { hostId: string; onChange?: 
   if (me === hostId) return null;
   if (!me) {
     return (
-      <Link to={`/login?next=${encodeURIComponent(window.location.pathname)}`} className="btn-ghost py-1.5">
+      <Link viewTransition to={`/login?next=${encodeURIComponent(window.location.pathname)}`} className="btn-ghost py-1.5">
         Follow
       </Link>
     );

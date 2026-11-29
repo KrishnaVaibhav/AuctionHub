@@ -372,7 +372,7 @@ function AuctionRoomInner() {
                     {quick.busyId === selected.id ? t("Bidding...") : t("Bid {amount}", { amount: money(minNextBid(selected, auction.settings), auction.settings) })}
                   </button>
                 ) : userId ? null : (
-                  <Link to={`/login?next=/a/${auction.id}`} className="btn-accent min-h-11 px-5">
+                  <Link viewTransition to={`/login?next=/a/${auction.id}`} className="btn-accent min-h-11 px-5">
                     {t("Sign in to bid")}
                   </Link>
                 ))
@@ -410,7 +410,7 @@ function HostBar({
     <div className="glass enter flex flex-wrap items-center gap-2 rounded-[26px] p-2" style={{ ["--i" as string]: 1 }}>
       <span className="chip bg-brand-100 text-brand-700">{cohost ? "Co-host controls" : "Host controls"}</span>
       {canEdit && (
-        <Link to={`/host/a/${auction.id}`} className="btn-ghost py-1.5">
+        <Link viewTransition to={`/host/a/${auction.id}`} className="btn-ghost py-1.5">
           Edit
         </Link>
       )}

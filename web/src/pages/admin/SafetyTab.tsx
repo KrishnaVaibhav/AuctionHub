@@ -133,7 +133,7 @@ export function SafetyTab() {
                     <li key={i} className="flex items-center justify-between gap-3 px-4 py-2">
                       <span>{s.line(r)}</span>
                       {href && (
-                        <Link to={href} className="shrink-0 text-xs text-sky-700 hover:underline">
+                        <Link viewTransition to={href} className="shrink-0 text-xs text-sky-700 hover:underline">
                           open
                         </Link>
                       )}

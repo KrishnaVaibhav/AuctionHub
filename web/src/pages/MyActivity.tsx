@@ -109,7 +109,7 @@ export function MyActivity() {
       {tab !== "watching" && !loading && lists[tab].length === 0 && (
         <div className="card py-14 text-center">
           <p className="font-semibold">{t(tab === "won" ? "No wins yet" : tab === "active" ? "No active bids" : "Nothing here")}</p>
-          <Link to="/" className="btn-primary mt-4">
+          <Link viewTransition to="/" className="btn-primary mt-4">
             {t("Find an auction")}
           </Link>
         </div>
@@ -120,7 +120,7 @@ export function MyActivity() {
           const cur = { currency: r.currency };
           return (
             <div key={r.lot_id} className="card animate-rise p-4 card-hover">
-              <Link to={`/a/${r.auction_id}?lot=${r.lot_id}`} className="block">
+              <Link viewTransition to={`/a/${r.auction_id}?lot=${r.lot_id}`} className="block">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-xs text-stone-500">{r.auction_title}</p>

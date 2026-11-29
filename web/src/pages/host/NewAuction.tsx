@@ -119,7 +119,7 @@ export function NewAuction() {
 
   return (
     <div className="space-y-8">
-      <Link to="/host" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+      <Link viewTransition to="/host" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
         <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
         Host dashboard
       </Link>

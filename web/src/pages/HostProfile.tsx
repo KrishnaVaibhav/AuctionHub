@@ -149,7 +149,7 @@ function AuctionList({ title, rows, empty }: { title: string; rows: Auction[]; e
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
           {rows.map((a) => (
-            <Link key={a.id} to={`/a/${a.id}`} className="card flex gap-3 overflow-hidden p-3 card-hover">
+            <Link viewTransition key={a.id} to={`/a/${a.id}`} className="card flex gap-3 overflow-hidden p-3 card-hover">
               <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-stone-100">
                 {a.cover_url && <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url!, a.cover_thumb_url, 960, 2400)} sizes="(min-width: 640px) 33vw, 100vw" decoding="async" alt="" className="h-full w-full object-cover" loading="lazy" />}
               </div>

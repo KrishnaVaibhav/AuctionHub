@@ -57,7 +57,7 @@ export function SaleTypePanel(props: Props) {
       {lot.status === "unsold" && <p className="text-sm text-stone-500">Closed without a sale.</p>}
 
       {open && !userId && (
-        <Link to={`/login?next=/a/${auction.id}`} className="btn-primary w-full">
+        <Link viewTransition to={`/login?next=/a/${auction.id}`} className="btn-primary w-full">
           Sign in to take part
         </Link>
       )}

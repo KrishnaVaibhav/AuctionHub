@@ -70,7 +70,7 @@ export function PrivateGate({ auctionId, onJoined }: { auctionId: string; onJoin
       <div className="card mx-auto max-w-md p-8 text-center">
         <p className="font-display text-xl font-bold">Auction not found</p>
         <p className="mt-1 text-sm text-stone-500">It may have been deleted, or the link is wrong.</p>
-        <Link to="/" className="btn-primary mt-5">
+        <Link viewTransition to="/" className="btn-primary mt-5">
           Browse auctions
         </Link>
       </div>
@@ -97,7 +97,7 @@ export function PrivateGate({ auctionId, onJoined }: { auctionId: string; onJoin
         {!session ? (
           <>
             <p className="text-sm text-stone-600">Sign in to join with your invite.</p>
-            <Link to={`/login?next=${encodeURIComponent(next)}`} className="btn-primary w-full">
+            <Link viewTransition to={`/login?next=${encodeURIComponent(next)}`} className="btn-primary w-full">
               Sign in to join
             </Link>
           </>

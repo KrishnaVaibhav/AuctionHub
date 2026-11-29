@@ -136,7 +136,7 @@ export default function Landing({ covers }: { covers: string[] }) {
         <div className="host-pin self-start">
           <h2 className="font-display text-[clamp(2rem,4vw,3.75rem)] leading-[1.05] font-extrabold tracking-tight text-balance">{t("Run the room like a broadcast.")}</h2>
           <p className="mt-4 max-w-md text-lg text-stone-600">{t("Everything a host needs, in one place.")}</p>
-          <Link to="/host" className="btn-primary mt-8 px-6 py-3 text-base">
+          <Link viewTransition to="/host" className="btn-primary mt-8 px-6 py-3 text-base">
             {t("Host an auction")}
             <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
           </Link>
@@ -204,11 +204,11 @@ export default function Landing({ covers }: { covers: string[] }) {
             {t("Your first auction is ten minutes away.")}
           </h2>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link to="/host" className="btn-accent px-7 py-3.5 text-base">
+            <Link viewTransition to="/host" className="btn-accent px-7 py-3.5 text-base">
               {t("Host an auction")}
               <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
             </Link>
-            <Link to="/login?mode=signup" className="btn px-7 py-3.5 text-base bg-snow text-ink hover:bg-snow/90">
+            <Link viewTransition to="/login?mode=signup" className="btn px-7 py-3.5 text-base bg-snow text-ink hover:bg-snow/90">
               {t("Create account")}
             </Link>
           </div>

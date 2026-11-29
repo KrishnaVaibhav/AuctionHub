@@ -200,7 +200,7 @@ export function BidPanel({ auction, lot, userId, isHost }: Props) {
       )}
 
       {!userId && lot.status === "open" && (
-        <Link to={`/login?next=/a/${auction.id}`} className="btn-primary w-full">
+        <Link viewTransition to={`/login?next=/a/${auction.id}`} className="btn-primary w-full">
           {t("Sign in to bid")}
         </Link>
       )}
