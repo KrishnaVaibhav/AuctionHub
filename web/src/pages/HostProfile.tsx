@@ -17,6 +17,7 @@ import { TIER_STYLE, useHostTiers } from "../lib/hostTiers";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
 import { photoSrcSet } from "../lib/media";
+import { Masthead } from "../components/Masthead";
 
 interface PublicProfile {
   id: string;
@@ -87,20 +88,32 @@ export function HostProfile() {
 
   return (
     <div className="space-y-6">
-      <div className="aurora band flex flex-wrap items-center gap-5 rounded-[28px] p-6 sm:p-8">
-        <Avatar name={profile.display_name} url={profile.avatar_url} size={88} />
-        <div className="min-w-0 flex-1">
-          <h1 className="page-title">{profile.display_name}</h1>
-          <TierChip hostId={profile.id} />
-          <p className="text-sm text-stone-500">
+      <Masthead
+        lead={<Avatar name={profile.display_name} url={profile.avatar_url} size={112} />}
+        eyebrow={
+          <>
             @{profile.username} · joined {new Date(profile.joined).toLocaleDateString(undefined, { month: "short", year: "numeric" })}
-          </p>
-          <p className="mt-1 text-sm">
-            <strong>{profile.followers}</strong> followers · <strong>{profile.auctions_hosted}</strong> auctions · <strong>{profile.lots_sold}</strong> lots sold
-          </p>
+          </>
+        }
+        title={profile.display_name}
+        actions={<FollowButton hostId={profile.id} onChange={(f) => setProfile({ ...profile, followers: profile.followers + (f ? 1 : -1) })} />}
+      >
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+          <TierChip hostId={profile.id} />
+          {(
+            [
+              [profile.followers, "followers"],
+              [profile.auctions_hosted, "auctions"],
+              [profile.lots_sold, "lots sold"],
+            ] as const
+          ).map(([n, label]) => (
+            <p key={label}>
+              <span className="block font-display text-4xl leading-none font-extrabold tracking-tight text-brand-400 tabular-nums">{n}</span>
+              <span className="font-mono text-[11px] tracking-[0.18em] text-stone-500 uppercase">{label}</span>
+            </p>
+          ))}
         </div>
-        <FollowButton hostId={profile.id} onChange={(f) => setProfile({ ...profile, followers: profile.followers + (f ? 1 : -1) })} />
-      </div>
+      </Masthead>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="card p-4">

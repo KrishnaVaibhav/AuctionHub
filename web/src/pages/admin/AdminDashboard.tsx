@@ -15,6 +15,7 @@ import { Segmented } from "../../components/Controls";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 import { ModalPanel } from "../../components/ModalPanel";
+import { Masthead } from "../../components/Masthead";
 
 type Tab = "overview" | "users" | "auctions" | "activity" | "safety" | "support" | "audit" | "events";
 
@@ -39,13 +40,11 @@ export function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <span className="chip bg-red-600 text-snow">Super admin</span>
-          <h1 className="page-title mt-2">Platform control</h1>
-          <p className="text-sm text-stone-500">Everything on AuctionHub. Only platform admins can open this page.</p>
-        </div>
-      </div>
+      <Masthead
+        eyebrow={<span className="chip bg-red-600 tracking-normal text-snow normal-case">Super admin</span>}
+        title="Platform control"
+        sub="Everything on AuctionHub. Only platform admins can open this page."
+      />
       <div className="sticky top-[4.75rem] z-20 -mx-4 px-4 sm:mx-0 sm:px-0">
         <div className="glass segmented scrollbar-none max-w-full overflow-x-auto">
           {tabs.map(([k, label]) => (

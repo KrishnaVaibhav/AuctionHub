@@ -4,6 +4,7 @@ import { supabase, errorMessage } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
+import { Masthead } from "../components/Masthead";
 
 const CATEGORIES = [
   ["question", "Question"],
@@ -54,10 +55,11 @@ export function Support() {
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      <div className="enter">
-        <h1 className="page-title">Contact support</h1>
-        <p className="page-sub">Questions, abuse reports, data or account deletion requests. Only the platform team can read these.</p>
-      </div>
+      <Masthead
+        eyebrow="Help desk"
+        title="Contact support"
+        sub="Questions, abuse reports, data or account deletion requests. Only the platform team can read these."
+      />
       <form onSubmit={submit} className="card enter space-y-4 p-5 sm:p-6" style={{ ["--i" as string]: 1 }}>
         <div>
           <label className="label" htmlFor="cat">

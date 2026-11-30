@@ -20,6 +20,7 @@ import { DURATIONS, TEMPLATES, durationLabel, settingsFor, templateByKey, type T
 import type { Auction } from "../../lib/types";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
+import { Masthead } from "../../components/Masthead";
 
 const ICONS: Record<TemplateKey, Icon> = {
   timed: TimerIcon,
@@ -119,14 +120,16 @@ export function NewAuction() {
 
   return (
     <div className="space-y-8">
-      <Link viewTransition to="/host" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
-        <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
-        Host dashboard
-      </Link>
-      <header className="-mt-4">
-        <h1 className="page-title">New auction</h1>
-        <p className="page-sub">Pick a format and name it. You'll add lots next, and you can change every rule later.</p>
-      </header>
+      <Masthead
+        eyebrow={
+          <Link viewTransition to="/host" className="inline-flex min-h-11 items-center gap-1 text-brand-700 hover:underline">
+            <CaretLeftIcon size={14} weight="bold" aria-hidden="true" />
+            Host dashboard
+          </Link>
+        }
+        title="New auction"
+        sub="Pick a format and name it. You'll add lots next, and you can change every rule later."
+      />
 
       <form onSubmit={create} className="space-y-8">
         <section className="space-y-3" aria-labelledby="fmt">

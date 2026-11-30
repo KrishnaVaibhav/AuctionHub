@@ -579,6 +579,126 @@
     pointer-events: none;
     background: linear-gradient(90deg, var(--color-brand-400), var(--color-brand-300) 40%, rgb(251 191 36 / 0));
   }
+  /*
+   * Ink scope: the dark palette forced on one element, whatever the theme.
+   * Used by the nav, page mastheads and the footer.
+   */
+  .ink-scope,
+  .masthead {
+    background-color: var(--color-ink);
+    color: #f2f3f5;
+    --color-white: #1d2026;
+    --color-stone-50: #111318;
+    --color-stone-100: #22262c;
+    --color-stone-200: #2e323a;
+    --color-stone-300: #424750;
+    --color-stone-400: #747a84;
+    --color-stone-500: #a3a9b1;
+    --color-stone-600: #c0c5cb;
+    --color-stone-700: #d6d9de;
+    --color-stone-800: #e7e9ec;
+    --color-stone-900: #f2f3f5;
+    --color-stone-950: #fafafa;
+    --color-brand-50: rgb(245 158 11 / 0.12);
+    --color-brand-100: rgb(245 158 11 / 0.18);
+    --color-brand-600: #fbbf24;
+    --color-brand-700: #fcd34d;
+    --color-brand-800: #fde68a;
+    --line: rgb(255 255 255 / 0.1);
+    --line-strong: rgb(255 255 255 / 0.18);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-3: 0 20px 40px -20px rgb(0 0 0 / 0.8);
+  }
+
+  /*
+   * Page masthead (components/Masthead.tsx): full-bleed, tucked under the
+   * floating nav by the height of the header plus the page's top padding.
+   */
+  .masthead {
+    --tuck: calc(4.25rem + 1.5rem);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-inline: calc(50% - 50vw);
+    margin-top: calc(var(--tuck) * -1);
+    padding-top: 4.25rem;
+    @media (width >= 40rem) {
+      --tuck: calc(4.25rem + 2rem);
+    }
+    @media (width >= 96rem) {
+      --tuck: calc(4.25rem + 2.5rem);
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 40%;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--engrave);
+      -webkit-mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 72%);
+      mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 72%);
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-brand-400) 0 30%, rgb(251 191 36 / 0.25) 30% 100%);
+    }
+  }
+  .masthead-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(242 243 245 / 0.55);
+  }
+  .masthead-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 7vw, 6.25rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .masthead-title-sm {
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  /* Section headings get a gold catalogue tick. */
+  .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.5em;
+    vertical-align: 0.05em;
+    background: var(--color-brand-400);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  /* Footer wordmark: outlined, so it reads as an engraving on the ink. */
+  .footer-mark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.5rem, 15vw, 15rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(242 243 245 / 0.2);
+    user-select: none;
+    white-space: nowrap;
+  }
+
   /* A cover band sitting on the page: hairline edge and a deep, soft shadow. */
   .band {
     border: 1px solid rgb(255 255 255 / 0.06);
@@ -1010,4 +1130,19 @@ html:not(:lang(en)) .hero-title {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* Live stage: the rostrum. Engraving in the corner, like the room's masthead. */
+.rostrum {
+  isolation: isolate;
+}
+.rostrum::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--engrave);
+  -webkit-mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 70%);
+  mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 70%);
 }
