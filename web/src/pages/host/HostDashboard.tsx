@@ -221,8 +221,8 @@ function AuctionCard({ a, i, cohost, onDuplicate, onDelete }: { a: Row; i: numbe
         {a.cover_url ? (
           <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url, a.cover_thumb_url, 960, 2400)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" decoding="async" alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-200 via-orange-100 to-rose-200">
-            <CategoryIcon name={a.category ?? "Other"} className="h-10 w-10 text-ink/30" />
+          <div className="plate flex h-full w-full items-center justify-center">
+            <CategoryIcon name={a.category ?? "Other"} className="h-10 w-10" />
           </div>
         )}
         <span className="absolute top-3 left-3 flex flex-wrap gap-1.5">

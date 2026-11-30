@@ -57,8 +57,8 @@ function HeroBackdrop({ covers }: { covers: string[] }) {
       <div
         className={`absolute inset-0 ${
           tiles.length
-            ? "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(12_10_9/0.55),rgb(12_10_9/0.94))]"
-            : "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(12_10_9/0.15),rgb(12_10_9/0.7))]"
+            ? "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(11_12_15/0.55),rgb(11_12_15/0.94))]"
+            : "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(11_12_15/0.1),rgb(11_12_15/0.6))]"
         }`}
       />
     </div>
@@ -151,8 +151,8 @@ export function Home() {
 
   return (
     <div className="space-y-10">
-      {/* Hero: cinematic, centred, over a wash of real auction photos. Dark in both themes. */}
-      <section className="band relative isolate overflow-hidden rounded-[28px] bg-ink text-snow">
+      {/* Hero: a catalogue cover over a wash of real auction photos. Dark in both themes. */}
+      <section className="aurora band relative isolate overflow-hidden rounded-[28px] bg-ink text-snow">
         <HeroBackdrop covers={covers} />
         <div
           className={`relative mx-auto flex max-w-6xl flex-col items-center justify-center px-6 text-center ${
@@ -309,8 +309,8 @@ function Cover({ a, className, sizes = "(min-width: 1280px) 25vw, (min-width: 64
   return a.cover_url ? (
     <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url, a.cover_thumb_url, 960, 2400)} sizes={sizes} alt="" decoding="async" className={`${className} object-cover`} loading="lazy" />
   ) : (
-    <div className={`${className} flex items-center justify-center bg-gradient-to-br from-brand-200 via-orange-100 to-rose-200 dark:from-brand-200 dark:via-stone-100 dark:to-rose-200`}>
-      <span className="font-display text-5xl font-extrabold text-ink/25 dark:text-snow/25">{a.title.slice(0, 1).toUpperCase()}</span>
+    <div className={`${className} plate flex items-center justify-center`}>
+      <span className="font-display text-5xl font-extrabold">{a.title.slice(0, 1).toUpperCase()}</span>
     </div>
   );
 }
@@ -319,7 +319,7 @@ function FeaturedCard({ a }: { a: Row }) {
   return (
     <Link viewTransition
       to={`/a/${a.id}`}
-      className="card reveal group grid overflow-hidden transition duration-500 hover:shadow-[0_24px_60px_-24px_rgb(41_37_36/0.35)] md:grid-cols-[1.4fr_1fr]"
+      className="card card-hover reveal group grid overflow-hidden md:grid-cols-[1.4fr_1fr]"
     >
       <div className="overflow-hidden">
         <Cover a={a} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[16/9] h-full w-full transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-80" />
@@ -350,11 +350,13 @@ function AuctionCard({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; r
     {remind && <RemindButton auctionId={a.id} on={remind.on} onChange={remind.set} />}
     <Link viewTransition
       to={`/a/${a.id}`}
-      className="card group h-full flex flex-col overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_48px_-20px_rgb(41_37_36/0.35)]"
+      className="card card-hover group h-full flex flex-col overflow-hidden"
     >
       <div className="overflow-hidden">
         <Cover a={a} className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.04]" />
       </div>
+      {/* Ticket stub: the card tears off below the photo, like a lot tag. */}
+      <div className="perf mt-3" aria-hidden="true" />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <AuctionBadge status={a.status} />

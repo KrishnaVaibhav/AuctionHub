@@ -10,6 +10,7 @@
   /* Big screens: 3xl = 1920px monitors, 4xl = 2560px (1440p/4K at 150%). */
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
+  /* Hammer gold: the one accent. It marks money moving (bids, wins, the paddle button) and little else. */
   --color-brand-50: #fffbeb;
   --color-brand-100: #fef3c7;
   --color-brand-200: #fde68a;
@@ -19,14 +20,30 @@
   --color-brand-600: #d97706;
   --color-brand-700: #b45309;
   --color-brand-800: #92400e;
+  /*
+   * Graphite neutrals (the "stone" names are kept so every utility follows):
+   * a cool, slightly blue grey, like a sale-room catalogue printed in ink.
+   */
+  --color-stone-50: #f4f5f6;
+  --color-stone-100: #eaecee;
+  --color-stone-200: #dcdfe3;
+  --color-stone-300: #c4c8ce;
+  --color-stone-400: #8a9098;
+  --color-stone-500: #61666e;
+  --color-stone-600: #4a4f56;
+  --color-stone-700: #363a41;
+  --color-stone-800: #23262c;
+  --color-stone-900: #15171b;
+  --color-stone-950: #0b0c0f;
   /* Fixed colours that never flip with the theme (text on always-dark or coloured surfaces). */
   --color-snow: #ffffff;
-  --color-ink: #0c0a09;
+  --color-ink: #0b0c0f;
   /*
    * Shape rule: buttons, chips, tabs, switches and the nav are capsules (full
-   * radius); cards 18px; inputs 12px; the hero and floating panels 28px.
-   * Material rule ("tactile ink"): solid surfaces, a crisp ink outline and a
-   * hard offset shadow, like a printed auction paddle. No blur, no glass.
+   * radius); cards 18px; inputs 12px; the hero, cover bands and panels 28px.
+   * Material rule ("sale room"): solid paper, a hairline edge and a soft,
+   * ink-tinted shadow. Page headers are catalogue covers: ink, an engraved
+   * pattern and a gold rule. No blur, no glass.
    * Motion rule: one spring curve for everything.
    */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
@@ -120,9 +137,12 @@
   line-height: 1.25rem;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 200ms, color 200ms, box-shadow 250ms, transform 300ms var(--ease-spring);
+  transition: background-color 200ms, color 200ms, border-color 200ms, box-shadow 250ms, transform 300ms var(--ease-spring);
   &:hover:not(:disabled) {
     transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
   }
   &:disabled {
     cursor: not-allowed;
@@ -134,30 +154,17 @@
   }
 }
 
-@utility btn-press {
-  border: 1.5px solid var(--edge);
-  box-shadow: 2px 2px 0 0 var(--drop);
-  &:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 0 var(--drop);
-  }
-  &:active:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 0 0 0 0 var(--drop);
-  }
-}
-
 /*
- * Tactile ink: every raised surface is solid paper with a crisp outline and a
- * hard offset shadow (no blur: nothing to render behind it, so scrolling stays
- * cheap). --edge is the outline, --drop the shadow colour; both flip in dark.
+ * Sale room: every raised surface is solid paper with a hairline edge and a
+ * soft shadow tinted with the ink (no blur behind it, so scrolling stays cheap).
+ * --line is the edge, --shadow the lift; both are set per theme below.
  */
 @utility surface {
   background-color: var(--color-white);
-  border: 1.5px solid var(--edge);
-  box-shadow: var(--lift, 3px) var(--lift, 3px) 0 0 var(--drop);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow, var(--shadow-2));
   @media (prefers-contrast: more) {
-    border-color: var(--color-stone-900);
+    border-color: var(--color-stone-500);
   }
 }
 
@@ -165,23 +172,25 @@
 @utility glass {
   @apply surface;
 }
-/* Sheets and menus full of text: the same, a little more lift. */
+/* Sheets and menus full of text: the same, lifted further off the page. */
 @utility glass-thick {
   @apply surface;
-  --lift: 5px;
+  --shadow: var(--shadow-3);
 }
 /* Controls sitting on photos: near-solid paper so text always reads. */
 @utility glass-clear {
-  background-color: rgb(255 255 255 / 0.92);
-  border: 1.5px solid var(--edge);
+  background-color: rgb(255 255 255 / 0.94);
+  border: 1px solid rgb(11 12 15 / 0.08);
+  box-shadow: var(--shadow-1);
   color: var(--color-ink);
   &:where(.dark, .dark *) {
-    background-color: rgb(26 24 22 / 0.9);
+    background-color: rgb(22 24 28 / 0.92);
+    border-color: rgb(255 255 255 / 0.1);
     color: var(--color-stone-900);
   }
 }
 
-/* Content card: a raised paper tile. Add card-hover where the whole card is a link. */
+/* Content card: a paper tile. Add card-hover where the whole card is a link. */
 @utility card {
   @apply surface;
   border-radius: 18px;
@@ -195,12 +204,20 @@
     color-scheme: light;
   }
   :root {
-    --edge: #292524;
-    --drop: #292524;
+    --line: rgb(21 23 27 / 0.1);
+    --line-strong: rgb(21 23 27 / 0.2);
+    --shadow-1: 0 1px 2px rgb(11 12 15 / 0.06);
+    --shadow-2: 0 1px 2px rgb(11 12 15 / 0.05), 0 12px 32px -18px rgb(11 12 15 / 0.22);
+    --shadow-3: 0 2px 6px rgb(11 12 15 / 0.06), 0 32px 72px -28px rgb(11 12 15 / 0.38);
+    /* The engraving on catalogue covers: hairline rings radiating from a corner, in gold. */
+    --engrave: repeating-radial-gradient(circle at 100% 0%, rgb(251 191 36 / 0.13) 0 1px, transparent 1px 9px);
   }
   .dark {
-    --edge: #4a443f;
-    --drop: #000000;
+    --line: rgb(255 255 255 / 0.08);
+    --line-strong: rgb(255 255 255 / 0.16);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 36px -18px rgb(0 0 0 / 0.7);
+    --shadow-3: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 2px 6px rgb(0 0 0 / 0.4), 0 36px 80px -28px rgb(0 0 0 / 0.85);
   }
   html.dark {
     color-scheme: dark;
@@ -215,29 +232,33 @@
     background: var(--color-stone-50);
     transition: background-color 200ms, color 200ms;
   }
-  /* Paper texture behind every page: a faint dot grid, fixed so it never repaints on scroll. */
+  /* A soft pool of light at the top of every page, like the room's lamps over the rostrum. Fixed, so it never repaints on scroll. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: radial-gradient(rgb(41 37 36 / 0.11) 1px, transparent 1.2px);
-    background-size: 22px 22px;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(255 255 255 / 0.9), transparent 70%);
   }
   .dark body::before {
-    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.2px);
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(251 191 36 / 0.05), transparent 70%);
   }
   ::selection {
     background: rgb(251 191 36 / 0.35);
   }
   input[type="checkbox"],
   input[type="radio"] {
-    accent-color: var(--color-brand-500);
+    accent-color: var(--color-stone-900);
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(120 113 108 / 0.35) transparent;
+    scrollbar-color: rgb(97 102 110 / 0.35) transparent;
+  }
+
+  /* Prices, bids and counts line up in columns everywhere they appear. */
+  .font-display {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Visible keyboard focus everywhere (brand-600: 3.2:1 on white, 5.6:1 on dark cards). */
@@ -268,18 +289,18 @@
    * and 700-900 text tones become light, so chips and notices stay readable.
    */
   .dark {
-    --color-white: #1a1816;
-    --color-stone-50: #0f0e0d;
-    --color-stone-100: #201d1b;
-    --color-stone-200: #2e2a27;
-    --color-stone-300: #423d39;
-    --color-stone-400: #6f6862;
-    --color-stone-500: #a39b94;
-    --color-stone-600: #c2bbb4;
-    --color-stone-700: #d8d2cc;
-    --color-stone-800: #e9e5e1;
-    --color-stone-900: #f4f2ef;
-    --color-stone-950: #fafaf9;
+    --color-white: #16181c;
+    --color-stone-50: #0c0d10;
+    --color-stone-100: #1d2025;
+    --color-stone-200: #2a2e34;
+    --color-stone-300: #3d424a;
+    --color-stone-400: #6b717a;
+    --color-stone-500: #9ea4ac;
+    --color-stone-600: #bcc1c8;
+    --color-stone-700: #d4d8dd;
+    --color-stone-800: #e6e8eb;
+    --color-stone-900: #f2f3f5;
+    --color-stone-950: #fafafa;
 
     --color-brand-50: rgb(245 158 11 / 0.1);
     --color-brand-100: rgb(245 158 11 / 0.16);
@@ -324,39 +345,46 @@
 }
 
 @layer components {
-  /*
-   * Buttons press like a stamp: a hard shadow that grows on hover (the button
-   * rises toward you) and disappears when held (pushed flat into the page).
-   */
+  /* Primary: solid ink. In dark mode the palette swap turns it into a light button. */
   .btn-primary {
-    @apply btn btn-press bg-stone-900 text-white hover:bg-stone-800;
-    --drop: var(--color-brand-400);
+    @apply btn bg-stone-900 text-white hover:bg-stone-800;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      var(--shadow-1);
   }
+  /*
+   * The paddle: hammer gold, with a darker lower edge so it reads as something
+   * you raise. Holding it presses the edge flat. Used for bids and the main call to action.
+   */
   .btn-accent {
-    @apply btn btn-press bg-brand-400 text-ink hover:bg-brand-300;
-    border-color: var(--color-ink);
-  }
-  .dark .btn-accent {
-    --drop: #000000;
+    @apply btn bg-brand-400 text-ink hover:bg-brand-300;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -2px 0 rgb(146 64 14 / 0.28),
+      0 6px 18px -8px rgb(217 119 6 / 0.55);
+    &:active:not(:disabled) {
+      box-shadow: inset 0 1px 2px rgb(146 64 14 / 0.3);
+    }
   }
   .btn-ghost {
-    @apply btn btn-press bg-white text-stone-800 hover:bg-stone-100;
+    @apply btn border border-[var(--line-strong)] bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-50;
+    box-shadow: var(--shadow-1);
   }
   /* Secondary action on a raised layer: same paper as the layer. */
   .btn-glass {
-    @apply btn btn-press bg-white text-stone-900 hover:bg-stone-100;
+    @apply btn border border-[var(--line-strong)] bg-white text-stone-900 hover:bg-stone-50;
   }
   .btn-danger {
     @apply btn bg-red-600 text-snow hover:bg-red-500;
   }
   /* Square icon button with a 44pt hit target. */
   .btn-icon {
-    @apply btn h-11 w-11 p-0 text-stone-700 hover:bg-stone-900/5 dark:hover:bg-snow/10;
+    @apply btn h-11 w-11 p-0 text-stone-700 hover:bg-stone-900/[0.06] dark:hover:bg-snow/10;
   }
 
-  /* Text field: paper with a quiet outline; focus draws it in ink with an amber halo. */
+  /* Text field: paper with a hairline; focus draws it in ink with a gold halo. */
   .input {
-    @apply w-full rounded-xl border-[1.5px] border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none transition duration-200 placeholder:text-stone-500 hover:border-stone-400 focus:border-[var(--edge)] focus:ring-4 focus:ring-brand-400/35 dark:focus:border-stone-500;
+    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm shadow-[inset_0_1px_2px_rgb(11_12_15/0.04)] outline-none transition duration-200 placeholder:text-stone-500 hover:border-stone-400 focus:border-stone-900 focus:ring-4 focus:ring-brand-400/30 dark:focus:border-stone-500;
   }
   select.input {
     appearance: none;
@@ -373,18 +401,19 @@
     @apply mb-1.5 block text-[11px] font-semibold tracking-wider text-stone-500 uppercase;
   }
 
-  /* Interactive card: rises toward you on hover (shadow grows), presses flat when held. */
+  /* Interactive card: lifts toward you on hover and picks up a gold edge, like a lot under the lights. */
   .card-hover {
     transition:
-      transform 300ms var(--ease-spring),
-      box-shadow 300ms var(--ease-spring);
+      transform 400ms var(--ease-spring),
+      box-shadow 400ms var(--ease-spring),
+      border-color 300ms;
     &:hover {
-      transform: translate(-3px, -3px);
-      --lift: 6px;
+      transform: translateY(-3px);
+      border-color: rgb(245 158 11 / 0.55);
+      --shadow: var(--shadow-3);
     }
     &:active {
-      transform: translate(1px, 1px);
-      --lift: 2px;
+      transform: translateY(-1px);
     }
   }
   .chip {
@@ -404,23 +433,22 @@
 
   /* Inset grouped list (iOS Settings): rows separated by hairlines. */
   .group-list {
-    @apply card divide-y divide-stone-900/[0.09] overflow-hidden dark:divide-snow/[0.08];
+    @apply card divide-y divide-stone-900/[0.07] overflow-hidden dark:divide-snow/[0.07];
   }
   .group-row {
     @apply flex min-h-12 items-center gap-3 px-4 py-3;
   }
 
   .tab {
-    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-stone-600 transition duration-300 hover:text-stone-900 sm:min-h-9;
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-stone-500 transition duration-300 hover:text-stone-900 sm:min-h-9;
   }
   .tab-active {
-    @apply bg-stone-900 text-white dark:text-stone-50;
+    @apply bg-white text-stone-900 shadow-[var(--shadow-1)] ring-1 ring-[var(--line)] dark:bg-stone-200;
   }
-  /* Tab track: an outlined capsule with an ink thumb that slides to the selected
+  /* Tab track: a recessed capsule with a paper thumb that slides to the selected
      tab (lib/tabThumb sets --thumb-*). */
   .segmented {
-    @apply surface relative isolate inline-flex gap-1 rounded-full p-1;
-    --lift: 2px;
+    @apply relative isolate inline-flex gap-1 rounded-full bg-stone-900/[0.06] p-1 ring-1 ring-[var(--line)] ring-inset dark:bg-snow/[0.05];
   }
   .segmented[data-thumb]::before {
     content: "";
@@ -431,19 +459,27 @@
     width: var(--thumb-w);
     height: var(--thumb-h);
     border-radius: 9999px;
-    background: var(--color-stone-900);
+    background: var(--color-white);
+    box-shadow:
+      0 0 0 1px var(--line),
+      var(--shadow-1);
     transform: translate(var(--thumb-x), var(--thumb-y));
     transition:
       transform 480ms var(--ease-spring),
       width 480ms var(--ease-spring),
       height 480ms var(--ease-spring);
   }
+  .dark .segmented[data-thumb]::before {
+    background: var(--color-stone-200);
+  }
   .segmented[data-thumb="instant"]::before {
     transition: none;
   }
-  /* The thumb draws the selection now; the tab keeps only its light text. */
+  /* The thumb draws the selection now; the tab keeps only its text. */
   .segmented[data-thumb] .tab-active {
     background: transparent;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
   }
   @media (prefers-reduced-motion: reduce) {
     .segmented[data-thumb]::before {
@@ -457,28 +493,28 @@
 
   /* Selectable option tile (radio-like). Add choice-on when selected. */
   .choice {
-    @apply rounded-2xl border-[1.5px] border-stone-300 bg-white p-3.5 text-left transition duration-300 hover:border-stone-500 disabled:opacity-60;
+    @apply rounded-2xl border border-stone-300 bg-white p-3.5 text-left transition duration-300 hover:border-stone-500 disabled:opacity-60;
   }
   .choice-on {
-    @apply border-[var(--edge)] bg-brand-50 shadow-[3px_3px_0_0_var(--color-brand-400)] hover:border-[var(--edge)] hover:bg-brand-50;
+    @apply border-brand-500 bg-brand-50 ring-1 ring-brand-500 hover:border-brand-500 hover:bg-brand-50;
   }
 
-  /* Tables: tinted header band, hairline rows (use divide-y on tbody), soft row hover. */
+  /* Tables: a quiet header row with small caps labels, hairline rows (use divide-y on tbody), soft row hover. */
   .table {
     & thead {
-      @apply border-b-[1.5px] border-[var(--edge)] bg-brand-50;
+      @apply border-b border-[var(--line-strong)] bg-stone-50 text-[11px] tracking-wider text-stone-500 uppercase;
     }
     & th {
-      @apply whitespace-nowrap;
+      @apply font-semibold whitespace-nowrap;
     }
     & tbody tr {
-      @apply transition-colors hover:bg-stone-900/[0.03];
+      @apply transition-colors hover:bg-stone-900/[0.025];
     }
   }
 
   /* Modal sheet and its dimmed backdrop (no blur: a flat dim is instant). */
   .scrim {
-    @apply fixed inset-0 z-50 bg-ink/45;
+    @apply fixed inset-0 z-50 bg-ink/50;
   }
   .sheet {
     @apply glass-thick rounded-t-[28px] sm:rounded-[28px];
@@ -488,55 +524,110 @@
     @apply mx-auto mt-2 h-1.5 w-10 rounded-full bg-stone-900/20 sm:hidden dark:bg-snow/25;
   }
 
-  /* Amber backdrop with bold diagonal stripes toward the right, like an auction lot tag. */
+  /*
+   * Catalogue cover: the page header for an auction, a host, a season. Ink in
+   * both themes, a gold rule along the top and engraved rings from the corner,
+   * like the cover of a printed sale catalogue. Everything inside uses the dark
+   * palette, so text, chips and buttons keep their contrast.
+   */
   .aurora {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background-color: var(--color-brand-300);
-    color: var(--color-ink);
-    /* Always the light palette on amber, in both themes, so text and buttons read. */
-    --color-white: #ffffff;
-    --color-stone-50: #fafaf9;
-    --color-stone-100: #f5f5f4;
-    --color-stone-200: #e7e5e4;
-    --color-stone-300: #d6d3d1;
-    --color-stone-400: #78716c;
-    --color-stone-500: #57534e;
-    --color-stone-600: #44403c;
-    --color-stone-700: #292524;
-    --color-stone-800: #1c1917;
-    --color-stone-900: #0c0a09;
-    --color-stone-950: #0c0a09;
-    --edge: #0c0a09;
-    --drop: #0c0a09;
+    background-color: #111318;
+    color: #f2f3f5;
+    --color-white: #1d2026;
+    --color-stone-50: #111318;
+    --color-stone-100: #22262c;
+    --color-stone-200: #2e323a;
+    --color-stone-300: #424750;
+    --color-stone-400: #747a84;
+    --color-stone-500: #a3a9b1;
+    --color-stone-600: #c0c5cb;
+    --color-stone-700: #d6d9de;
+    --color-stone-800: #e7e9ec;
+    --color-stone-900: #f2f3f5;
+    --color-stone-950: #fafafa;
+    --color-brand-50: rgb(245 158 11 / 0.12);
+    --color-brand-100: rgb(245 158 11 / 0.18);
+    --color-brand-700: #fcd34d;
+    --color-brand-800: #fde68a;
+    --line: rgb(255 255 255 / 0.1);
+    --line-strong: rgb(255 255 255 / 0.18);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4);
   }
-  /* A page header band on the amber backdrop: ink outline, hard shadow. */
-  .band {
-    border: 1.5px solid var(--color-ink);
-    box-shadow: 5px 5px 0 0 var(--color-ink);
-  }
-  .dark .band {
-    box-shadow: 5px 5px 0 0 #000;
-  }
-  /* Bold diagonal stripes toward the right edge, like an auction lot tag. */
+  /* Engraved rings, strongest in the top-right corner and fading toward the title. */
   .aurora::before {
     content: "";
     position: absolute;
-    inset: 0 0 0 50%;
+    inset: 0 0 0 35%;
     z-index: -1;
     pointer-events: none;
-    background: repeating-linear-gradient(-45deg, rgb(12 10 9 / 0.08) 0 14px, transparent 14px 28px);
-    -webkit-mask: linear-gradient(90deg, transparent, #000 45%);
-    mask: linear-gradient(90deg, transparent, #000 45%);
+    background: var(--engrave);
+    -webkit-mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 75%);
+    mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 75%);
   }
-  .dark .aurora {
-    background-color: var(--color-brand-400);
+  /* The gold rule along the top edge. */
+  .aurora::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--color-brand-400), var(--color-brand-300) 40%, rgb(251 191 36 / 0));
   }
-  /* Hero without covers: ink with amber stripes. */
+  /* A cover band sitting on the page: hairline edge and a deep, soft shadow. */
+  .band {
+    border: 1px solid rgb(255 255 255 / 0.06);
+    box-shadow: 0 30px 60px -30px rgb(11 12 15 / 0.55);
+  }
+  .dark .band {
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9);
+  }
+  /* Hero without covers: ink with the engraving. */
   .hero-fallback {
     background-color: var(--color-ink);
-    background-image: repeating-linear-gradient(-45deg, rgb(251 191 36 / 0.14) 0 18px, transparent 18px 36px);
+    background-image: var(--engrave);
+  }
+  /*
+   * Lot without a photo: a catalogue plate, ink with the engraving and the
+   * initial in gold, instead of an empty box.
+   */
+  .plate {
+    background-color: #15171c;
+    background-image: var(--engrave);
+    color: rgb(251 191 36 / 0.55);
+  }
+  /*
+   * Ticket tear-off between a card's photo and its details: a dashed line with
+   * a punched notch at each edge, like a paddle-number stub. Put it inside a
+   * card with overflow hidden.
+   */
+  .perf {
+    position: relative;
+    height: 0;
+    margin: 0 1rem;
+    border-top: 1.5px dashed var(--line-strong);
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: -9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--color-stone-50);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    &::before {
+      left: calc(-1rem - 9px);
+    }
+    &::after {
+      right: calc(-1rem - 9px);
+    }
   }
 
   /* Hero mosaic drifts slowly so the photos feel alive. */
@@ -585,42 +676,44 @@
       animation-range: entry 0% cover 22%;
     }
   }
-  /* On/off switch (components/Controls.tsx). */
+  /* On/off switch (components/Controls.tsx): off is a grey track; on turns the track ink and the thumb gold. */
   .switch {
     position: relative;
     width: 46px;
     height: 28px;
     border-radius: 9999px;
-    border: 1.5px solid var(--edge);
-    background: var(--color-stone-200);
-    transition: background-color 200ms;
+    background: var(--color-stone-300);
+    box-shadow: inset 0 1px 2px rgb(11 12 15 / 0.12);
+    transition: background-color 220ms;
     &::after {
       content: "";
       position: absolute;
-      top: 2.5px;
-      left: 2.5px;
-      width: 20px;
-      height: 20px;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
       border-radius: 9999px;
-      background: var(--color-white);
-      border: 1.5px solid var(--edge);
-      transition: transform 320ms var(--ease-spring);
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgb(11 12 15 / 0.3);
+      transition:
+        transform 320ms var(--ease-spring),
+        background-color 220ms;
     }
     &[data-on] {
-      background: var(--color-brand-400);
+      background: var(--color-stone-900);
     }
     &[data-on]::after {
       transform: translateX(18px);
+      background: var(--color-brand-400);
     }
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
   }
-  /* Segmented control (components/Controls.tsx): an ink thumb slides to the pick. */
+  /* Segmented control (components/Controls.tsx): a paper thumb slides to the pick. */
   .seg {
-    @apply surface relative isolate inline-flex rounded-full p-1;
-    --lift: 2px;
+    @apply relative isolate inline-flex rounded-full bg-stone-900/[0.06] p-1 ring-1 ring-[var(--line)] ring-inset dark:bg-snow/[0.05];
     &::before {
       content: "";
       position: absolute;
@@ -630,16 +723,22 @@
       z-index: -1;
       width: var(--seg-w);
       border-radius: 9999px;
-      background: var(--color-stone-900);
+      background: var(--color-white);
+      box-shadow:
+        0 0 0 1px var(--line),
+        var(--shadow-1);
       transform: translateX(calc(var(--seg-i) * var(--seg-w)));
       transition: transform 380ms var(--ease-spring);
     }
   }
+  .dark .seg::before {
+    background: var(--color-stone-200);
+  }
   .seg-item {
-    @apply inline-flex min-h-9 items-center justify-center rounded-full text-sm font-medium text-stone-600 transition-colors duration-200 hover:text-stone-900;
+    @apply inline-flex min-h-9 items-center justify-center rounded-full text-sm font-medium text-stone-500 transition-colors duration-200 hover:text-stone-900;
     width: var(--seg-w);
     &[aria-checked="true"] {
-      @apply text-white dark:text-stone-50;
+      @apply text-stone-900;
     }
   }
   @media (prefers-reduced-motion: reduce) {
