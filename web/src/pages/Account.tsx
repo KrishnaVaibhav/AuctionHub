@@ -13,6 +13,7 @@ import { t } from "../lib/i18n";
 import { confirmDialog } from "../lib/confirm";
 import { DropZone } from "../components/DropZone";
 import { PhotoEditor } from "../components/PhotoEditor";
+import { Masthead } from "../components/Masthead";
 
 export function Account() {
   usePageTitle(t("Account"));
@@ -67,7 +68,7 @@ export function Account() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 className="page-title enter">Account</h1>
+      <Masthead eyebrow={t("Your account")} title={t("Account")} sub={t("Your profile, sign-in and notifications.")} />
 
       <section className="card enter space-y-5 p-5 sm:p-6" style={{ ["--i" as string]: 1 }}>
         <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">

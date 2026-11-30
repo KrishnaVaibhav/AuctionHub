@@ -16,6 +16,7 @@ import { WatchingList } from "../components/WatchingList";
 import { RateTrade } from "../components/RateTrade";
 import { useAuth } from "../lib/auth";
 import { usePageTitle } from "../lib/usePageTitle";
+import { Masthead } from "../components/Masthead";
 
 interface MyLot {
   lot_id: string;
@@ -80,16 +81,13 @@ export function MyActivity() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="page-title">{t("My bids & wins")}</h1>
-        <p className="mt-1 text-sm text-stone-500">{t("Everything you've bid on, what you're winning, and what you've won.")}</p>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <Stat label={t("Winning now")} value={`${winningNow} / ${active.length}`} accent />
-        <Stat label={t("Won")} value={String(won.length)} />
-        <Stat label={t("Won total")} value={won.length ? money(spent, { currency: won[0].currency }) : "-"} />
-      </div>
+      <Masthead eyebrow={t("Your paddle")} title={t("My bids & wins")} sub={t("Everything you've bid on, what you're winning, and what you've won.")}>
+        <div className="grid max-w-3xl grid-cols-3 gap-3">
+          <Stat label={t("Winning now")} value={`${winningNow} / ${active.length}`} accent />
+          <Stat label={t("Won")} value={String(won.length)} />
+          <Stat label={t("Won total")} value={won.length ? money(spent, { currency: won[0].currency }) : "-"} />
+        </div>
+      </Masthead>
 
       <div className="glass segmented scrollbar-none sticky top-[4.75rem] z-20 max-w-full overflow-x-auto">
         {(["active", "won", "lost", "watching"] as Tab[]).map((t) => (

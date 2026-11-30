@@ -109,9 +109,9 @@ export function LiveStage({
   return (
     <section
       aria-label={t("Live now")}
-      className={`relative overflow-hidden rounded-[30px] border p-4 transition-shadow duration-500 sm:p-5 ${
-        hype >= 0.75 ? "border-brand-400 shadow-[0_0_0_4px_rgb(251_191_36/0.25),0_20px_60px_-20px_rgb(245_158_11/0.6)]" : "border-stone-900/[0.06]"
-      } glass`}
+      className={`ink-scope rostrum relative overflow-hidden rounded-[28px] border p-5 transition-shadow duration-500 sm:p-7 ${
+        hype >= 0.75 ? "border-brand-400 shadow-[0_0_0_4px_rgb(251_191_36/0.25),0_30px_70px_-20px_rgb(245_158_11/0.55)]" : "border-white/10 shadow-[0_30px_60px_-30px_rgb(11_12_15/0.7)]"
+      }`}
     >
       {auction.announcement && (
         <p className="mb-3 flex items-start gap-2 rounded-2xl bg-brand-400 px-3.5 py-2 text-sm font-semibold text-ink">
@@ -123,11 +123,11 @@ export function LiveStage({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         {/* Priority 1: price */}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold text-stone-500">
+          <p className="truncate font-mono text-[11px] tracking-[0.16em] text-stone-500 uppercase">
             {live && <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500 align-middle" aria-hidden="true" />}
             #{lot.position + 1} · {lot.title}
           </p>
-          <p key={String(lot.current_bid)} className="mt-0.5 inline-block origin-left animate-bump rounded-lg font-display text-5xl leading-none font-extrabold tracking-tight tabular-nums sm:text-6xl">
+          <p key={String(lot.current_bid)} className="mt-2 inline-block origin-left animate-bump rounded-lg font-display text-[clamp(3.2rem,8vw,6.5rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-brand-400 tabular-nums">
             {money(shownPrice, auction.settings)}
           </p>
           <p className="mt-1 text-xs text-stone-500 tabular-nums">
@@ -143,7 +143,7 @@ export function LiveStage({
               <TimerIcon size={14} weight="bold" aria-hidden="true" />
               {t("Time left")}
             </p>
-            <p className={`font-mono text-4xl font-bold tabular-nums sm:text-5xl ${final ? "animate-[heartbeat_1s_ease-in-out_infinite]" : ""}`}>
+            <p className={`font-mono text-4xl font-bold tabular-nums sm:text-6xl ${final ? "animate-[heartbeat_1s_ease-in-out_infinite]" : ""}`}>
               {ms > 0 ? remaining(ms) : t("Closing...")}
             </p>
           </div>
@@ -172,7 +172,7 @@ export function LiveStage({
       {/* Hype meter, showdown, extension: only when something is happening. */}
       {live && funOn(auction.settings, "hype") && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div className="h-2 min-w-32 flex-1 overflow-hidden rounded-full bg-stone-900/[0.07]" role="meter" aria-label={t("Hype")} aria-valuenow={Math.round(hype * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-2 min-w-32 flex-1 overflow-hidden rounded-full bg-white/10" role="meter" aria-label={t("Hype")} aria-valuenow={Math.round(hype * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div
               className="h-full rounded-full bg-gradient-to-r from-amber-300 via-orange-500 to-rose-500 transition-[width] duration-700 ease-[var(--ease-spring)]"
               style={{ width: `${Math.max(4, hype * 100)}%` }}

@@ -41,6 +41,7 @@ import { usePageTitle } from "../lib/usePageTitle";
 import { useOnline } from "../lib/useOnline";
 import { MediaThumb } from "../components/MediaThumb";
 import { ShareButton } from "../components/ShareButton";
+import { Masthead } from "../components/Masthead";
 
 type Tab = "lot" | "lots" | "bids" | "results" | "games" | "party" | "replay" | "chat";
 
@@ -173,39 +174,38 @@ function AuctionRoomInner() {
 
   return (
     <div className="space-y-5 pb-24 lg:pb-0">
-      {/* Header */}
-      {/* While live, the header steps back so the live stage below leads. */}
-      <div
-        className={`aurora band flex flex-col gap-4 rounded-[28px] lg:flex-row lg:items-start lg:justify-between ${
-          live ? "p-4 sm:p-5" : "p-5 sm:p-7"
-        }`}
-      >
-        <div className="enter min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+      {/* Header: the sale's masthead. While live it steps back so the live stage below leads. */}
+      <Masthead
+        compact={live}
+        eyebrow={
+          <>
             <AuctionBadge status={auction.status} />
-            {auction.mode === "league" && <span className="chip bg-snow/10 text-snow ring-1 ring-snow/20">Team league</span>}
-            {auction.visibility !== "public" && <span className="chip bg-stone-900 text-white">{visibilityLabel[auction.visibility]}</span>}
-            {auction.status === "scheduled" && <span className="text-sm text-stone-500">Starts {dateTime(auction.starts_at)}</span>}
+            {auction.mode === "league" && <span className="chip bg-snow/10 tracking-normal text-snow normal-case ring-1 ring-snow/20">Team league</span>}
+            {auction.visibility !== "public" && <span className="chip bg-stone-900 tracking-normal text-white normal-case">{visibilityLabel[auction.visibility]}</span>}
+            {auction.status === "scheduled" && <span>Starts {dateTime(auction.starts_at)}</span>}
             {auction.status === "live" && auction.mode !== "league" && lastClose && (
-              <span className="text-sm text-stone-500">
+              <span>
                 {t("Last lot closes in")} <Countdown endsAt={lastClose} className="font-semibold text-stone-800" />
               </span>
             )}
-          </div>
-          <h1 className={live ? "mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl" : "page-title mt-3"}>{auction.title}</h1>
-          <HostLine hostId={auction.host_id} category={auction.category} />
-          {auction.description && (
-            <p className={`mt-2 max-w-3xl whitespace-pre-line text-sm text-stone-600 ${live ? "hidden sm:line-clamp-1" : "line-clamp-3 sm:text-base"}`}>{auction.description}</p>
-          )}
-        </div>
-
-        {isHost && <HostBar auction={auction} onAction={hostAction} canEdit={role.canEdit} cohost={role.cohost} lots={lots} selected={selected} />}
-        {isTeam && (
-          <button type="button" className="btn-ghost self-start" onClick={() => setPreview(true)}>
-            {t("Preview as bidder")}
-          </button>
+          </>
+        }
+        title={auction.title}
+        actions={
+          isHost ? (
+            <HostBar auction={auction} onAction={hostAction} canEdit={role.canEdit} cohost={role.cohost} lots={lots} selected={selected} />
+          ) : isTeam ? (
+            <button type="button" className="btn-ghost" onClick={() => setPreview(true)}>
+              {t("Preview as bidder")}
+            </button>
+          ) : undefined
+        }
+      >
+        <HostLine hostId={auction.host_id} category={auction.category} />
+        {auction.description && (
+          <p className={`mt-2 max-w-3xl whitespace-pre-line text-sm text-stone-600 ${live ? "hidden sm:line-clamp-1" : "line-clamp-3 sm:text-base"}`}>{auction.description}</p>
         )}
-      </div>
+      </Masthead>
       {hostError && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{hostError}</p>}
       {previewing && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sky-100 px-4 py-2.5 text-sm text-sky-900">
@@ -260,8 +260,8 @@ function AuctionRoomInner() {
                   <div className="min-w-0">
                     <LotGallery items={media.get(selected.id) ?? []} title={selected.title} />
                     <div className="mt-4 flex items-start justify-between gap-3">
-                      <h2 className="font-display text-2xl font-extrabold tracking-tight">
-                        <span className="mr-2 text-stone-400 tabular-nums">#{selected.position + 1}</span>
+                      <h2 className="flex items-baseline gap-3 font-display text-3xl font-extrabold tracking-tight">
+                        <span className="lot-no text-5xl" aria-label={`Lot ${selected.position + 1}`}>{String(selected.position + 1).padStart(2, "0")}</span>
                         {selected.title}
                       </h2>
                       <div className="flex shrink-0 gap-1">

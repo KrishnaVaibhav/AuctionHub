@@ -15,6 +15,7 @@ import { TEMPLATES } from "../../lib/templates";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 import { photoSrcSet } from "../../lib/media";
+import { Masthead } from "../../components/Masthead";
 
 type Row = Auction & { lots: { count: number }[]; sold?: { count: number }[] };
 type Filter = "all" | "live" | "next" | "draft" | "done";
@@ -96,16 +97,17 @@ export function HostDashboard() {
 
   return (
     <div className="space-y-8">
-      <header className="enter flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="page-title">Host dashboard</h1>
-          <p className="page-sub">Your auctions, what needs you next, and how they went.</p>
-        </div>
-        <Link viewTransition to="/host/new" className="btn-accent px-5 py-2.5 text-base">
-          <PlusIcon size={18} weight="bold" aria-hidden="true" />
-          New auction
-        </Link>
-      </header>
+      <Masthead
+        eyebrow="Host"
+        title="Host dashboard"
+        sub="Your auctions, what needs you next, and how they went."
+        actions={
+          <Link viewTransition to="/host/new" className="btn-accent px-6 py-3 text-base">
+            <PlusIcon size={18} weight="bold" aria-hidden="true" />
+            New auction
+          </Link>
+        }
+      />
 
       {error && <p className="rounded-2xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
 
