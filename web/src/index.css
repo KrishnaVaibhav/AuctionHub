@@ -1151,3 +1151,61 @@ html:not(:lang(en)) .hero-title {
 .masthead {
   margin-top: calc(var(--tuck) * -1);
 }
+
+/*
+ * Reactions (components/live/Reactions.tsx): each one pops in, rises with a
+ * sway like a bubble, then fades near the top of the lane.
+ */
+@keyframes react-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.2) rotate(0deg); }
+  8% { opacity: 1; transform: translate3d(0, -14px, 0) scale(1.3) rotate(calc(var(--tilt) * 0.8)); }
+  16% { transform: translate3d(calc(var(--sway) * 0.4), -60px, 0) scale(1) rotate(0deg); }
+  40% { transform: translate3d(var(--sway), -28vh, 0) scale(1) rotate(calc(var(--tilt) * -0.6)); }
+  65% { opacity: 1; transform: translate3d(calc(var(--sway) * -0.7), -42vh, 0) scale(0.95) rotate(calc(var(--tilt) * 0.6)); }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway) * 0.4), -60vh, 0) scale(0.7) rotate(0deg); }
+}
+.react-float {
+  line-height: 1;
+  will-change: transform, opacity;
+  animation-name: react-rise;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+  animation-fill-mode: both;
+}
+.react-btn {
+  transition: transform 300ms var(--ease-spring), background-color 200ms;
+}
+.react-btn:hover {
+  transform: translateY(-4px) scale(1.18);
+  background-color: rgb(255 255 255 / 0.08);
+}
+.react-btn:active {
+  transform: scale(0.85);
+}
+/* A gold ring bursts out of the button you just tapped. */
+.react-pressed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--color-brand-400);
+  animation: react-ring 400ms ease-out both;
+  pointer-events: none;
+}
+@keyframes react-ring {
+  from { opacity: 1; transform: scale(0.7); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+.react-combo {
+  animation: react-combo 450ms var(--ease-spring) both;
+}
+@keyframes react-combo {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.15); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-pressed::after,
+  .react-combo {
+    animation: none;
+  }
+}

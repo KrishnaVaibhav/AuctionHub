@@ -18,7 +18,6 @@ import { MockDraft } from "./MockDraft";
 import { useLivePulse } from "../../lib/useLivePulse";
 import { funOn } from "../../lib/fun";
 import { SoldMoment } from "../live/SoldMoment";
-import { Reactions } from "../live/Reactions";
 import { BingoCard } from "../live/BingoCard";
 import { GuessLeaderboard, PickemPanel } from "../live/Predictions";
 import { WatchParty } from "../live/WatchParty";
@@ -66,7 +65,6 @@ export function LeagueRoom({ auction, lots, media, userId, isHost, isOwner, isSt
       <div className="min-w-0 space-y-5">
         <SoldMoment auction={auction} lots={lots} events={events} userId={userId} teamName={(id) => teamById.get(id)?.name} />
         <JoinOrMyTeam auction={auction} myTeam={myTeam} teams={teams} isHost={isHost} league={league} />
-        {auction.status === "live" && funOn(auction.settings, "reactions") && <Reactions auctionId={auction.id} showHeat={isHost} />}
 
         <div className="sticky top-[4.75rem] z-20 -mx-4 px-4 sm:mx-0 sm:px-0">
           <div className="glass segmented scrollbar-none max-w-full overflow-x-auto">
