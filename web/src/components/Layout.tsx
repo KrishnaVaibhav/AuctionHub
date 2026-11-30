@@ -180,7 +180,7 @@ export function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   `flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[11px] font-semibold transition duration-300 active:scale-95 ${
-                    isActive ? "bg-white/80 text-brand-700 shadow-[0_1px_3px_rgb(41_37_36/0.12)] dark:bg-snow/10" : "text-stone-600"
+                    isActive ? "bg-stone-900 text-white dark:text-stone-50" : "text-stone-600"
                   }`
                 }
               >
