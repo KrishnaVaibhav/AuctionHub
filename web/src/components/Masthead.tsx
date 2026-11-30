@@ -43,7 +43,7 @@ export function Masthead({
           <div className={`flex min-w-0 flex-1 gap-5 ${center ? "flex-col items-center" : "items-end"}`}>
             {lead && <div className="enter shrink-0">{lead}</div>}
             <div className="min-w-0 flex-1">
-              {eyebrow && <div className="masthead-eyebrow enter">{eyebrow}</div>}
+              {eyebrow && <div className={`masthead-eyebrow enter ${center ? "justify-center" : ""}`}>{eyebrow}</div>}
               <h1 className={`masthead-title enter ${compact ? "masthead-title-sm" : ""}`} style={{ ["--i" as string]: 1 }}>
                 {title}
               </h1>

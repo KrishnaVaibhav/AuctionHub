@@ -1146,3 +1146,8 @@ html:not(:lang(en)) .hero-title {
   -webkit-mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 70%);
   mask: radial-gradient(circle at 100% 0%, #000 10%, transparent 70%);
 }
+
+/* Unlayered, so a parent's space-y utility (which sets margin-block-start) can't undo the tuck under the nav. */
+.masthead {
+  margin-top: calc(var(--tuck) * -1);
+}
