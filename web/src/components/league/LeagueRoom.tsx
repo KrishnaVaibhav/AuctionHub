@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { supabase, errorMessage } from "../../lib/supabase";
 import { bidIncrement, minNextBid, round2 } from "../../lib/bidding";
 import { dateTime, money, remaining } from "../../lib/format";
-import { useServerNow } from "../../lib/clock";
+import { serverNow, useServerNow } from "../../lib/clock";
 import { useProfileNames } from "../../lib/profiles";
 import { LEAGUE_DEFAULTS, freeColors, useLeagueTeams } from "../../lib/useLeagueTeams";
 import type { Auction, LeagueTeam, Lot, LotMedia } from "../../lib/types";
@@ -24,8 +24,10 @@ import { WatchParty } from "../live/WatchParty";
 import { BidReplay } from "../BidReplay";
 import { teamTotals, useLeagueMatches } from "../../lib/leagueMatches";
 import { MediaThumb } from "../MediaThumb";
+import { HammerCount } from "../live/HammerCount";
+import { MySquad } from "./MySquad";
 
-type Tab = "block" | "teams" | "players" | "board" | "matches" | "trades" | "games" | "party" | "replay" | "bids" | "chat";
+type Tab = "block" | "squad" | "teams" | "players" | "board" | "matches" | "trades" | "games" | "party" | "replay" | "bids" | "chat";
 
 interface Props {
   auction: Auction;
@@ -49,6 +51,7 @@ export function LeagueRoom({ auction, lots, media, userId, isHost, isOwner, isSt
 
   const tabs: { key: Tab; label: string; mobileOnly?: boolean }[] = [
     { key: "block", label: "Auction" },
+    ...(myTeam ? [{ key: "squad" as Tab, label: `My squad (${lots.filter((l) => l.winner_team_id === myTeam.id && l.status === "sold").length})` }] : []),
     { key: "teams", label: `Teams (${teams.length})` },
     { key: "players", label: `Players (${lots.length})` },
     { key: "board", label: "Leaderboard" },
@@ -102,6 +105,7 @@ export function LeagueRoom({ auction, lots, media, userId, isHost, isOwner, isSt
         {tab === "party" && <WatchParty auction={auction} userId={userId} />}
         {tab === "players" && isHost && (auction.status === "draft" || auction.status === "scheduled") && <LeagueSetupPanel auction={auction} lots={lots} teams={teams} />}
         {tab === "trades" && <TradesPanel auction={auction} lots={lots} teams={teams} myTeam={myTeam} isHost={isHost} />}
+        {tab === "squad" && myTeam && <MySquad auction={auction} lots={lots} media={media} team={myTeam} league={league} />}
         {tab === "teams" && <TeamsPanel auction={auction} lots={lots} teams={teams} league={league} isHost={isHost} userId={userId} />}
         {tab === "players" && <PlayersPanel auction={auction} lots={lots} teamById={teamById} isHost={isHost} />}
         {tab === "board" && <Leaderboard auction={auction} lots={lots} teams={teams} />}
@@ -374,6 +378,20 @@ function OnTheBlock({
     if (error) setFeedback({ ok: false, text: errorMessage(error) });
   }
 
+  // Host: push the clock back, or count the player down "3, 2, 1" for the whole room.
+  async function hostRun(task: () => PromiseLike<{ error: unknown }>, ok: string) {
+    setBusy(true);
+    const { error } = await task();
+    setBusy(false);
+    setFeedback(error ? { ok: false, text: errorMessage(error) } : { ok: true, text: ok });
+  }
+  const extend = (seconds: number) => {
+    const end = current!.ends_at ? new Date(current!.ends_at).getTime() : serverNow();
+    const at = new Date(Math.max(serverNow(), end) + seconds * 1000).toISOString();
+    return hostRun(() => supabase.rpc("set_lot_end", { p_lot_id: current!.id, p_ends_at: at }), `Added ${seconds}s`);
+  };
+  const countdown = () => hostRun(() => supabase.rpc("host_countdown_close", { p_lot_id: current!.id }), "Going once, going twice...");
+
   return (
     <div className="space-y-4">
       {lastClosed && (
@@ -437,6 +455,7 @@ function OnTheBlock({
             <p className="text-xs text-snow/60">{waiting ? "until bidding opens" : "left"}</p>
           </div>
         </div>
+        <HammerCount endsAt={current.ends_at} active={auction.status === "live" && !waiting} />
         <div className="absolute inset-x-0 bottom-0 h-1.5 bg-snow/10">
           {/* Updates 5 times a second: scale on the GPU instead of re-laying out a width. */}
           <div className="h-full w-full origin-left bg-brand-400 transition-transform duration-200 ease-linear" style={{ transform: `scaleX(${pct / 100})` }} />
@@ -480,11 +499,23 @@ function OnTheBlock({
       )}
 
       {isHost && auction.status === "live" && (
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={() => void hostClose()}>
-            {current.current_bid != null ? "Sold! Close now" : "Skip (unsold)"}
-          </button>
-          {feedback && !myTeam && <p className={`text-sm ${feedback.ok ? "text-emerald-700" : "text-red-600"}`}>{feedback.text}</p>}
+        <div className="card space-y-2 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Host controls for this player">
+            <span className="chip bg-brand-100 text-brand-800">Host</span>
+            <button type="button" className="btn-ghost px-3.5 py-2 text-sm" disabled={busy} onClick={() => void extend(15)}>
+              +15s
+            </button>
+            <button type="button" className="btn-ghost px-3.5 py-2 text-sm" disabled={busy} onClick={() => void extend(30)}>
+              +30s
+            </button>
+            <button type="button" className="btn-ghost px-3.5 py-2 text-sm" disabled={busy || waiting} onClick={() => void countdown()}>
+              Close in 3 · 2 · 1
+            </button>
+            <button type="button" className="btn-primary px-3.5 py-2 text-sm" disabled={busy} onClick={() => void hostClose()}>
+              {current.current_bid != null ? "Sold! Close now" : "Skip (unsold)"}
+            </button>
+          </div>
+          {feedback && !myTeam && <p role="status" className={`text-sm ${feedback.ok ? "text-emerald-700" : "text-red-600"}`}>{feedback.text}</p>}
         </div>
       )}
 

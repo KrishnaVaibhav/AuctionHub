@@ -1209,3 +1209,53 @@ html:not(:lang(en)) .hero-title {
     animation: none;
   }
 }
+
+/*
+ * "3, 2, 1" over the lot on stage (components/live/HammerCount.tsx): the
+ * number slams in from large, the call ("Going once") underneath.
+ */
+.hammer-count {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 45%, rgb(11 12 15 / 0.55), rgb(11 12 15 / 0.88));
+  backdrop-filter: blur(3px);
+  color: #f2f3f5;
+  pointer-events: none;
+}
+.hammer-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(6rem, 18vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  color: var(--color-brand-400);
+  text-shadow: 0 0 60px rgb(251 191 36 / 0.45);
+  font-variant-numeric: tabular-nums;
+  animation: hammer-slam 900ms var(--ease-spring) both;
+}
+.hammer-word {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: rise 400ms ease-out both;
+}
+@keyframes hammer-slam {
+  0% { opacity: 0; transform: scale(2.2); }
+  35% { opacity: 1; transform: scale(0.94); }
+  60% { transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hammer-num,
+  .hammer-word {
+    animation: none;
+  }
+}

@@ -8,6 +8,7 @@ import { funOn, hypeLevel, showdown, sounds, vibrate, type PulseEvent } from "..
 import { useProfileNames } from "../../lib/profiles";
 import { errorMessage, supabase } from "../../lib/supabase";
 import { t } from "../../lib/i18n";
+import { HammerCount } from "./HammerCount";
 import type { Auction, Lot } from "../../lib/types";
 
 /** The next lot still open after this one (wrapping to the first), for "what's next" buttons. */
@@ -192,6 +193,7 @@ export function LiveStage({
           {extended && <span className="chip animate-bump bg-sky-500 py-1 text-snow">{t("Extended!")}</span>}
         </div>
       )}
+      <HammerCount endsAt={lot.ends_at} active={open && live} />
     </section>
   );
 }
@@ -222,7 +224,8 @@ function HostStrip({ auction, lot, next, onSelect }: { auction: Auction; lot: Lo
     const at = new Date(Math.max(serverNow(), end) + seconds * 1000).toISOString();
     return run(() => supabase.rpc("set_lot_end", { p_lot_id: lot.id, p_ends_at: at }), seconds >= 60 ? `Added ${seconds / 60} min` : `Added ${seconds}s`);
   };
-  const closeSoon = () => run(() => supabase.rpc("set_lot_end", { p_lot_id: lot.id, p_ends_at: new Date(serverNow() + 10_000).toISOString() }), "Closes in 10 seconds");
+  // "3, 2, 1" for the whole room; a bid during the count still extends the clock.
+  const closeSoon = () => run(() => supabase.rpc("host_countdown_close", { p_lot_id: lot.id }), "Going once, going twice...");
 
   async function sell() {
     const sells = lot.current_winner_id != null && lot.reserve_met;
@@ -257,7 +260,7 @@ function HostStrip({ auction, lot, next, onSelect }: { auction: Auction; lot: Lo
           +1 min
         </button>
         <button type="button" className="btn-ghost px-3 py-1.5 text-sm" disabled={busy} onClick={() => void closeSoon()}>
-          Close in 10s
+          Close in 3 · 2 · 1
         </button>
         <button type="button" className="btn-accent px-3 py-1.5 text-sm" disabled={busy} onClick={() => void sell()}>
           {lot.current_winner_id && lot.reserve_met ? "Sell now" : "Close now"}
