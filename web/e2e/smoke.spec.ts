@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home page loads and the theme switches", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Bid live/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Going, going, gone/ })).toBeVisible();
   const html = page.locator("html");
 
   await page.evaluate(() => localStorage.setItem("theme", "dark"));
