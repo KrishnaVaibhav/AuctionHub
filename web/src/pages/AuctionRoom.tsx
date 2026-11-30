@@ -228,11 +228,8 @@ function AuctionRoomInner() {
       {auction.mode !== "league" && selected && (auction.status === "live" || auction.status === "paused") && (
         <LiveStage auction={auction} lot={selected} lots={lots} userId={userId} events={events} isTeam={isTeam} isHost={isHost} onSelect={setSelectedId} />
       )}
-      {live && funOn(auction.settings, "reactions") && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Reactions auctionId={auction.id} showHeat={isHost} />
-        </div>
-      )}
+      {/* One reaction dock per room (league rooms included): it floats at the bottom of the screen. */}
+      {auction.status === "live" && funOn(auction.settings, "reactions") && <Reactions auctionId={auction.id} showHeat={isHost} />}
 
       {auction.mode === "league" ? (
         <LeagueRoom auction={auction} lots={lots} media={media} userId={userId} isHost={isHost} isOwner={role.owner} isStaff={isStaff} />
