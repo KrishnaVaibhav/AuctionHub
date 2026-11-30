@@ -229,6 +229,7 @@
     }
   }
   body {
+    overflow-x: clip;
     background: var(--color-stone-50);
     transition: background-color 200ms, color 200ms;
   }
