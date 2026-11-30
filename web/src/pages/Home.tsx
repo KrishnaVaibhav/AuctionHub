@@ -198,7 +198,11 @@ export function Home() {
         <TopGuessers />
       </div>
 
-      <div id="browse" className="flex scroll-mt-24 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 id="browse" className="scroll-mt-24 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("The catalogue")}</h2>
+
+      {/* One control bar for status, search and category; it pins under the nav on wide screens. */}
+      <div className="glass -mt-6 space-y-2 rounded-[22px] p-2 md:sticky md:top-[4.75rem] md:z-20">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="segmented scrollbar-none overflow-x-auto" role="tablist" aria-label={t("Auction status")}>
           {(["live", "upcoming", "ended"] as Tab[]).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? "tab-active" : ""}`} onClick={() => setTab(t)}>
@@ -210,7 +214,7 @@ export function Home() {
         <label className="relative sm:w-72">
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-stone-500" aria-hidden="true" />
           <input
-            className="input rounded-full pl-10"
+            className="input rounded-full border-transparent bg-stone-900/[0.05] pl-10 shadow-none dark:bg-snow/[0.05]"
             type="search"
             aria-label={t("Search auctions")}
             placeholder={t("Search auctions")}
@@ -220,7 +224,7 @@ export function Home() {
         </label>
       </div>
 
-      <div className="scrollbar-none -mx-4 -mt-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="scrollbar-none flex gap-1.5 overflow-x-auto px-0.5 py-0.5">
         {[["", "All"] as const, ["league", "Team leagues"] as const, ...CATEGORIES].map(([k, label]) => (
           <button
             key={k || "all"}
@@ -229,12 +233,13 @@ export function Home() {
             className={`chip min-h-11 shrink-0 border px-4 py-1.5 transition duration-300 sm:min-h-9 ${
               cat === k
                 ? "border-stone-900 bg-stone-900 text-white shadow-sm"
-                : "border-stone-900/[0.08] bg-white/70 text-stone-700 hover:-translate-y-px hover:bg-white hover:shadow-sm"
+                : "border-transparent text-stone-600 hover:bg-stone-900/[0.05] hover:text-stone-900 dark:hover:bg-snow/[0.06]"
             }`}
           >
             <CategoryIcon name={k || "all"} className="h-3.5 w-3.5" /> {t(label)}
           </button>
         ))}
+      </div>
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -242,12 +247,13 @@ export function Home() {
       {rows.length === 0 && !loading ? (
         <EmptyState tab={tab} counts={counts} onShow={setTab} />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7">
+        <div className="grid grid-flow-dense gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7">
           {rest.map((a, i) => (
             <AuctionCard
               key={a.id}
               a={a}
               i={i}
+              lead={i === 0 && rest.length >= 5}
               tier={tiers.get(a.host_id)}
               remind={session && a.status === "scheduled" ? { on: reminders.has(a.id), set: (on) => setReminders((s) => { const n = new Set(s); if (on) n.add(a.id); else n.delete(a.id); return n; }) } : undefined}
             />
@@ -331,7 +337,7 @@ function OnTheBlock({ a }: { a: Row }) {
         </div>
         <div className="flex items-end justify-between gap-3 px-1 pt-3.5 pb-1">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-wider text-ink/55 uppercase">{t("On the block")}</p>
+            <p className="text-[11px] font-semibold tracking-wider text-ink/55 uppercase">{t("Featured sale")}</p>
             <p className="truncate font-display text-lg font-extrabold tracking-tight text-ink">{a.title}</p>
           </div>
           <span className="shrink-0 text-xs text-ink/60">
@@ -343,21 +349,26 @@ function OnTheBlock({ a }: { a: Row }) {
   );
 }
 
-function AuctionCard({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; remind?: { on: boolean; set: (on: boolean) => void } }) {
+function AuctionCard({ a, i, lead, tier, remind }: { a: Row; i: number; lead?: boolean; tier?: Tier; remind?: { on: boolean; set: (on: boolean) => void } }) {
   // Reveal lives on the wrapper so the hover lift on the card is not overridden by the animation.
   return (
-    <div className="reveal relative" style={{ ["--i" as string]: i % 4 }}>
+    <div className={`reveal relative ${lead ? "sm:col-span-2 sm:row-span-2" : ""}`} style={{ ["--i" as string]: i % 4 }}>
     {remind && <RemindButton auctionId={a.id} on={remind.on} onChange={remind.set} />}
     <Link viewTransition
       to={`/a/${a.id}`}
       className="card card-hover group h-full flex flex-col overflow-hidden"
     >
-      <div className="overflow-hidden">
-        <Cover a={a} className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.04]" />
+      <div className={`overflow-hidden ${lead ? "min-h-0 flex-1" : ""}`}>
+        <Cover a={a} className={`w-full transition duration-700 group-hover:scale-[1.04] ${lead ? "aspect-[4/3] sm:aspect-auto sm:h-full" : "aspect-[4/3]"}`} />
       </div>
       {/* Ticket stub: the card tears off below the photo, like a lot tag. */}
       <div className="perf mt-3" aria-hidden="true" />
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className={`flex gap-4 p-4 ${lead ? "" : "flex-1"}`}>
+        {/* Catalogue lot number: outlined, filled with gold on hover. */}
+        <span className={`lot-no ${lead ? "text-6xl" : "text-4xl"}`} aria-hidden="true">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <AuctionBadge status={a.status} />
           {a.mode === "league" && <span className="chip bg-stone-900 text-white">{t("League")}</span>}
@@ -368,13 +379,14 @@ function AuctionCard({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; r
             </span>
           )}
         </div>
-        <h3 className="line-clamp-2 leading-snug font-semibold">{a.title}</h3>
+        <h3 className={`line-clamp-2 leading-snug font-semibold ${lead ? "font-display text-2xl font-extrabold tracking-tight" : ""}`}>{a.title}</h3>
         <p className="mt-auto flex items-center justify-between pt-2 text-xs text-stone-500">
           <span>
             <When a={a} />
           </span>
           <span>{t("{n} lots", { n: a.lots[0]?.count ?? 0 })}</span>
         </p>
+        </div>
       </div>
     </Link>
     </div>

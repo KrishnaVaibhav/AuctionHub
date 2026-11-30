@@ -685,6 +685,25 @@
     transform: rotate(4deg);
   }
 
+  /* Catalogue lot number on auction cards: outlined numerals that fill with gold when the card is hovered. */
+  .lot-no {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-stone-400);
+    transition:
+      color 300ms,
+      -webkit-text-stroke-color 300ms;
+  }
+  .group:hover .lot-no {
+    color: var(--color-brand-400);
+    -webkit-text-stroke-color: var(--color-brand-500);
+  }
+
   /* Hero mosaic drifts slowly so the photos feel alive. */
   .hero-drift {
     animation: drift 40s ease-in-out infinite alternate;
