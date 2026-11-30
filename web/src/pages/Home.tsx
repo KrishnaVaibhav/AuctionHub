@@ -246,6 +246,15 @@ export function Home() {
 
       {rows.length === 0 && !loading ? (
         <EmptyState tab={tab} counts={counts} onShow={setTab} />
+      ) : featured && rest.length === 0 && !loading ? (
+        <p className="card px-6 py-8 text-center text-sm text-stone-500">
+          {t("The featured sale above is the only auction live right now.")}{" "}
+          {counts.upcoming > 0 && (
+            <button className="font-semibold text-stone-900 underline underline-offset-4" onClick={() => setTab("upcoming")}>
+              {t("See {n} upcoming", { n: counts.upcoming })}
+            </button>
+          )}
+        </p>
       ) : (
         <div className="grid grid-flow-dense gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7">
           {rest.map((a, i) => (
