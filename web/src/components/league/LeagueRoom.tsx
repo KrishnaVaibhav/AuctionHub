@@ -16,7 +16,8 @@ import { LeagueSetupPanel, NextSeasonButton, RtmBanner, TradesPanel } from "./Le
 import { MatchesPanel } from "./MatchesPanel";
 import { MockDraft } from "./MockDraft";
 import { useLivePulse } from "../../lib/useLivePulse";
-import { funOn } from "../../lib/fun";
+import { funOn, sounds, vibrate } from "../../lib/fun";
+import { useLiveTitle } from "../../lib/useLiveTitle";
 import { SoldMoment } from "../live/SoldMoment";
 import { BingoCard } from "../live/BingoCard";
 import { GuessLeaderboard, PickemPanel } from "../live/Predictions";
@@ -333,6 +334,50 @@ function OnTheBlock({
     }
   }, [endsIn, current?.id, current?.ends_at, auction.status, auction.id]);
 
+  // Final five seconds tick (when the host has sounds on); team owners' phones buzz in the last three.
+  const secsLeft = auction.status === "live" && current?.ends_at && !waiting && endsIn > 0 ? Math.ceil(endsIn / 1000) : null;
+  const lastTick = useRef(0);
+  useEffect(() => {
+    if (secsLeft == null || secsLeft > 5 || secsLeft === lastTick.current) return;
+    lastTick.current = secsLeft;
+    if (funOn(s, "sounds")) sounds.tick();
+    if (secsLeft <= 3 && myTeam) vibrate(30);
+  }, [secsLeft, s, myTeam]);
+
+  // Outbid: my team led this player and another team just took it.
+  const leadTeam = current?.winner_team_id ?? null;
+  const prevLead = useRef<{ lot?: string; team: string | null }>({ team: null });
+  const [outbidBy, setOutbidBy] = useState<string | null>(null);
+  useEffect(() => {
+    const p = prevLead.current;
+    if (myTeam && p.lot === current?.id && p.team === myTeam.id && leadTeam && leadTeam !== myTeam.id) {
+      setOutbidBy(leadTeam);
+      vibrate([80, 40, 80]);
+      if (funOn(s, "sounds")) sounds.bid();
+    } else if (p.lot !== current?.id || leadTeam === myTeam?.id) {
+      setOutbidBy(null);
+    }
+    prevLead.current = { lot: current?.id, team: leadTeam };
+  }, [current?.id, leadTeam, myTeam, s]);
+
+  // The tab title runs the clock while a player is on the block.
+  useLiveTitle(
+    auction.status === "live" && current
+      ? `${waiting ? "Up next" : remaining(Math.max(endsIn, 0))} · ${money(current.current_bid ?? current.start_price, s)} · ${current.title}`
+      : null,
+  );
+
+  // Phones: when the bid panel scrolls out of view, a slim bar keeps the price, clock and next bid at the bottom.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelHidden, setPanelHidden] = useState(false);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPanelHidden(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [current?.id, myTeam?.id]);
+
   if (auction.status === "scheduled" || auction.status === "draft") {
     return (
       <div className="card p-8 text-center">
@@ -361,6 +406,18 @@ function OnTheBlock({
   // The host can limit bids to the next step only (settings.custom_bids = false).
   const options = s.custom_bids === false ? [minBid] : [minBid, round2(minBid + step), round2(minBid + step * 3)];
   const iLead = myTeam && current.winner_team_id === myTeam.id;
+  // Why the bid buttons are off, in words, instead of silently greyed out.
+  const blocked = !myTeam
+    ? null
+    : squad >= league.squad_max
+      ? `Your squad is full (${league.squad_max} players).`
+      : waiting
+        ? `Bidding opens in ${remaining(opensIn)}.`
+        : minBid > maxAllowed
+          ? reserveNeed > 0
+            ? `Your max bid is ${money(maxAllowed, s)}: ${money(reserveNeed, s)} stays in your purse to fill ${Math.max(league.squad_min - squad - 1, 0)} more squad places at the minimum base.`
+            : `Not enough purse left: ${money(myTeam.purse_left, s)}.`
+          : null;
   const cover = media.get(current.id)?.[0];
   const total = league.lot_seconds * 1000;
   const pct = waiting ? 100 : Math.max(0, Math.min(100, (endsIn / Math.max(total, league.bid_seconds * 1000)) * 100));
@@ -463,7 +520,12 @@ function OnTheBlock({
       </div>
 
       {myTeam && auction.status === "live" && (
-        <div className="glass space-y-3 rounded-[28px] p-4 sm:p-5">
+        <div ref={panelRef} className="glass space-y-3 rounded-[28px] p-4 sm:p-5">
+          {outbidBy && !iLead && (
+            <p role="alert" className="flex animate-pulse items-center gap-2 rounded-2xl bg-red-600 px-3.5 py-2.5 text-sm font-semibold text-snow">
+              Outbid{teamById.get(outbidBy) ? ` by ${teamById.get(outbidBy)!.name}` : ""}. Bid again to take it back.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <TeamChip team={myTeam} />
             <span>
@@ -490,7 +552,29 @@ function OnTheBlock({
               ))}
             </div>
           )}
+          {!iLead && blocked && <p className="text-sm text-stone-500">{blocked}</p>}
           {feedback && <p className={`text-sm font-medium ${feedback.ok ? "text-emerald-700" : "text-red-600"}`}>{feedback.text}</p>}
+        </div>
+      )}
+
+      {myTeam && auction.status === "live" && panelHidden && (
+        <div className="ink-scope fixed bottom-3 left-3 right-[4.75rem] z-40 flex items-center gap-3 rounded-full py-2 pr-2 pl-4 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.8)] ring-1 ring-white/10 md:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] text-stone-500">{current.title}</p>
+            <p className="font-display text-lg leading-none font-extrabold tabular-nums">
+              {money(current.current_bid ?? current.start_price, s)}
+              <span className={`ml-2 font-mono text-sm font-bold ${!waiting && endsIn < 5000 ? "text-red-400" : "text-stone-500"}`}>
+                {waiting ? remaining(opensIn) : remaining(Math.max(endsIn, 0))}
+              </span>
+            </p>
+          </div>
+          {iLead ? (
+            <span className="chip bg-emerald-500 px-3 py-2 text-snow">Leading</span>
+          ) : (
+            <button className="btn-accent px-4 py-2.5" disabled={busy || Boolean(blocked)} onClick={() => void bid(minBid)}>
+              Bid {money(minBid, s)}
+            </button>
+          )}
         </div>
       )}
 
@@ -564,12 +648,12 @@ function TeamsPanel({
 
   return (
     <div className="grid animate-rise gap-4 md:grid-cols-2">
-      {teams.map((t) => {
+      {[...teams].sort((a, b) => Number(b.owner_id === userId) - Number(a.owner_id === userId)).map((t) => {
         const roster = lots.filter((l) => l.winner_team_id === t.id && l.status === "sold").sort((a, b) => Number(b.current_bid) - Number(a.current_bid));
         const spent = roster.reduce((n, l) => n + Number(l.current_bid), 0);
         const pct = (Number(t.purse_left) / league.purse) * 100;
         return (
-          <div key={t.id} className="card overflow-hidden">
+          <div key={t.id} className={`card overflow-hidden ${t.owner_id === userId ? "ring-2 ring-brand-400" : ""}`}>
             <div className="flex items-center gap-3 p-4" style={{ background: t.color, color: textOn(t.color) }}>
               <span className="font-display text-2xl font-extrabold">{t.short_name}</span>
               <div className="min-w-0 flex-1">
@@ -627,12 +711,21 @@ function TeamsPanel({
 // ---------------------------------------------------------------------------
 function PlayersPanel({ auction, lots, teamById, isHost }: { auction: Auction; lots: Lot[]; teamById: Map<string, LeagueTeam>; isHost: boolean }) {
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [show, setShow] = useState<"all" | "available" | "sold">("all");
   const s = auction.settings;
+  // Search matches the name and every detail the host entered (role, team, rating...).
+  const q = query.trim().toLowerCase();
+  const shown = lots.filter(
+    (l) =>
+      (show === "all" || (show === "available" ? ["open", "pending", "unsold"].includes(l.status) : l.status === "sold")) &&
+      (!q || l.title.toLowerCase().includes(q) || Object.entries(l.custom_fields ?? {}).some(([k, v]) => `${k} ${v}`.toLowerCase().includes(q))),
+  );
   const groups: { title: string; rows: Lot[] }[] = [
-    { title: "On the block", rows: lots.filter((l) => l.status === "open") },
-    { title: "Upcoming", rows: lots.filter((l) => l.status === "pending") },
-    { title: "Sold", rows: lots.filter((l) => l.status === "sold") },
-    { title: "Unsold", rows: lots.filter((l) => l.status === "unsold" || l.status === "withdrawn") },
+    { title: "On the block", rows: shown.filter((l) => l.status === "open") },
+    { title: "Upcoming", rows: shown.filter((l) => l.status === "pending") },
+    { title: "Sold", rows: shown.filter((l) => l.status === "sold") },
+    { title: "Unsold", rows: shown.filter((l) => l.status === "unsold" || l.status === "withdrawn") },
   ];
   const unsold = lots.filter((l) => l.status === "unsold").length;
 
@@ -658,6 +751,33 @@ function PlayersPanel({ auction, lots, teamById, isHost }: { auction: Auction; l
           </button>
         </div>
       )}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <input
+          className="input rounded-full sm:max-w-xs"
+          type="search"
+          placeholder="Search players, roles, details"
+          aria-label="Search players"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <div className="segmented" role="tablist" aria-label="Show players">
+          {(
+            [
+              ["all", "All"],
+              ["available", "Available"],
+              ["sold", "Sold"],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={show === k} className={`tab ${show === k ? "tab-active" : ""}`} onClick={() => setShow(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs text-stone-500 sm:ml-auto">
+          {shown.length} of {lots.length}
+        </span>
+      </div>
+      {shown.length === 0 && <p className="card px-6 py-10 text-center text-sm text-stone-500">No players match.</p>}
       {error && <p className="text-sm text-stone-600">{error}</p>}
       {isHost && <p className="text-xs text-stone-500">Enter points for sold players (e.g. match performance). The leaderboard ranks teams by total points.</p>}
       {groups

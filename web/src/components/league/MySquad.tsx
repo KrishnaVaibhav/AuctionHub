@@ -35,6 +35,7 @@ export function MySquad({
     ["Spent", money(spent, s)],
     ["Players", `${roster.length} / ${league.squad_max}`],
     [needed > 0 ? "Still need" : "Average price", needed > 0 ? `${needed} more` : roster.length ? money(spent / roster.length, s) : "-"],
+    ...(needed > 0 ? ([["Budget each", money(Number(team.purse_left) / needed, s)]] as [string, string][]) : []),
     ...(hasPoints ? ([["Points", String(points)]] as [string, string][]) : []),
   ];
 
@@ -49,7 +50,7 @@ export function MySquad({
           </div>
           <span className="font-display text-6xl leading-none font-extrabold tracking-tighter opacity-30">{team.short_name}</span>
         </div>
-        <dl className="grid grid-cols-2 gap-px bg-black/10 sm:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-px bg-black/10 sm:grid-cols-3 lg:grid-cols-6">
           {stats.map(([label, value]) => (
             <div key={label} className="px-5 py-4" style={{ background: team.color }}>
               <dt className="text-[11px] font-semibold tracking-wider uppercase opacity-70">{label}</dt>

@@ -9,6 +9,7 @@ import { useProfileNames } from "../../lib/profiles";
 import { errorMessage, supabase } from "../../lib/supabase";
 import { t } from "../../lib/i18n";
 import { HammerCount } from "./HammerCount";
+import { useLiveTitle } from "../../lib/useLiveTitle";
 import type { Auction, Lot } from "../../lib/types";
 
 /** The next lot still open after this one (wrapping to the first), for "what's next" buttons. */
@@ -58,6 +59,7 @@ export function LiveStage({
   const names = useProfileNames([...(duel ?? []), lot.current_winner_id]);
   const winning = userId != null && lot.current_winner_id === userId;
   const hasBid = useHasBid(lot.id, userId, winning);
+  useLiveTitle(live && ms > 0 ? `${remaining(ms)} · ${money(target, auction.settings)} · ${lot.title}` : null);
   const outbid = open && !winning && userId != null && lot.bid_count > 0 && (hasBid || events.some((e) => e.lotId === lot.id && e.kind === "bid" && e.winner === userId));
   const next = nextOpenLot(lots, lot);
 
