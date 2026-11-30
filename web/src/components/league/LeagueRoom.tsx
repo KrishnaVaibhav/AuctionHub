@@ -26,7 +26,7 @@ import { BidReplay } from "../BidReplay";
 import { teamTotals, useLeagueMatches } from "../../lib/leagueMatches";
 import { MediaThumb } from "../MediaThumb";
 import { HammerCount } from "../live/HammerCount";
-import { MySquad } from "./MySquad";
+import { MySquad, PlayerSheet } from "./MySquad";
 
 type Tab = "block" | "squad" | "teams" | "players" | "board" | "matches" | "trades" | "games" | "party" | "replay" | "bids" | "chat";
 
@@ -108,7 +108,7 @@ export function LeagueRoom({ auction, lots, media, userId, isHost, isOwner, isSt
         {tab === "trades" && <TradesPanel auction={auction} lots={lots} teams={teams} myTeam={myTeam} isHost={isHost} />}
         {tab === "squad" && myTeam && <MySquad auction={auction} lots={lots} media={media} team={myTeam} league={league} />}
         {tab === "teams" && <TeamsPanel auction={auction} lots={lots} teams={teams} league={league} isHost={isHost} userId={userId} />}
-        {tab === "players" && <PlayersPanel auction={auction} lots={lots} teamById={teamById} isHost={isHost} />}
+        {tab === "players" && <PlayersPanel auction={auction} lots={lots} media={media} teamById={teamById} isHost={isHost} />}
         {tab === "board" && <Leaderboard auction={auction} lots={lots} teams={teams} />}
         {tab === "matches" && <MatchesPanel auction={auction} lots={lots} teams={teams} myTeam={myTeam} isHost={isHost} />}
         {tab === "replay" && <BidReplay auction={auction} lots={lots} media={media} />}
@@ -709,8 +709,21 @@ function TeamsPanel({
 // ---------------------------------------------------------------------------
 // Players
 // ---------------------------------------------------------------------------
-function PlayersPanel({ auction, lots, teamById, isHost }: { auction: Auction; lots: Lot[]; teamById: Map<string, LeagueTeam>; isHost: boolean }) {
+function PlayersPanel({
+  auction,
+  lots,
+  media,
+  teamById,
+  isHost,
+}: {
+  auction: Auction;
+  lots: Lot[];
+  media: Map<string, LotMedia[]>;
+  teamById: Map<string, LeagueTeam>;
+  isHost: boolean;
+}) {
   const [error, setError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [show, setShow] = useState<"all" | "available" | "sold">("all");
   const s = auction.settings;
@@ -728,6 +741,10 @@ function PlayersPanel({ auction, lots, teamById, isHost }: { auction: Auction; l
     { title: "Unsold", rows: shown.filter((l) => l.status === "unsold" || l.status === "withdrawn") },
   ];
   const unsold = lots.filter((l) => l.status === "unsold").length;
+  // Prev/next in the full view follows the list as shown (groups in order, filters applied).
+  const order = groups.flatMap((g) => g.rows);
+  const at = viewing ? order.findIndex((l) => l.id === viewing) : -1;
+  const open = at >= 0 ? order[at] : null;
 
   async function requeue() {
     const { data, error } = await supabase.rpc("league_requeue_unsold", { p_auction_id: auction.id });
@@ -792,14 +809,24 @@ function PlayersPanel({ auction, lots, teamById, isHost }: { auction: Auction; l
                 const team = l.winner_team_id ? teamById.get(l.winner_team_id) : undefined;
                 return (
                   <li key={l.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
-                    <span className="w-8 font-mono text-xs text-stone-500">#{l.position + 1}</span>
-                    <div className="min-w-[8rem] flex-1">
-                      <p className="truncate font-medium">{l.title}</p>
-                      <p className="truncate text-xs text-stone-500">
-                        Base {money(l.start_price, s)}
-                        {Object.values(l.custom_fields ?? {}).length > 0 && ` · ${Object.values(l.custom_fields).join(" · ")}`}
-                      </p>
-                    </div>
+                    {/* Photo and name open the full player view. */}
+                    <button type="button" className="group flex min-w-[10rem] flex-1 items-center gap-3 text-left" onClick={() => setViewing(l.id)} aria-label={`View ${l.title}`}>
+                      <span className="w-7 shrink-0 font-mono text-xs text-stone-500">#{l.position + 1}</span>
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-stone-100 ring-1 ring-[var(--line)] transition group-hover:ring-2 group-hover:ring-brand-400">
+                        {media.get(l.id)?.[0] ? (
+                          <MediaThumb media={media.get(l.id)![0]} sizes="48px" className="h-full w-full" />
+                        ) : (
+                          <span className="plate flex h-full w-full items-center justify-center font-display text-lg font-extrabold">{l.title.slice(0, 1).toUpperCase()}</span>
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium group-hover:text-brand-700 group-hover:underline">{l.title}</span>
+                        <span className="block truncate text-xs text-stone-500">
+                          Base {money(l.start_price, s)}
+                          {Object.values(l.custom_fields ?? {}).length > 0 && ` · ${Object.values(l.custom_fields).join(" · ")}`}
+                        </span>
+                      </span>
+                    </button>
                     {team && <TeamChip team={team} />}
                     {l.current_bid != null && <span className="font-semibold tabular-nums">{money(l.current_bid, s)}</span>}
                     {l.status === "sold" &&
@@ -822,6 +849,19 @@ function PlayersPanel({ auction, lots, teamById, isHost }: { auction: Auction; l
             </ul>
           </div>
         ))}
+
+      {open && (
+        <PlayerSheet
+          lot={open}
+          rank={at}
+          count={order.length}
+          photos={media.get(open.id) ?? []}
+          team={open.winner_team_id ? teamById.get(open.winner_team_id) : undefined}
+          auction={auction}
+          onMove={(d) => setViewing(order[Math.min(order.length - 1, Math.max(0, at + d))]?.id ?? null)}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </div>
   );
 }
