@@ -304,12 +304,17 @@ function OnTheBlock({
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const ticked = useRef<string>("");
   const s = auction.settings;
+  const [viewing, setViewing] = useState(false);
+  const [custom, setCustom] = useState("");
+  const customId = useId();
 
   const current = lots.find((l) => l.status === "open");
   const [feedbackLot, setFeedbackLot] = useState<string | undefined>(current?.id);
   if (feedbackLot !== current?.id) {
     setFeedbackLot(current?.id);
     setFeedback(null);
+    setCustom("");
+    setViewing(false);
   }
   const upNext = lots.filter((l) => l.status === "pending").sort((a, b) => a.position - b.position);
   const lastClosed = lots
@@ -472,16 +477,28 @@ function OnTheBlock({
         style={{ background: leader ? `linear-gradient(135deg, #0c0a09 40%, ${leader.color})` : "linear-gradient(135deg, #0c0a09 50%, #44403c)" }}
       >
         <div className="flex flex-col gap-5 sm:flex-row">
-          <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-snow/10 sm:h-44 sm:w-44">
+          <button
+            type="button"
+            className="group relative h-40 w-full shrink-0 cursor-zoom-in overflow-hidden rounded-2xl bg-snow/10 sm:h-44 sm:w-44"
+            onClick={() => setViewing(true)}
+            aria-label={`View ${current.title}: all photos and details`}
+          >
             {cover ? (
-              <MediaThumb media={cover} sizes="(min-width: 640px) 176px, 100vw" className="h-full w-full" />
+              <MediaThumb media={cover} sizes="(min-width: 640px) 176px, 100vw" className="h-full w-full transition duration-500 group-hover:scale-105" />
             ) : (
               <div className="flex h-full items-center justify-center font-display text-5xl font-extrabold text-snow/30">#{current.position + 1}</div>
             )}
-          </div>
+            <span className="chip absolute right-2 bottom-2 bg-ink/80 py-1 text-[11px] text-snow">
+              {(media.get(current.id)?.length ?? 0) > 1 ? `${media.get(current.id)!.length} photos · View` : "View player"}
+            </span>
+          </button>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold tracking-widest text-brand-300 uppercase">{waiting ? "Up next" : "On the block"}</p>
-            <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">{current.title}</h2>
+            <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">
+              <button type="button" className="text-left underline-offset-4 hover:underline" onClick={() => setViewing(true)}>
+                {current.title}
+              </button>
+            </h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {Object.entries(current.custom_fields ?? {}).map(([k, v]) => (
                 <span key={k} className="chip bg-snow/10 text-snow/90">
@@ -539,6 +556,7 @@ function OnTheBlock({
           {iLead ? (
             <p className="rounded-2xl bg-emerald-50 px-3 py-3 text-center font-semibold text-emerald-800">Your team has the highest bid</p>
           ) : (
+            <>
             <div className={`grid gap-2 ${options.length === 1 ? "grid-cols-1" : "grid-cols-3"}`}>
               {options.map((amt, i) => (
                 <button
@@ -551,6 +569,38 @@ function OnTheBlock({
                 </button>
               ))}
             </div>
+            {/* Custom amount (when the host allows it): any bid from the minimum up to the team's max. */}
+            {s.custom_bids !== false && (
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const n = Number(custom);
+                  if (!Number.isFinite(n) || n < minBid) return setFeedback({ ok: false, text: `Minimum bid is ${money(minBid, s)}` });
+                  if (n > maxAllowed) return setFeedback({ ok: false, text: `Your max bid is ${money(maxAllowed, s)}` });
+                  void bid(round2(n)).then(() => setCustom(""));
+                }}
+              >
+                <label className="sr-only" htmlFor={customId}>
+                  Your bid amount
+                </label>
+                <input
+                  id={customId}
+                  className="input min-w-0 flex-1"
+                  type="number"
+                  inputMode="decimal"
+                  min={minBid}
+                  step="any"
+                  placeholder={`Your amount: ${money(minBid, s)} or more`}
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value)}
+                />
+                <button className="btn-primary px-5" disabled={busy || waiting || !custom || squad >= league.squad_max}>
+                  Bid
+                </button>
+              </form>
+            )}
+            </>
           )}
           {!iLead && blocked && <p className="text-sm text-stone-500">{blocked}</p>}
           {feedback && <p className={`text-sm font-medium ${feedback.ok ? "text-emerald-700" : "text-red-600"}`}>{feedback.text}</p>}
@@ -614,6 +664,19 @@ function OnTheBlock({
             ))}
           </div>
         </div>
+      )}
+
+      {viewing && (
+        <PlayerSheet
+          lot={current}
+          rank={0}
+          count={1}
+          photos={media.get(current.id) ?? []}
+          auction={auction}
+          heading={waiting ? "Up next" : "On the block now"}
+          onMove={() => {}}
+          onClose={() => setViewing(false)}
+        />
       )}
     </div>
   );
