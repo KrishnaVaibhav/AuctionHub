@@ -162,6 +162,7 @@ export function PlayerSheet({
   photos,
   team,
   auction,
+  heading,
   onMove,
   onClose,
 }: {
@@ -172,6 +173,8 @@ export function PlayerSheet({
   /** The team that bought the player, if sold. */
   team?: LeagueTeam;
   auction: Auction;
+  /** Header text instead of "<team> · n of m". */
+  heading?: string;
   onMove: (delta: number) => void;
   onClose: () => void;
 }) {
@@ -203,14 +206,18 @@ export function PlayerSheet({
     >
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--line)] bg-white px-4 py-3 sm:px-6" style={{ boxShadow: `inset 0 3px 0 ${team?.color ?? "var(--color-brand-400)"}` }}>
         <p className="min-w-0 flex-1 truncate font-mono text-[11px] tracking-[0.16em] text-stone-500 uppercase">
-          {team?.name ?? "Players"} · {rank + 1} of {count}
+          {heading ?? `${team?.name ?? "Players"} · ${rank + 1} of ${count}`}
         </p>
-        <button type="button" className="btn-ghost h-10 w-10 p-0" disabled={rank <= 0} onClick={() => onMove(-1)} aria-label="Previous player">
-          <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
-        </button>
-        <button type="button" className="btn-ghost h-10 w-10 p-0" disabled={rank >= count - 1} onClick={() => onMove(1)} aria-label="Next player">
-          <CaretRightIcon size={16} weight="bold" aria-hidden="true" />
-        </button>
+        {count > 1 && (
+          <>
+            <button type="button" className="btn-ghost h-10 w-10 p-0" disabled={rank <= 0} onClick={() => onMove(-1)} aria-label="Previous player">
+              <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
+            </button>
+            <button type="button" className="btn-ghost h-10 w-10 p-0" disabled={rank >= count - 1} onClick={() => onMove(1)} aria-label="Next player">
+              <CaretRightIcon size={16} weight="bold" aria-hidden="true" />
+            </button>
+          </>
+        )}
         <button type="button" className="btn-ghost h-10 w-10 p-0" onClick={onClose} aria-label="Close">
           <XIcon size={16} weight="bold" aria-hidden="true" />
         </button>
