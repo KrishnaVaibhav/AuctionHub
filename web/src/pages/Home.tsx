@@ -57,7 +57,7 @@ function HeroBackdrop({ covers }: { covers: string[] }) {
       <div
         className={`absolute inset-0 ${
           tiles.length
-            ? "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(11_12_15/0.55),rgb(11_12_15/0.94))]"
+            ? "bg-[linear-gradient(100deg,rgb(11_12_15/0.96)_20%,rgb(11_12_15/0.8)_55%,rgb(11_12_15/0.62))]"
             : "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(11_12_15/0.1),rgb(11_12_15/0.6))]"
         }`}
       />
@@ -154,12 +154,14 @@ export function Home() {
       {/* Hero: a catalogue cover over a wash of real auction photos. Dark in both themes. */}
       <section className="aurora band relative isolate overflow-hidden rounded-[28px] bg-ink text-snow">
         <HeroBackdrop covers={covers} />
+        {/* Split on wide screens: the pitch on the left, the auction on the block hanging on the right. */}
         <div
-          className={`relative mx-auto flex max-w-6xl flex-col items-center justify-center px-6 text-center ${
-            session ? "min-h-[min(48svh,30rem)] py-16 sm:py-20" : "min-h-[min(80svh,54rem)] py-24 sm:py-32"
+          className={`relative grid items-center gap-12 px-6 sm:px-10 lg:px-14 ${featured ? "md:grid-cols-[1.1fr_1fr]" : ""} ${
+            session ? "min-h-[min(52svh,32rem)] py-14 sm:py-16" : "min-h-[min(78svh,50rem)] py-16 sm:py-24"
           }`}
         >
-          <h1 className="hero-title enter font-display text-[clamp(2.5rem,5.2vw,5.5rem)] leading-[1.03] font-extrabold tracking-tight text-balance" style={{ ["--i" as string]: 0 }}>
+          <div className="max-w-3xl">
+          <h1 className="hero-title enter font-display text-[clamp(2.4rem,4.6vw,4.9rem)] leading-[1.04] font-extrabold tracking-tight text-balance" style={{ ["--i" as string]: 0 }}>
             {t("Bid live. Chat with the room.")}{" "}
             {covers[0] && (
               <span
@@ -170,10 +172,10 @@ export function Home() {
             )}{" "}
             <span className="text-brand-400">{t("Win the lot.")}</span>
           </h1>
-          <p className="enter mt-6 max-w-2xl text-base leading-relaxed text-snow/75 sm:text-lg" style={{ ["--i" as string]: 1 }}>
+          <p className="enter mt-6 max-w-xl text-base leading-relaxed text-snow/75 sm:text-lg" style={{ ["--i" as string]: 1 }}>
             {t("Real-time auctions with auto-bidding, anti-sniping and live streams. Join one, or host your own in minutes.")}
           </p>
-          <div className="enter mt-10 flex flex-wrap justify-center gap-3" style={{ ["--i" as string]: 2 }}>
+          <div className="enter mt-10 flex flex-wrap gap-3" style={{ ["--i" as string]: 2 }}>
             <button className="btn-accent px-7 py-3.5 text-base" onClick={browse}>
               {t("Browse auctions")}
               <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
@@ -182,6 +184,8 @@ export function Home() {
               {t("Host an auction")}
             </Link>
           </div>
+          </div>
+          {featured && <OnTheBlock a={featured} />}
         </div>
       </section>
 
@@ -194,7 +198,11 @@ export function Home() {
         <TopGuessers />
       </div>
 
-      <div id="browse" className="flex scroll-mt-24 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 id="browse" className="scroll-mt-24 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("The catalogue")}</h2>
+
+      {/* One control bar for status, search and category; it pins under the nav on wide screens. */}
+      <div className="glass -mt-6 space-y-2 rounded-[22px] p-2 md:sticky md:top-[4.75rem] md:z-20">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="segmented scrollbar-none overflow-x-auto" role="tablist" aria-label={t("Auction status")}>
           {(["live", "upcoming", "ended"] as Tab[]).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? "tab-active" : ""}`} onClick={() => setTab(t)}>
@@ -206,7 +214,7 @@ export function Home() {
         <label className="relative sm:w-72">
           <MagnifyingGlassIcon size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-stone-500" aria-hidden="true" />
           <input
-            className="input rounded-full pl-10"
+            className="input rounded-full border-transparent bg-stone-900/[0.05] pl-10 shadow-none dark:bg-snow/[0.05]"
             type="search"
             aria-label={t("Search auctions")}
             placeholder={t("Search auctions")}
@@ -216,7 +224,7 @@ export function Home() {
         </label>
       </div>
 
-      <div className="scrollbar-none -mx-4 -mt-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="scrollbar-none flex gap-1.5 overflow-x-auto px-0.5 py-0.5">
         {[["", "All"] as const, ["league", "Team leagues"] as const, ...CATEGORIES].map(([k, label]) => (
           <button
             key={k || "all"}
@@ -225,27 +233,36 @@ export function Home() {
             className={`chip min-h-11 shrink-0 border px-4 py-1.5 transition duration-300 sm:min-h-9 ${
               cat === k
                 ? "border-stone-900 bg-stone-900 text-white shadow-sm"
-                : "border-stone-900/[0.08] bg-white/70 text-stone-700 hover:-translate-y-px hover:bg-white hover:shadow-sm"
+                : "border-transparent text-stone-600 hover:bg-stone-900/[0.05] hover:text-stone-900 dark:hover:bg-snow/[0.06]"
             }`}
           >
             <CategoryIcon name={k || "all"} className="h-3.5 w-3.5" /> {t(label)}
           </button>
         ))}
       </div>
+      </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      {featured && <FeaturedCard a={featured} />}
-
       {rows.length === 0 && !loading ? (
         <EmptyState tab={tab} counts={counts} onShow={setTab} />
+      ) : featured && rest.length === 0 && !loading ? (
+        <p className="card px-6 py-8 text-center text-sm text-stone-500">
+          {t("The featured sale above is the only auction live right now.")}{" "}
+          {counts.upcoming > 0 && (
+            <button className="font-semibold text-stone-900 underline underline-offset-4" onClick={() => setTab("upcoming")}>
+              {t("See {n} upcoming", { n: counts.upcoming })}
+            </button>
+          )}
+        </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7">
+        <div className="grid grid-flow-dense gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7">
           {rest.map((a, i) => (
             <AuctionCard
               key={a.id}
               a={a}
               i={i}
+              lead={i === 0 && rest.length >= 5}
               tier={tiers.get(a.host_id)}
               remind={session && a.status === "scheduled" ? { on: reminders.has(a.id), set: (on) => setReminders((s) => { const n = new Set(s); if (on) n.add(a.id); else n.delete(a.id); return n; }) } : undefined}
             />
@@ -315,49 +332,52 @@ function Cover({ a, className, sizes = "(min-width: 1280px) 25vw, (min-width: 64
   );
 }
 
-function FeaturedCard({ a }: { a: Row }) {
+/**
+ * The featured live auction, hung on the hero like a work in a sale room: a
+ * paper mount, tilted a little, with a gold lot tag. It straightens on hover.
+ */
+function OnTheBlock({ a }: { a: Row }) {
   return (
-    <Link viewTransition
-      to={`/a/${a.id}`}
-      className="card card-hover reveal group grid overflow-hidden md:grid-cols-[1.4fr_1fr]"
-    >
-      <div className="overflow-hidden">
-        <Cover a={a} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[16/9] h-full w-full transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-80" />
-      </div>
-      <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <AuctionBadge status={a.status} />
-          <span className="text-xs font-medium text-stone-500">{t("Featured")} · {t("{n} lots", { n: a.lots[0]?.count ?? 0 })}</span>
+    <Link viewTransition to={`/a/${a.id}`} className="on-block enter group relative mx-auto w-full max-w-md md:mr-0" style={{ ["--i" as string]: 2 }}>
+      <span className="lot-tag">{t("{n} lots", { n: a.lots[0]?.count ?? 0 })}</span>
+      <div className="mount">
+        <div className="overflow-hidden rounded-[10px]">
+          <Cover a={a} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[5/4] w-full transition duration-700 group-hover:scale-[1.03]" />
         </div>
-        <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{a.title}</h2>
-        {a.description && <p className="line-clamp-3 text-sm text-stone-600">{a.description}</p>}
-        <p className="text-sm text-stone-500">
-          <When a={a} />
-        </p>
-        <span className="btn-accent mt-2 self-start">
-          {t("Join the room")}
-          <ArrowRightIcon size={16} weight="bold" className="transition duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-        </span>
+        <div className="flex items-end justify-between gap-3 px-1 pt-3.5 pb-1">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-wider text-ink/55 uppercase">{t("Featured sale")}</p>
+            <p className="truncate font-display text-lg font-extrabold tracking-tight text-ink">{a.title}</p>
+          </div>
+          <span className="shrink-0 text-xs text-ink/60">
+            <When a={a} />
+          </span>
+        </div>
       </div>
     </Link>
   );
 }
 
-function AuctionCard({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; remind?: { on: boolean; set: (on: boolean) => void } }) {
+function AuctionCard({ a, i, lead, tier, remind }: { a: Row; i: number; lead?: boolean; tier?: Tier; remind?: { on: boolean; set: (on: boolean) => void } }) {
   // Reveal lives on the wrapper so the hover lift on the card is not overridden by the animation.
   return (
-    <div className="reveal relative" style={{ ["--i" as string]: i % 4 }}>
+    <div className={`reveal relative ${lead ? "sm:col-span-2 sm:row-span-2" : ""}`} style={{ ["--i" as string]: i % 4 }}>
     {remind && <RemindButton auctionId={a.id} on={remind.on} onChange={remind.set} />}
     <Link viewTransition
       to={`/a/${a.id}`}
       className="card card-hover group h-full flex flex-col overflow-hidden"
     >
-      <div className="overflow-hidden">
-        <Cover a={a} className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.04]" />
+      <div className={`overflow-hidden ${lead ? "min-h-0 flex-1" : ""}`}>
+        <Cover a={a} className={`w-full transition duration-700 group-hover:scale-[1.04] ${lead ? "aspect-[4/3] sm:aspect-auto sm:h-full" : "aspect-[4/3]"}`} />
       </div>
       {/* Ticket stub: the card tears off below the photo, like a lot tag. */}
       <div className="perf mt-3" aria-hidden="true" />
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className={`flex gap-4 p-4 ${lead ? "" : "flex-1"}`}>
+        {/* Catalogue lot number: outlined, filled with gold on hover. */}
+        <span className={`lot-no ${lead ? "text-6xl" : "text-4xl"}`} aria-hidden="true">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <AuctionBadge status={a.status} />
           {a.mode === "league" && <span className="chip bg-stone-900 text-white">{t("League")}</span>}
@@ -368,13 +388,14 @@ function AuctionCard({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; r
             </span>
           )}
         </div>
-        <h3 className="line-clamp-2 leading-snug font-semibold">{a.title}</h3>
+        <h3 className={`line-clamp-2 leading-snug font-semibold ${lead ? "font-display text-2xl font-extrabold tracking-tight" : ""}`}>{a.title}</h3>
         <p className="mt-auto flex items-center justify-between pt-2 text-xs text-stone-500">
           <span>
             <When a={a} />
           </span>
           <span>{t("{n} lots", { n: a.lots[0]?.count ?? 0 })}</span>
         </p>
+        </div>
       </div>
     </Link>
     </div>
