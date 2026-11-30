@@ -57,7 +57,7 @@ function HeroBackdrop({ covers }: { covers: string[] }) {
       <div
         className={`absolute inset-0 ${
           tiles.length
-            ? "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(11_12_15/0.55),rgb(11_12_15/0.94))]"
+            ? "bg-[linear-gradient(100deg,rgb(11_12_15/0.96)_20%,rgb(11_12_15/0.8)_55%,rgb(11_12_15/0.62))]"
             : "bg-[radial-gradient(ellipse_70%_65%_at_50%_45%,rgb(11_12_15/0.1),rgb(11_12_15/0.6))]"
         }`}
       />
@@ -154,12 +154,14 @@ export function Home() {
       {/* Hero: a catalogue cover over a wash of real auction photos. Dark in both themes. */}
       <section className="aurora band relative isolate overflow-hidden rounded-[28px] bg-ink text-snow">
         <HeroBackdrop covers={covers} />
+        {/* Split on wide screens: the pitch on the left, the auction on the block hanging on the right. */}
         <div
-          className={`relative mx-auto flex max-w-6xl flex-col items-center justify-center px-6 text-center ${
-            session ? "min-h-[min(48svh,30rem)] py-16 sm:py-20" : "min-h-[min(80svh,54rem)] py-24 sm:py-32"
+          className={`relative grid items-center gap-12 px-6 sm:px-10 lg:px-14 ${featured ? "md:grid-cols-[1.1fr_1fr]" : ""} ${
+            session ? "min-h-[min(52svh,32rem)] py-14 sm:py-16" : "min-h-[min(78svh,50rem)] py-16 sm:py-24"
           }`}
         >
-          <h1 className="hero-title enter font-display text-[clamp(2.5rem,5.2vw,5.5rem)] leading-[1.03] font-extrabold tracking-tight text-balance" style={{ ["--i" as string]: 0 }}>
+          <div className="max-w-3xl">
+          <h1 className="hero-title enter font-display text-[clamp(2.4rem,4.6vw,4.9rem)] leading-[1.04] font-extrabold tracking-tight text-balance" style={{ ["--i" as string]: 0 }}>
             {t("Bid live. Chat with the room.")}{" "}
             {covers[0] && (
               <span
@@ -170,10 +172,10 @@ export function Home() {
             )}{" "}
             <span className="text-brand-400">{t("Win the lot.")}</span>
           </h1>
-          <p className="enter mt-6 max-w-2xl text-base leading-relaxed text-snow/75 sm:text-lg" style={{ ["--i" as string]: 1 }}>
+          <p className="enter mt-6 max-w-xl text-base leading-relaxed text-snow/75 sm:text-lg" style={{ ["--i" as string]: 1 }}>
             {t("Real-time auctions with auto-bidding, anti-sniping and live streams. Join one, or host your own in minutes.")}
           </p>
-          <div className="enter mt-10 flex flex-wrap justify-center gap-3" style={{ ["--i" as string]: 2 }}>
+          <div className="enter mt-10 flex flex-wrap gap-3" style={{ ["--i" as string]: 2 }}>
             <button className="btn-accent px-7 py-3.5 text-base" onClick={browse}>
               {t("Browse auctions")}
               <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
@@ -182,6 +184,8 @@ export function Home() {
               {t("Host an auction")}
             </Link>
           </div>
+          </div>
+          {featured && <OnTheBlock a={featured} />}
         </div>
       </section>
 
@@ -234,8 +238,6 @@ export function Home() {
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-
-      {featured && <FeaturedCard a={featured} />}
 
       {rows.length === 0 && !loading ? (
         <EmptyState tab={tab} counts={counts} onShow={setTab} />
@@ -315,29 +317,27 @@ function Cover({ a, className, sizes = "(min-width: 1280px) 25vw, (min-width: 64
   );
 }
 
-function FeaturedCard({ a }: { a: Row }) {
+/**
+ * The featured live auction, hung on the hero like a work in a sale room: a
+ * paper mount, tilted a little, with a gold lot tag. It straightens on hover.
+ */
+function OnTheBlock({ a }: { a: Row }) {
   return (
-    <Link viewTransition
-      to={`/a/${a.id}`}
-      className="card card-hover reveal group grid overflow-hidden md:grid-cols-[1.4fr_1fr]"
-    >
-      <div className="overflow-hidden">
-        <Cover a={a} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[16/9] h-full w-full transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-80" />
-      </div>
-      <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <AuctionBadge status={a.status} />
-          <span className="text-xs font-medium text-stone-500">{t("Featured")} · {t("{n} lots", { n: a.lots[0]?.count ?? 0 })}</span>
+    <Link viewTransition to={`/a/${a.id}`} className="on-block enter group relative mx-auto w-full max-w-md md:mr-0" style={{ ["--i" as string]: 2 }}>
+      <span className="lot-tag">{t("{n} lots", { n: a.lots[0]?.count ?? 0 })}</span>
+      <div className="mount">
+        <div className="overflow-hidden rounded-[10px]">
+          <Cover a={a} sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[5/4] w-full transition duration-700 group-hover:scale-[1.03]" />
         </div>
-        <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{a.title}</h2>
-        {a.description && <p className="line-clamp-3 text-sm text-stone-600">{a.description}</p>}
-        <p className="text-sm text-stone-500">
-          <When a={a} />
-        </p>
-        <span className="btn-accent mt-2 self-start">
-          {t("Join the room")}
-          <ArrowRightIcon size={16} weight="bold" className="transition duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-        </span>
+        <div className="flex items-end justify-between gap-3 px-1 pt-3.5 pb-1">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-wider text-ink/55 uppercase">{t("On the block")}</p>
+            <p className="truncate font-display text-lg font-extrabold tracking-tight text-ink">{a.title}</p>
+          </div>
+          <span className="shrink-0 text-xs text-ink/60">
+            <When a={a} />
+          </span>
+        </div>
       </div>
     </Link>
   );

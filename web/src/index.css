@@ -630,6 +630,61 @@
     }
   }
 
+  /*
+   * Hero "on the block": the featured auction hangs on the cover like a work
+   * in a sale room. A paper mount, tilted 2deg, that straightens and lifts on
+   * hover. The mount always uses the light palette, so its text reads.
+   */
+  .on-block {
+    display: block;
+    transform: rotate(2deg);
+    transition: transform 600ms var(--ease-spring);
+    &:hover,
+    &:focus-visible {
+      transform: rotate(0deg) translateY(-6px);
+    }
+  }
+  .mount {
+    --color-white: #ffffff;
+    --color-stone-500: #61666e;
+    --color-stone-900: #15171b;
+    border-radius: 18px;
+    background: #fbfbfa;
+    padding: 0.75rem;
+    color: var(--color-ink);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.6) inset,
+      0 40px 80px -30px rgb(0 0 0 / 0.8),
+      0 12px 24px -12px rgb(0 0 0 / 0.5);
+  }
+  /*
+   * Lot tag: a gold tag with a pointed end and a punched hole, hanging off a
+   * corner on its string. Used for the lot count on the hero plate.
+   */
+  .lot-tag {
+    position: absolute;
+    top: -0.9rem;
+    right: 1.5rem;
+    z-index: 1;
+    padding: 0.55rem 0.9rem 0.55rem 1.6rem;
+    background: var(--color-brand-400);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    clip-path: polygon(0.85rem 0, 100% 0, 100% 100%, 0.85rem 100%, 0 50%);
+    -webkit-mask: radial-gradient(circle at 0.85rem 50%, transparent 0.22rem, #000 0.26rem);
+    mask: radial-gradient(circle at 0.85rem 50%, transparent 0.22rem, #000 0.26rem);
+    transform: rotate(-6deg);
+    transform-origin: 0.85rem 50%;
+    transition: transform 600ms var(--ease-spring);
+  }
+  .on-block:hover .lot-tag {
+    transform: rotate(4deg);
+  }
+
   /* Hero mosaic drifts slowly so the photos feel alive. */
   .hero-drift {
     animation: drift 40s ease-in-out infinite alternate;
