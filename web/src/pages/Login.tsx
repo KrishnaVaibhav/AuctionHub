@@ -62,10 +62,28 @@ export function Login() {
   }
 
   return (
-    <div className="aurora -mx-4 -my-6 flex min-h-[calc(100dvh-10rem)] items-center justify-center px-4 py-10 sm:-mx-6 sm:-my-8 sm:rounded-[36px]">
-    <div className="glass enter w-full max-w-sm rounded-[32px] p-6 sm:p-8">
-      <img src="/favicon.svg" alt="" className="mx-auto h-12 w-12" />
-      <h1 className="mt-4 text-center font-display text-2xl font-extrabold tracking-tight">{t(mode === "signup" ? "Create account" : "Sign in")}</h1>
+    // Members' entrance: the ink sale room, split into a pitch and the sign-in card.
+    <div className="masthead">
+    <div className="mx-auto grid min-h-[calc(100svh-4.25rem)] max-w-page items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-20 2xl:px-8">
+    <div className="hidden lg:block">
+      <p className="masthead-eyebrow enter">{t("Members' entrance")}</p>
+      <p className="enter font-display text-[clamp(3.5rem,7vw,7.5rem)] leading-[0.88] font-extrabold tracking-[-0.045em]" style={{ ["--i" as string]: 1 }}>
+        {t("Take a")}
+        <br />
+        <span className="text-brand-400">{t("paddle.")}</span>
+      </p>
+      <ol className="mt-12 max-w-md divide-y divide-white/10 border-y border-white/10">
+        {["Bid live, or let auto-bid do it for you.", "Watch lots and get told before they close.", "Host your own sale in minutes."].map((line, i) => (
+          <li key={line} className="enter flex items-baseline gap-4 py-4 text-stone-600" style={{ ["--i" as string]: i + 2 }}>
+            <span className="font-mono text-xs text-brand-400">{String(i + 1).padStart(2, "0")}</span>
+            {t(line)}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div className="card enter w-full max-w-md justify-self-center rounded-[28px] p-6 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] sm:p-8 lg:justify-self-end" style={{ ["--i" as string]: 2 }}>
+      <img src="/favicon.svg" alt="" className="h-11 w-11" />
+      <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight">{t(mode === "signup" ? "Create account" : "Sign in")}</h1>
       <div className="segmented mt-5 flex w-full" role="tablist">
         {(["signin", "signup", "magic"] as Mode[]).map((m) => (
           <button
@@ -126,6 +144,7 @@ export function Login() {
       <button className="btn-ghost w-full py-3" onClick={() => void google()}>
         {t("Continue with Google")}
       </button>
+    </div>
     </div>
     </div>
   );

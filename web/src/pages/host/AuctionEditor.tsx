@@ -29,6 +29,7 @@ import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 import { DropZone } from "../../components/DropZone";
 import { PhotoEditor } from "../../components/PhotoEditor";
+import { Masthead } from "../../components/Masthead";
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "PTS"];
 
@@ -140,19 +141,19 @@ function AuctionEditorInner() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link viewTransition to="/host" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+      {/* Title and the actions that matter right now; rare or destructive ones live under More. */}
+      <Masthead
+        compact
+        eyebrow={<>
+        <Link viewTransition to="/host" className="inline-flex min-h-11 items-center gap-1 text-brand-700 hover:underline">
           <CaretLeftIcon size={16} weight="bold" aria-hidden="true" />
           Dashboard
         </Link>
         <AuctionBadge status={auction.status} />
         {role.cohost && <span className="chip bg-sky-100 text-sky-800">Co-host</span>}
-      </div>
-
-      {/* Title and the actions that matter right now; rare or destructive ones live under More. */}
-      <div className="-mt-2 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="page-title min-w-0 break-words">{auction.title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
+        </>}
+        title={auction.title}
+        actions={<>
           <Link viewTransition to={`/a/${auction.id}`} className={live ? "btn-accent" : "btn-ghost"}>
             {live ? "Run the room" : "Open room"}
           </Link>
@@ -186,8 +187,8 @@ function AuctionEditorInner() {
               { label: "Delete", danger: true, hidden: !role.owner || !canDelete(auction.status), onSelect: () => void remove() },
             ]}
           />
-        </div>
-      </div>
+        </>}
+      />
 
       {error && <p className="rounded-2xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
       {notice && <p className="rounded-2xl bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">{notice}</p>}

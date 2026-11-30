@@ -6,6 +6,7 @@ import { supabase, errorMessage } from "../lib/supabase";
 import { TeamChip } from "../components/league/TeamChip";
 import { shareCard } from "../lib/shareCard";
 import { usePageTitle } from "../lib/usePageTitle";
+import { Masthead } from "../components/Masthead";
 
 interface SeasonRow {
   auction_id: string;
@@ -60,18 +61,21 @@ export function SeasonTable() {
 
   return (
     <div className="space-y-6">
-      <header className="aurora band flex flex-wrap items-end justify-between gap-4 rounded-[28px] p-6 sm:p-8">
-        <div className="enter min-w-0">
-          <span className="glass chip px-3 py-1 text-stone-700">
-            <TrophyIcon size={14} weight="fill" aria-hidden="true" /> Season table
-          </span>
-          <h1 className="page-title mt-3">{series}</h1>
-          <p className="page-sub">
+      <Masthead
+        eyebrow={
+          <>
+            <TrophyIcon size={14} weight="fill" className="text-brand-400" aria-hidden="true" /> Season table
+          </>
+        }
+        title={series}
+        sub={
+          <>
             {t(data.seasons.length === 1 ? "{n} season" : "{n} seasons", { n: data.seasons.length })} ·{" "}
             {t("Fantasy points from recorded matches, or the host's player points where no matches were recorded. Virtual points only.")}
-          </p>
-        </div>
-        <div className="enter flex gap-2" style={{ ["--i" as string]: 1 }}>
+          </>
+        }
+        actions={
+        <>
           {latest && (
             <Link viewTransition to={`/a/${latest.auction_id}`} className="btn-glass">
               {t("Open latest season")}
@@ -87,8 +91,9 @@ export function SeasonTable() {
             <LinkSimpleIcon size={16} weight="bold" aria-hidden="true" />
             {copied ? t("Link copied") : t("Share")}
           </button>
-        </div>
-      </header>
+        </>
+        }
+      />
 
       {data.teams[0] && (
         <button

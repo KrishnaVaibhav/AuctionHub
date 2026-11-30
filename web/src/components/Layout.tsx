@@ -59,8 +59,8 @@ export function Layout() {
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-3.5 py-2 text-sm font-medium transition duration-300 ${
       isActive
-        ? "bg-stone-900 text-white dark:text-stone-50"
-        : "text-stone-600 hover:bg-stone-900/5 hover:text-stone-900 dark:hover:bg-snow/5"
+        ? "bg-brand-400 text-ink"
+        : "text-stone-600 hover:bg-white/[0.06] hover:text-stone-900"
     }`;
 
   return (
@@ -75,7 +75,7 @@ export function Layout() {
       </a>
       {/* Floating navigation: a raised paper bar; content scrolls underneath it. */}
       <header className="site-header sticky top-0 z-30 px-3 sm:px-6" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
-        <div className="glass mx-auto flex h-14 max-w-page items-center gap-2 rounded-full pr-2 pl-3 sm:pl-4">
+        <div className="ink-scope mx-auto flex h-14 max-w-page items-center gap-2 rounded-full pr-2 pl-3 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.7)] ring-1 ring-white/10 sm:pl-4">
           <Link viewTransition to="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
             <img src="/favicon.svg" alt="" className="h-8 w-8" />
             <span>
@@ -106,7 +106,7 @@ export function Layout() {
                 </button>
               </>
             ) : (
-              <Link viewTransition to="/login" className="btn-primary">
+              <Link viewTransition to="/login" className="btn-accent">
                 {t("Sign in")}
               </Link>
             )}
@@ -122,7 +122,7 @@ export function Layout() {
         </div>
 
         {menuOpen && (
-          <div className="glass-thick mx-auto mt-2 max-w-page animate-rise rounded-[28px] p-3 md:hidden">
+          <div className="ink-scope mx-auto mt-2 max-w-page animate-rise rounded-[28px] p-3 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.7)] ring-1 ring-white/10 md:hidden">
             {isAdmin && (
               <nav className="mb-3 flex flex-col gap-1 border-b border-stone-900/5 pb-3 dark:border-snow/5">
                 <NavLink viewTransition to="/admin" className={navClass}>
@@ -140,7 +140,7 @@ export function Layout() {
                   {t("Sign out")}
                 </button>
               ) : (
-                <Link viewTransition to="/login" className="btn-primary w-full">
+                <Link viewTransition to="/login" className="btn-accent w-full">
                   {t("Sign in")}
                 </Link>
               )}
@@ -172,7 +172,7 @@ export function Layout() {
           className="tab-bar fixed inset-x-0 bottom-0 z-30 px-3 md:hidden"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
-          <div className="glass mx-auto flex max-w-md items-stretch justify-around gap-1 rounded-full p-1.5">
+          <div className="ink-scope mx-auto flex max-w-md items-stretch justify-around gap-1 rounded-full p-1.5 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10">
             {tabs.map(({ to, label, icon: TabIcon, end }) => (
               <NavLink viewTransition
                 key={to}
@@ -180,7 +180,7 @@ export function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   `flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[11px] font-semibold transition duration-300 active:scale-95 ${
-                    isActive ? "bg-stone-900 text-white dark:text-stone-50" : "text-stone-600"
+                    isActive ? "bg-brand-400 text-ink" : "text-stone-600"
                   }`
                 }
               >
@@ -196,22 +196,30 @@ export function Layout() {
         </nav>
       )}
 
-      <footer className={`border-t border-stone-900/[0.06] py-8 dark:border-snow/[0.06] ${showTabBar ? "pb-28 md:pb-8" : ""}`}>
-        <div className="mx-auto flex max-w-page flex-col items-center justify-between gap-3 px-4 text-xs text-stone-500 sm:flex-row sm:px-6">
-          <span>
-            <span className="font-semibold text-stone-700">AuctionHub</span> · {t("Live auctions, real-time bidding")}
-          </span>
-          <span className="flex gap-4">
-            <Link viewTransition to="/privacy" className="hover:text-stone-900">
-              {t("Privacy")}
-            </Link>
-            <Link viewTransition to="/terms" className="hover:text-stone-900">
-              {t("Terms")}
-            </Link>
-            <Link viewTransition to="/support" className="hover:text-stone-900">
-              {t("Support")}
-            </Link>
-          </span>
+      {/* Footer: the back cover of the catalogue. Ink in both themes, with the wordmark engraved across it. */}
+      <footer className={`ink-scope relative mt-16 overflow-hidden ${showTabBar ? "pb-28 md:pb-0" : ""}`}>
+        <div className="mx-auto max-w-page px-4 pt-14 sm:px-6 2xl:px-8">
+          <div className="grid gap-10 border-b border-white/10 pb-10 sm:grid-cols-[1.4fr_1fr_1fr]">
+            <div>
+              <p className="font-display text-2xl font-extrabold tracking-tight">
+                Auction<span className="text-brand-400">Hub</span>
+              </p>
+              <p className="mt-2 max-w-xs text-sm text-stone-500">{t("Live auctions, real-time bidding")}</p>
+            </div>
+            <nav aria-label={t("Explore")} className="flex flex-col gap-2 text-sm">
+              <p className="mb-1 font-mono text-[11px] tracking-[0.18em] text-stone-500 uppercase">{t("Explore")}</p>
+              <Link viewTransition to="/" className="w-fit text-stone-700 hover:text-brand-400">{t("Auctions")}</Link>
+              <Link viewTransition to="/host" className="w-fit text-stone-700 hover:text-brand-400">{t("Host an auction")}</Link>
+              {session && <Link viewTransition to="/me" className="w-fit text-stone-700 hover:text-brand-400">{t("My bids")}</Link>}
+            </nav>
+            <nav aria-label={t("Help")} className="flex flex-col gap-2 text-sm">
+              <p className="mb-1 font-mono text-[11px] tracking-[0.18em] text-stone-500 uppercase">{t("Help")}</p>
+              <Link viewTransition to="/support" className="w-fit text-stone-700 hover:text-brand-400">{t("Support")}</Link>
+              <Link viewTransition to="/privacy" className="w-fit text-stone-700 hover:text-brand-400">{t("Privacy")}</Link>
+              <Link viewTransition to="/terms" className="w-fit text-stone-700 hover:text-brand-400">{t("Terms")}</Link>
+            </nav>
+          </div>
+          <p className="footer-mark -mb-[0.12em] pt-6" aria-hidden="true">AuctionHub</p>
         </div>
       </footer>
     </div>
