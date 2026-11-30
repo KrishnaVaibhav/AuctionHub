@@ -151,9 +151,10 @@ export function Home() {
   return (
     <div className="space-y-12">
       {/* The floor: a full-bleed sale room. Dark in both themes. */}
-      <section className="floor relative isolate mx-[calc(50%-50vw)] -mt-6 overflow-hidden bg-ink text-snow sm:-mt-8 2xl:-mt-10">
+      <section className="floor relative isolate mx-[calc(50%-50vw)] -mt-[calc(4.25rem+1.5rem)] overflow-hidden bg-ink text-snow sm:-mt-[calc(4.25rem+2rem)] 2xl:-mt-[calc(4.25rem+2.5rem)]">
         <HeroBackdrop covers={covers} />
-        <div className="mx-auto max-w-page px-4 sm:px-6 2xl:px-8">
+        {/* The header floats over the top of the floor; this pads the content clear of it. */}
+        <div className="mx-auto max-w-page px-4 pt-[4.25rem] sm:px-6 2xl:px-8">
           {/* Sale-room meta strip, like the header of a printed catalogue. */}
           <div className="flex items-center justify-between gap-4 border-b border-snow/10 py-3 font-mono text-[11px] tracking-[0.18em] text-snow/55 uppercase">
             <span>{t("AuctionHub sale room")}</span>
@@ -212,7 +213,7 @@ export function Home() {
             {t("The catalogue")}
           </h2>
           <span className="pb-1 font-mono text-xs tracking-[0.18em] text-stone-500 uppercase tabular-nums">
-            {t("{n} sales", { n: counts[tab] })}
+            {t(counts[tab] === 1 ? "{n} sale" : "{n} sales", { n: counts[tab] })}
           </span>
         </div>
 
