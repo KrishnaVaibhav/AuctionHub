@@ -56,7 +56,7 @@ export function AnalyticsPanel({ auction }: { auction: Auction }) {
   }, [auction.id, auction.status]);
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!d) return <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />;
+  if (!d) return <div className="h-40 skeleton rounded-2xl" />;
 
   const s = auction.settings;
   const conversion = d.lots ? Math.round((d.lots_sold / d.lots) * 100) : 0;

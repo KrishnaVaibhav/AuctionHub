@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { CalendarDotsIcon, MedalIcon } from "@phosphor-icons/react";
+import { CalendarDotsIcon, MedalIcon, CalendarBlankIcon } from "@phosphor-icons/react";
 import { supabase, errorMessage } from "../../lib/supabase";
 import { money } from "../../lib/format";
 import type { LeagueMatch, PlayerStat, TeamScore } from "../../lib/leagueMatches";
 import type { Auction, LeagueTeam, Lot } from "../../lib/types";
 import { TeamChip } from "./TeamChip";
+import { EmptyState } from "../EmptyState";
 
 interface Fixture {
   id: string;
@@ -89,7 +90,7 @@ export function FixturesPanel({ auction, teams, matches, scores, isHost }: { auc
       )}
 
       {fixtures.length === 0 ? (
-        <p className="card p-5 text-sm text-stone-500">No fixtures yet.</p>
+        <EmptyState compact icon={CalendarBlankIcon} title="No fixtures yet." />
       ) : (
         <>
           <div className="flex flex-wrap gap-2">

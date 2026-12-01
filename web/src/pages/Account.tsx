@@ -14,6 +14,7 @@ import { confirmDialog } from "../lib/confirm";
 import { DropZone } from "../components/DropZone";
 import { PhotoEditor } from "../components/PhotoEditor";
 import { Masthead } from "../components/Masthead";
+import { PageSkeleton } from "../components/Skeleton";
 
 export function Account() {
   usePageTitle(t("Account"));
@@ -32,7 +33,7 @@ export function Account() {
 
   const [avatarEdit, setAvatarEdit] = useState<File | null>(null);
 
-  if (!profile || !session) return <p className="text-sm text-stone-500">Loading...</p>;
+  if (!profile || !session) return <PageSkeleton />;
 
   async function save(e: FormEvent) {
     e.preventDefault();

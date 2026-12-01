@@ -1,4 +1,4 @@
-import { StarIcon } from "@phosphor-icons/react";
+import { StarIcon, GavelIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { supabase } from "../lib/supabase";
@@ -18,6 +18,7 @@ import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
 import { photoSrcSet } from "../lib/media";
 import { Masthead } from "../components/Masthead";
+import { EmptyState } from "../components/EmptyState";
 
 interface PublicProfile {
   id: string;
@@ -80,7 +81,7 @@ export function HostProfile() {
     });
   }, [username]);
 
-  if (profile === undefined) return <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />;
+  if (profile === undefined) return <div className="h-40 skeleton rounded-2xl" />;
   if (profile === null) return <NotFound />;
 
   const active = auctions.filter((a) => ["live", "paused", "scheduled"].includes(a.status));
@@ -158,7 +159,7 @@ function AuctionList({ title, rows, empty }: { title: string; rows: Auction[]; e
     <section>
       <h2 className="section-title mb-3">{title}</h2>
       {rows.length === 0 ? (
-        <p className="text-sm text-stone-500">{empty}</p>
+        <EmptyState compact icon={GavelIcon} title={empty} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
           {rows.map((a) => (

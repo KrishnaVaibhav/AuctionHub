@@ -9,6 +9,7 @@ const UPDATED = "3 November 2026";
 function Doc({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
+    <div className="read-progress" aria-hidden="true" />
     <Masthead eyebrow={`Last updated ${UPDATED}`} title={title} />
     <article className="card enter mx-auto mt-10 max-w-2xl space-y-4 p-6 text-[15px] leading-7 text-stone-700 sm:p-10 [&_a]:font-medium [&_a]:text-brand-700 [&_a]:underline-offset-2 hover:[&_a]:underline [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-stone-900 [&_li]:ml-5 [&_li]:list-disc [&_li]:marker:text-stone-400">
       {children}

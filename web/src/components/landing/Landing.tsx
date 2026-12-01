@@ -63,20 +63,16 @@ export default function Landing({ covers }: { covers: string[] }) {
 
   return (
     <div ref={root} className="w-full max-w-full overflow-x-clip">
-      {/* Categories, drifting past */}
-      <section aria-label={t("Categories")} className="relative -mx-4 overflow-hidden py-16 sm:-mx-6 md:py-24">
-        <div className="marquee flex w-max font-display text-3xl font-extrabold tracking-tight text-stone-900/80 sm:text-5xl">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex shrink-0 items-center gap-10 pr-10" aria-hidden={copy === 1}>
-              {CATEGORIES.map(([key, label]) => (
-                <span key={key} className="flex items-center gap-4 whitespace-nowrap">
-                  <CategoryIcon name={key} className="h-8 w-8 text-brand-600 sm:h-11 sm:w-11" />
-                  {t(label)}
-                </span>
-              ))}
-            </div>
+      {/* Categories as a catalogue index (the page already has one marquee, the gold ticker). */}
+      <section aria-label={t("Categories")} className="py-16 md:py-24">
+        <ul className="flex flex-wrap gap-x-8 gap-y-4 font-display text-3xl font-extrabold tracking-tight text-stone-900/85 sm:text-5xl">
+          {CATEGORIES.map(([key, label]) => (
+            <li key={key} className="reveal flex items-center gap-3 whitespace-nowrap">
+              <CategoryIcon name={key} className="h-8 w-8 text-brand-600 sm:h-11 sm:w-11" />
+              {t(label)}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* Interest: what it does. 4 cols x 2 rows = 8 cells: 4 + 2 + 1 + 1. */}
@@ -94,11 +90,11 @@ export default function Landing({ covers }: { covers: string[] }) {
               <p className="mt-3 max-w-md text-snow/75">{t("Bids, chat and the hammer reach the whole room in the same second. No refresh button.")}</p>
             </div>
           </article>
-          <article className="group relative isolate overflow-hidden rounded-[32px] bg-gradient-to-br from-violet-600 to-indigo-900 p-8 text-snow md:col-span-2">
-            <Shot src={img(1)} className="opacity-25 mix-blend-luminosity" />
+          <article className="group relative isolate overflow-hidden rounded-[32px] bg-brand-400 p-8 text-ink md:col-span-2">
+            <Shot src={img(1)} className="opacity-20 mix-blend-multiply grayscale" />
             <TrophyIcon size={32} weight="duotone" aria-hidden="true" />
             <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight">{t("Team leagues")}</h3>
-            <p className="mt-2 max-w-md text-snow/80">{t("Purses, squads, retentions and trades, run like a real player auction.")}</p>
+            <p className="mt-2 max-w-md text-ink/75">{t("Purses, squads, retentions and trades, run like a real player auction.")}</p>
           </article>
           <article className="group card flex flex-col justify-between p-8">
             <LightningIcon size={32} weight="duotone" className="text-brand-600 transition duration-700 group-hover:scale-110" aria-hidden="true" />
@@ -109,7 +105,7 @@ export default function Landing({ covers }: { covers: string[] }) {
           </article>
           <article className="group card flex flex-col justify-between p-8">
             <span className="flex items-baseline gap-2">
-              <TimerIcon size={32} weight="duotone" className="text-rose-500" aria-hidden="true" />
+              <TimerIcon size={32} weight="duotone" className="text-brand-600" aria-hidden="true" />
               <span className="font-display text-4xl font-extrabold tabular-nums text-stone-900 transition duration-700 group-hover:scale-105">+30s</span>
             </span>
             <div>
@@ -223,6 +219,6 @@ function Shot({ src, className = "" }: { src: string | null; className?: string 
   return src ? (
     <img src={src} alt="" loading="lazy" className={`absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${className}`} />
   ) : (
-    <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_70%_20%,rgb(251_191_36/0.45),transparent),radial-gradient(50%_50%_at_10%_90%,rgb(244_63_94/0.35),transparent)] transition-transform duration-700 group-hover:scale-105" />
+    <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_70%_20%,rgb(251_191_36/0.45),transparent),radial-gradient(50%_50%_at_10%_90%,rgb(180_83_9/0.3),transparent)] transition-transform duration-700 group-hover:scale-105" />
   );
 }

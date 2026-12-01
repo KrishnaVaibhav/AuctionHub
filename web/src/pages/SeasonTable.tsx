@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { t } from "../lib/i18n";
 import { Link, useParams } from "react-router";
-import { LinkSimpleIcon, TrophyIcon } from "@phosphor-icons/react";
+import { LinkSimpleIcon, TrophyIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { supabase, errorMessage } from "../lib/supabase";
 import { TeamChip } from "../components/league/TeamChip";
 import { shareCard } from "../lib/shareCard";
 import { usePageTitle } from "../lib/usePageTitle";
 import { Masthead } from "../components/Masthead";
+import { EmptyState } from "../components/EmptyState";
 
 interface SeasonRow {
   auction_id: string;
@@ -54,7 +55,7 @@ export function SeasonTable() {
   }, [id]);
 
   if (error) return <div className="card mx-auto max-w-md p-8 text-center text-sm text-stone-500">{error}</div>;
-  if (!data) return <div className="h-72 animate-pulse rounded-[32px] bg-stone-900/[0.05]" />;
+  if (!data) return <div className="h-72 skeleton rounded-[32px]" />;
 
   const latest = data.seasons[data.seasons.length - 1];
   const series = seriesName(data);
@@ -107,7 +108,7 @@ export function SeasonTable() {
       )}
 
       {data.teams.length === 0 ? (
-        <div className="card py-14 text-center text-sm text-stone-500">{t("No teams yet.")}</div>
+        <EmptyState icon={UsersThreeIcon} title={t("No teams yet.")} />
       ) : (
         <div className="card overflow-x-auto">
           <table className="table w-full min-w-[28rem] text-sm">

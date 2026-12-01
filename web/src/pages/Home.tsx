@@ -186,7 +186,7 @@ export function Home() {
             </div>
             <div className="lg:col-span-5">
               {floor === null ? (
-                <div className="aspect-[4/5] animate-pulse rounded-[28px] bg-snow/5" />
+                <div className="aspect-[4/5] skeleton rounded-[28px]" />
               ) : floor.length > 0 ? (
                 <LotOnTheBlock l={floor[0]} />
               ) : (
@@ -274,7 +274,7 @@ export function Home() {
                 remind={session && a.status === "scheduled" ? { on: reminders.has(a.id), set: (on) => setReminders((s) => { const n = new Set(s); if (on) n.add(a.id); else n.delete(a.id); return n; }) } : undefined}
               />
             ))}
-            {loading && Array.from({ length: 3 }).map((_, i) => <li key={i} className="h-24 animate-pulse border-b border-[var(--line)] bg-stone-200/40 md:h-28" />)}
+            {loading && Array.from({ length: 3 }).map((_, i) => <li key={i} className="h-24 skeleton border-b border-[var(--line)] md:h-28" />)}
           </ol>
         )}
 
@@ -299,9 +299,9 @@ export function Home() {
 function EmptyState({ tab, counts, onShow }: { tab: Tab; counts: Record<Tab, number>; onShow: (t: Tab) => void }) {
   const text = t(tab === "live" ? "No auctions are live right now." : tab === "upcoming" ? "Nothing is scheduled yet." : "No finished auctions yet.");
   return (
-    <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-        <GavelIcon size={26} weight="bold" aria-hidden="true" />
+    <div className="empty-slot flex flex-col items-center gap-3 px-6 py-16">
+      <span className="empty-icon h-14 w-14">
+        <GavelIcon size={26} weight="duotone" aria-hidden="true" />
       </span>
       <p className="font-display text-lg font-extrabold">{text}</p>
       <div className="flex flex-wrap justify-center gap-2">

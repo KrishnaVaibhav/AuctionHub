@@ -113,7 +113,7 @@ export function SafetyTab() {
       </section>
 
       {!signals ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />
+        <div className="h-40 skeleton rounded-2xl" />
       ) : (
         SECTIONS.map((s) => {
           const rows = signals[s.key] ?? [];

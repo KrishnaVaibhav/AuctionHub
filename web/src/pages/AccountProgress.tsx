@@ -51,7 +51,7 @@ export function AccountProgress({ userId }: { userId: string }) {
     else await load();
   }
 
-  if (!me) return <div className="h-48 animate-pulse rounded-[22px] bg-stone-900/[0.05]" />;
+  if (!me) return <div className="h-48 skeleton rounded-[22px]" />;
   const level = levelOf(me.xp);
   const invite = `${window.location.origin}/login?ref=${me.username}`;
 

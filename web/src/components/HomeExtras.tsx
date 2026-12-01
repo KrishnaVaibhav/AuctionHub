@@ -90,18 +90,18 @@ export function MysteryDrop() {
 
   return (
     <div className="card relative overflow-hidden p-5">
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-violet-700 uppercase">
+      <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-brand-700 uppercase">
         <GiftIcon size={16} weight="fill" aria-hidden="true" /> {t("Daily mystery lot")}
       </p>
       {!m.revealed ? (
         <div className="mt-3 flex items-center gap-4">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-500 to-rose-500 font-display text-5xl font-extrabold text-snow blur-[1px]">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-ink font-display text-5xl font-extrabold text-brand-400 ring-1 ring-brand-400/40">
             ?
           </div>
           <div className="min-w-0">
             <p className="font-semibold">{m.teaser || (m.category ? t("Something from {cat}", { cat: categoryLabel(m.category) }) : t("Something special"))}</p>
             <p className="mt-1 text-xs text-stone-500">{t("Revealed in")}</p>
-            <p className="font-mono text-3xl font-bold text-violet-700 tabular-nums">{remaining(ms)}</p>
+            <p className="font-mono text-3xl font-bold text-brand-700 tabular-nums">{remaining(ms)}</p>
           </div>
         </div>
       ) : (

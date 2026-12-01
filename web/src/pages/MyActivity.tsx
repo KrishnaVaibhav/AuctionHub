@@ -1,6 +1,7 @@
-import { ShareNetworkIcon } from "@phosphor-icons/react";
+import { GavelIcon, ShareNetworkIcon, TrophyIcon } from "@phosphor-icons/react";
 import { shareCard } from "../lib/shareCard";
 import { t } from "../lib/i18n";
+import { EmptyState } from "../components/EmptyState";
 
 const tr = t;
 import { useEffect, useState } from "react";
@@ -99,18 +100,21 @@ export function MyActivity() {
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {loading && <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />}
+      {loading && <div className="h-40 skeleton rounded-2xl" />}
 
       <div key={tab} className="animate-tab space-y-6">
       {tab === "watching" && session && <WatchingList userId={session.user.id} />}
 
       {tab !== "watching" && !loading && lists[tab].length === 0 && (
-        <div className="card py-14 text-center">
-          <p className="font-semibold">{t(tab === "won" ? "No wins yet" : tab === "active" ? "No active bids" : "Nothing here")}</p>
-          <Link viewTransition to="/" className="btn-primary mt-4">
-            {t("Find an auction")}
-          </Link>
-        </div>
+        <EmptyState
+          icon={tab === "won" ? TrophyIcon : GavelIcon}
+          title={t(tab === "won" ? "No wins yet" : tab === "active" ? "No active bids" : "Nothing here")}
+          action={
+            <Link viewTransition to="/" className="btn-primary">
+              {t("Find an auction")}
+            </Link>
+          }
+        />
       )}
 
       <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4">

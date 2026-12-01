@@ -403,18 +403,19 @@
   }
 
   /* Interactive card: lifts toward you on hover and picks up a gold edge, like a lot under the lights. */
+  /* `translate`, not `transform`: entrance animations (animate-rise, enter) hold transform and would cancel the lift. */
   .card-hover {
     transition:
-      transform 400ms var(--ease-spring),
+      translate 400ms var(--ease-spring),
       box-shadow 400ms var(--ease-spring),
       border-color 300ms;
     &:hover {
-      transform: translateY(-3px);
+      translate: 0 -3px;
       border-color: rgb(245 158 11 / 0.55);
       --shadow: var(--shadow-3);
     }
     &:active {
-      transform: translateY(-1px);
+      translate: 0 -1px;
     }
   }
   .chip {
@@ -1257,5 +1258,115 @@ html:not(:lang(en)) .hero-title {
   .hammer-num,
   .hammer-word {
     animation: none;
+  }
+}
+
+/*
+ * Polish pass 2: empty slots, loading sheen, a soft spotlight under the
+ * pointer on lifted cards, and a reading bar on long documents.
+ */
+@layer components {
+  /* Empty list: a dashed catalogue slot, the shape of the thing that will fill it. */
+  .empty-slot {
+    position: relative;
+    text-align: center;
+    border: 1.5px dashed var(--color-stone-300);
+    border-radius: 22px;
+    background:
+      radial-gradient(60% 80% at 50% 0%, rgb(245 158 11 / 0.07), transparent 70%),
+      var(--color-white);
+  }
+  .empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: var(--color-brand-700);
+    background: rgb(245 158 11 / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(245 158 11 / 0.35);
+  }
+
+  /* Loading block: a still tone with a slow sheen passing over it (GPU transform only). */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: rgb(120 113 108 / 0.1);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+      animation: sheen 1.6s var(--ease-spring, ease) infinite;
+    }
+  }
+  .dark .skeleton::after,
+  .ink-scope .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent);
+  }
+  @keyframes sheen {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Spotlight: lifted cards catch a gold glow where the pointer is (--mx/--my set in lib/spotlight.ts). */
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover {
+      position: relative;
+      isolation: isolate;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 300ms;
+        background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 0%), rgb(245 158 11 / 0.12), transparent 60%);
+      }
+      &:hover::before {
+        opacity: 1;
+      }
+    }
+  }
+
+  /* Reading bar across the top of long documents, driven by page scroll (no JS). */
+  .read-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: 3px;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: var(--color-brand-400);
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .read-progress {
+      animation: read-grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .read-progress {
+      display: none;
+    }
+  }
+  @keyframes read-grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      display: none;
+    }
+    .card-hover::before {
+      display: none;
+    }
   }
 }

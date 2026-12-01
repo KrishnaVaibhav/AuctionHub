@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, CaretLeftIcon, ChatsCircleIcon, CheckIcon, GavelIcon, ImageIcon, InfoIcon, SparkleIcon, TrophyIcon, type Icon as PhIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, CaretLeftIcon, ChatsCircleIcon, CheckIcon, GavelIcon, ImageIcon, InfoIcon, SparkleIcon, TrophyIcon, type Icon as PhIcon, PackageIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, useId } from "react";
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 import { useAuth } from "../../lib/auth";
@@ -30,6 +30,8 @@ import { t } from "../../lib/i18n";
 import { DropZone } from "../../components/DropZone";
 import { PhotoEditor } from "../../components/PhotoEditor";
 import { Masthead } from "../../components/Masthead";
+import { PageSkeleton } from "../../components/Skeleton";
+import { EmptyState } from "../../components/EmptyState";
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "PTS"];
 
@@ -61,7 +63,7 @@ function AuctionEditorInner() {
   const [dirty, setDirty] = useState(false);
   const onDirty = useCallback((d: boolean) => setDirty(d), []);
 
-  if (room.loading) return <p className="text-sm text-stone-500">Loading...</p>;
+  if (room.loading) return <PageSkeleton />;
   if (!auction) return <p className="text-sm text-red-600">{room.error ?? "Auction not found"}</p>;
   if (!role.canEdit && !role.canRun) return <p className="text-sm text-red-600">Only the host and co-hosts can edit this auction.</p>;
 
@@ -247,10 +249,7 @@ function AuctionEditorInner() {
           )}
           {!editable && <p className="text-sm text-stone-500">Lot details lock once the auction starts. You can still add photos.</p>}
           {editable && noLots && !welcome && (
-            <div className="card p-5">
-              <p className="font-semibold">No {lotWord.toLowerCase()} yet</p>
-              <p className="mt-1 text-sm text-stone-600">Add the first one below, or import many at once from a CSV file.</p>
-            </div>
+            <EmptyState compact icon={PackageIcon} title={`No ${lotWord.toLowerCase()} yet`} body="Add the first one below, or import many at once from a CSV file." />
           )}
           {!noLots && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-sm text-stone-600">
