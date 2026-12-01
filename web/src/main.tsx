@@ -5,8 +5,10 @@ import "@fontsource-variable/geist/wght.css";
 import "./index.css";
 import { AuthProvider } from "./lib/auth";
 import { installTabThumbs } from "./lib/tabThumb";
+import { startSpotlight } from "./lib/spotlight";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
+import { PageSkeleton } from "./components/Skeleton";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { RouteError } from "./components/RouteError";
@@ -48,7 +50,7 @@ const Terms = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Terms
 const SeasonTable = lazy(() => import("./pages/SeasonTable").then((m) => ({ default: m.SeasonTable })));
 
 const page = (el: ReactNode) => (
-  <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-stone-100" />}>{el}</Suspense>
+  <Suspense fallback={<PageSkeleton />}>{el}</Suspense>
 );
 
 const router = createBrowserRouter([
@@ -87,6 +89,7 @@ function Localized() {
 }
 
 installTabThumbs();
+startSpotlight();
 
 // Once the first page is up and the browser is idle, fetch the pages people
 // open next, so following a link doesn't wait for a download. Skipped when the

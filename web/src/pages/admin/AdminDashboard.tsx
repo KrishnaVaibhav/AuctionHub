@@ -24,7 +24,7 @@ export function AdminDashboard() {
   const { isAdmin, checked } = useIsAdmin();
   const [tab, setTab] = useState<Tab>("overview");
 
-  if (!checked) return <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />;
+  if (!checked) return <div className="h-40 skeleton rounded-2xl" />;
   if (!isAdmin) return <NotFound />;
 
   const tabs: [Tab, string][] = [
@@ -149,7 +149,7 @@ function Usage({ label, used, limit }: { label: string; used: number; limit: num
 function Overview() {
   const { data: d, error } = useRpc<OverviewData>("admin_overview", {}, 30_000);
   if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!d) return <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />;
+  if (!d) return <div className="h-40 skeleton rounded-2xl" />;
   const byStatus = d.auctions_by_status;
   const totalAuctions = Object.values(byStatus).reduce((a, b) => a + b, 0);
 

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { CaretLeftIcon, CaretRightIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { CaretLeftIcon, CaretRightIcon, WifiSlashIcon, PackageIcon } from "@phosphor-icons/react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useAuth } from "../lib/auth";
 import { auctionRole, useAuctionRoom } from "../lib/useAuctionRoom";
@@ -42,6 +42,7 @@ import { useOnline } from "../lib/useOnline";
 import { MediaThumb } from "../components/MediaThumb";
 import { ShareButton } from "../components/ShareButton";
 import { Masthead } from "../components/Masthead";
+import { EmptyState } from "../components/EmptyState";
 
 type Tab = "lot" | "lots" | "bids" | "results" | "games" | "party" | "replay" | "chat";
 
@@ -303,7 +304,7 @@ function AuctionRoomInner() {
                   </div>
                 </div>
               ) : (
-                <div className="card py-16 text-center text-sm text-stone-500">No lots in this auction yet.</div>
+                <EmptyState icon={PackageIcon} title={t("No lots in this auction yet.")} body={t("Check back soon. The host is still adding them.")} />
               ))}
 
             {tab === "lots" && <LotGrid auction={auction} lots={lots} media={media} userId={userId} isTeam={isTeam} quick={quick} selectedId={selected?.id} onOpen={openLot} />}
@@ -456,10 +457,10 @@ function LotGrid({
   onOpen: (id: string) => void;
 }) {
   const names = useProfileNames(lots.map((l) => l.current_winner_id));
-  if (lots.length === 0) return <div className="card py-16 text-center text-sm text-stone-500">No lots yet.</div>;
+  if (lots.length === 0) return <EmptyState icon={PackageIcon} title={t("No lots yet.")} />;
   return (
-    <div className="grid animate-rise gap-3 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5">
-      {lots.map((l) => {
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5">
+      {lots.map((l, i) => {
         const cover = media.get(l.id)?.[0];
         const mine = userId != null && l.current_winner_id === userId;
         const leader = mine ? t("You") : l.current_winner_id ? names.get(l.current_winner_id) : null;
@@ -467,7 +468,7 @@ function LotGrid({
         const note = quick.msg?.lotId === l.id ? quick.msg : null;
         return (
           // The whole card opens the lot (a stretched button); the bid button sits above it.
-          <div key={l.id} className={`card group relative flex gap-3 p-3 card-hover ${selectedId === l.id ? "ring-2 ring-brand-500" : ""}`}>
+          <div key={l.id} style={{ "--i": Math.min(i, 8) } as CSSProperties} className={`card enter group relative flex gap-3 p-3 card-hover ${selectedId === l.id ? "ring-2 ring-brand-500" : ""}`}>
             <button type="button" onClick={() => onOpen(l.id)} className="absolute inset-0 rounded-[inherit]" aria-label={t("Open lot #{n}: {title}", { n: l.position + 1, title: l.title })} />
             <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-stone-100">
               {cover ? (
@@ -534,10 +535,10 @@ function LoadFailed({ message, onRetry }: { message: string; onRetry: () => Prom
 function RoomSkeleton() {
   return (
     <div className="space-y-5">
-      <div className="h-8 w-2/3 animate-pulse rounded-lg bg-stone-100" />
+      <div className="h-8 w-2/3 skeleton rounded-lg" />
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="aspect-[4/3] animate-pulse rounded-2xl bg-stone-100" />
-        <div className="h-80 animate-pulse rounded-2xl bg-stone-100" />
+        <div className="aspect-[4/3] skeleton rounded-2xl" />
+        <div className="h-80 skeleton rounded-2xl" />
       </div>
     </div>
   );

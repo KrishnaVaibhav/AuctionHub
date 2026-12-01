@@ -64,7 +64,7 @@ export function PrivateGate({ auctionId, onJoined }: { auctionId: string; onJoin
       </div>
     );
   }
-  if (preview === undefined) return <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />;
+  if (preview === undefined) return <div className="h-40 skeleton rounded-2xl" />;
   if (preview === null) {
     return (
       <div className="card mx-auto max-w-md p-8 text-center">

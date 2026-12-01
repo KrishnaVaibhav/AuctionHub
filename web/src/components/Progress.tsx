@@ -22,7 +22,7 @@ export function LevelBar({ xp }: { xp: number }) {
         </p>
       </div>
       <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-stone-900/[0.07]">
-        <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-rose-500 transition-[width] duration-700" style={{ width: `${p.pct}%` }} />
+        <div className="h-full rounded-full bg-brand-400 transition-[width] duration-700" style={{ width: `${p.pct}%` }} />
       </div>
       <p className="mt-1.5 text-xs text-stone-500">{t("Earn XP by watching live rooms, chatting, guessing prices and rating trades. Spending never earns XP.")}</p>
     </div>

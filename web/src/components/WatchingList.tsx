@@ -33,7 +33,7 @@ export function WatchingList({ userId }: { userId: string }) {
       .then(({ data }) => setRows((data as unknown as Row[] | null) ?? []));
   }, [userId]);
 
-  if (rows === null) return <div className="h-40 animate-pulse rounded-2xl bg-stone-100" />;
+  if (rows === null) return <div className="h-40 skeleton rounded-2xl" />;
   const visible = rows.filter((r) => r.lots);
   if (visible.length === 0) {
     return (

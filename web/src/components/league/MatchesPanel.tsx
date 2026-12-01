@@ -7,6 +7,7 @@ import { fetchStatsSheet, formatScoring, parseScoring, parseStatsSheet, sheetFro
 import type { Auction, LeagueTeam, Lot } from "../../lib/types";
 import { TeamChip } from "./TeamChip";
 import { FixturesPanel, SeasonAwards } from "./FixturesPanel";
+import { EmptyState } from "../EmptyState";
 
 const SAMPLE = "player,runs,wickets,catches\nVirat Kohli,82,0,1\nJasprit Bumrah,4,3,0";
 
@@ -52,9 +53,9 @@ export function MatchesPanel({ auction, lots, teams, myTeam, isHost }: { auction
       <FixturesPanel auction={auction} teams={teams} matches={matches} scores={scores} isHost={isHost} />
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-[22px] bg-stone-900/[0.05]" />
+        <div className="h-40 skeleton rounded-[22px]" />
       ) : matches.length === 0 ? (
-        <div className="card py-12 text-center text-sm text-stone-500">No matches recorded yet.</div>
+        <EmptyState icon={TrophyIcon} title="No matches recorded yet." />
       ) : (
         <>
           <section className="space-y-2">

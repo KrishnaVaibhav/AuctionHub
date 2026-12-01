@@ -27,6 +27,8 @@ import { teamTotals, useLeagueMatches } from "../../lib/leagueMatches";
 import { MediaThumb } from "../MediaThumb";
 import { HammerCount } from "../live/HammerCount";
 import { MySquad, PlayerSheet } from "./MySquad";
+import { EmptyState } from "../EmptyState";
+import { UsersThreeIcon } from "@phosphor-icons/react";
 
 type Tab = "block" | "squad" | "teams" | "players" | "board" | "matches" | "trades" | "games" | "party" | "replay" | "bids" | "chat";
 
@@ -702,7 +704,7 @@ function TeamsPanel({
 }) {
   const owners = useProfileNames(teams.map((t) => t.owner_id));
   const s = auction.settings;
-  if (teams.length === 0) return <div className="card py-14 text-center text-sm text-stone-500">No teams yet.</div>;
+  if (teams.length === 0) return <EmptyState icon={UsersThreeIcon} title="No teams yet." />;
 
   async function remove(t: LeagueTeam) {
     if (!(await confirmDialog({ title: `Remove ${t.name}?`, body: "The team leaves the league.", confirmLabel: "Remove team", danger: true }))) return;
@@ -950,7 +952,7 @@ function Leaderboard({ auction, lots, teams }: { auction: Auction; lots: Lot[]; 
     .sort((a, b) => b.points - a.points || Number(b.team.purse_left) - Number(a.team.purse_left));
   const medals = ["bg-brand-400 text-ink", "bg-stone-300 text-ink", "bg-orange-300 text-ink"];
 
-  if (rows.length === 0) return <div className="card py-14 text-center text-sm text-stone-500">No teams yet.</div>;
+  if (rows.length === 0) return <EmptyState icon={UsersThreeIcon} title="No teams yet." />;
 
   return (
     <div className="card animate-rise overflow-hidden">

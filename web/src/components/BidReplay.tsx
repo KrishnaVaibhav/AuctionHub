@@ -102,7 +102,7 @@ export function BidReplay({ auction, lots, media }: { auction: Auction; lots: Lo
   const finalMax = useMemo(() => Math.max(1, ...(bids ?? []).map((b) => Number(b.amount))), [bids]);
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (bids === null) return <div className="h-64 animate-pulse rounded-[28px] bg-stone-900/[0.05]" />;
+  if (bids === null) return <div className="h-64 skeleton rounded-[28px]" />;
   if (bids.length === 0) return <div className="card py-16 text-center text-sm text-stone-500">{t("No bids to replay.")}</div>;
 
   const current = bids[Math.max(0, index - 1)];

@@ -16,6 +16,7 @@ import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 import { photoSrcSet } from "../../lib/media";
 import { Masthead } from "../../components/Masthead";
+import { EmptyState } from "../../components/EmptyState";
 
 type Row = Auction & { lots: { count: number }[]; sold?: { count: number }[] };
 type Filter = "all" | "live" | "next" | "draft" | "done";
@@ -114,7 +115,7 @@ export function HostDashboard() {
       {rows === null ? (
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-[22px] bg-stone-200/60" />
+            <div key={i} className="h-72 skeleton rounded-[22px]" />
           ))}
         </div>
       ) : all.length === 0 ? (
@@ -139,7 +140,7 @@ export function HostDashboard() {
           </div>
 
           {shown.length === 0 ? (
-            <div className="card px-6 py-12 text-center text-sm text-stone-500">Nothing here{query ? ` for "${query}"` : ""}.</div>
+            <EmptyState icon={MagnifyingGlassIcon} title={query ? `Nothing matches "${query}"` : "Nothing here yet"} body={query ? "Try another word, or clear the search." : "Auctions you create show up here."} />
           ) : (
             <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4">
               {shown.map((a, i) => (
