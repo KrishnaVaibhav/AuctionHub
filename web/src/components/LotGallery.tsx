@@ -28,7 +28,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
           <video key={src} src={src} controls playsInline preload="metadata" className="h-full w-full bg-black object-contain" />
         ) : (
           <button type="button" className="h-full w-full cursor-zoom-in" onClick={() => setViewing(Math.min(index, items.length - 1))} aria-label={t("View full screen")}>
-            <SharpImg eager thumb={current.thumb_path ? thumbUrl(current) : null} full={src} alt={title} className="h-full w-full object-contain" />
+            <SharpImg eager thumb={current.thumb_path ? thumbUrl(current) : null} full={src} alt={title} className="photo-blend h-full w-full object-contain" />
           </button>
         )}
         <button
@@ -46,7 +46,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
         )}
       </div>
       {items.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="fade-x scrollbar-none flex gap-2 overflow-x-auto pb-1">
           {items.map((m, i) => (
             <button
               key={m.id}

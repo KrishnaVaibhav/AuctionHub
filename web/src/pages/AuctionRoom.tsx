@@ -470,7 +470,7 @@ function LotGrid({
           // The whole card opens the lot (a stretched button); the bid button sits above it.
           <div key={l.id} style={{ "--i": Math.min(i, 8) } as CSSProperties} className={`card enter group relative flex gap-3 p-3 card-hover ${selectedId === l.id ? "ring-2 ring-brand-500" : ""}`}>
             <button type="button" onClick={() => onOpen(l.id)} className="absolute inset-0 rounded-[inherit]" aria-label={t("Open lot #{n}: {title}", { n: l.position + 1, title: l.title })} />
-            <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-stone-100">
+            <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-[6px] bg-stone-100">
               {cover ? (
                 <MediaThumb media={cover} sizes="80px" className="h-full w-full transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" />
               ) : (

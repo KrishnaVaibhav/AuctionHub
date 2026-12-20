@@ -578,7 +578,7 @@
     height: 3px;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(90deg, var(--color-brand-400), var(--color-brand-300) 40%, rgb(251 191 36 / 0));
+    background: linear-gradient(90deg in oklch, var(--color-brand-400), var(--color-brand-300) 40%, rgb(251 191 36 / 0));
   }
   /*
    * Ink scope: the dark palette forced on one element, whatever the theme.
@@ -1369,4 +1369,80 @@ html:not(:lang(en)) .hero-title {
       display: none;
     }
   }
+}
+
+/*
+ * Craft details: edge fades on scroll strips, icons that come in from a blur,
+ * product shots on white that melt into their frame, and raised surfaces in
+ * the dark theme that step lighter (shadows barely show on dark).
+ */
+@property --fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@layer components {
+  /* Horizontal scroll strip: fades only the edge that still has content past it (no JS). */
+  .fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  }
+  @supports (animation-timeline: scroll()) {
+    .fade-x {
+      animation: fade-x linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+  @keyframes fade-x {
+    0% {
+      --fade-l: 0px;
+      --fade-r: 28px;
+    }
+    6%,
+    94% {
+      --fade-l: 28px;
+      --fade-r: 28px;
+    }
+    100% {
+      --fade-l: 28px;
+      --fade-r: 0px;
+    }
+  }
+  /* Endless strips (the ticker): both edges always soft. */
+  .fade-edges {
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  /* An icon that replaces another (copied, watching, theme) arrives from a blur. */
+  .icon-swap {
+    animation: icon-swap 260ms var(--ease-spring);
+  }
+  @keyframes icon-swap {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      scale: 0.6;
+    }
+  }
+
+  /* Light theme: a product shot on white loses its white box against the frame. */
+  html:not(.dark) .photo-blend {
+    mix-blend-mode: multiply;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-swap {
+      animation: none;
+    }
+  }
+}
+/* Dark theme: dialogs and menus sit one step lighter than the page cards, with their wells lighter again. */
+.dark :is([role="dialog"], [role="menu"]) {
+  --color-white: #1f2228;
+  --color-stone-50: #181a1f;
+  --color-stone-100: #2a2e35;
 }

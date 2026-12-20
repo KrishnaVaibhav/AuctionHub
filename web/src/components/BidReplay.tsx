@@ -121,7 +121,7 @@ export function BidReplay({ auction, lots, media }: { auction: Auction; lots: Lo
       <div
         className="relative overflow-hidden rounded-[32px] p-5 text-snow sm:p-7"
         style={{
-          background: `linear-gradient(135deg, #0c0a09 45%, ${(current.team_id && teams.get(current.team_id)?.color) || "#b45309"})`,
+          background: `linear-gradient(135deg in oklch, #0c0a09 45%, ${(current.team_id && teams.get(current.team_id)?.color) || "#b45309"})`,
         }}
       >
         {photo(current.lot_id) && (

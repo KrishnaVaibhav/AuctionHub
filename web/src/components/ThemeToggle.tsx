@@ -24,7 +24,9 @@ export function ThemeToggle() {
       title={`Theme: ${labels[theme]} (switch to ${labels[next]})`}
       aria-label={`Theme: ${labels[theme]}. Switch to ${labels[next]}`}
     >
-      <Icon theme={theme} />
+      <span key={theme} className="icon-swap inline-flex">
+        <Icon theme={theme} />
+      </span>
     </button>
   );
 }
