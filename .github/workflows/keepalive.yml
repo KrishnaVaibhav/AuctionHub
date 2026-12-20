@@ -1,0 +1,37 @@
+name: keepalive
+# Supabase free projects pause after about a week without activity. Three
+# light reads a week (Mon, Wed, Fri 06:17 UTC) keep the project awake. The
+# nightly backup also touches the database; this one goes through the public
+# API too, so the project counts as in use either way. A failed run emails the
+# repository owner, which doubles as an uptime alarm for the API.
+on:
+  schedule:
+    - cron: "17 6 * * 1,3,5"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+    steps:
+      - name: 🫀 Read one public row through the API
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL or SUPABASE_ANON_KEY repository secret is missing."
+            exit 1
+          fi
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+              -H "apikey: $SUPABASE_ANON_KEY" \
+              "$SUPABASE_URL/rest/v1/auctions?select=id&limit=1") || code=000
+            echo "Attempt $attempt: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Supabase API did not answer 200 (last: $code). The project may be paused: open the Supabase dashboard and restore it."
+          exit 1
