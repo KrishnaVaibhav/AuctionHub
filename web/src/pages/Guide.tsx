@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import {
   ArrowsLeftRightIcon,
@@ -33,10 +33,16 @@ import {
   UserCircleIcon,
   UsersThreeIcon,
   WebhooksLogoIcon,
+  PlayIcon,
   type Icon,
 } from "@phosphor-icons/react";
 import { Masthead } from "../components/Masthead";
 import { EmptyState } from "../components/EmptyState";
+import { Skeleton } from "../components/Skeleton";
+import { hasDemo, WIDE_DEMOS, type DemoId } from "../components/guide/demoIds";
+
+// The live demos load only when a topic with one is opened.
+const TopicDemo = lazy(() => import("../components/guide/demos"));
 import { usePageTitle } from "../lib/usePageTitle";
 import { t } from "../lib/i18n";
 
@@ -44,7 +50,7 @@ import { t } from "../lib/i18n";
 type Topic = { id: string; icon: Icon; title: string; what: string; steps?: ReactNode[]; tip?: string };
 type Role = { id: string; icon: Icon; title: string; who: string; topics: Topic[] };
 
-const ROLES: Role[] = [
+export const ROLES: Role[] = [
   {
     id: "bidders",
     icon: HandCoinsIcon,
@@ -468,33 +474,7 @@ export function Guide() {
 
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               {r.topics.map((tp) => (
-                <details key={tp.id} id={tp.id} open={Boolean(q) || target === tp.id} className="card group scroll-mt-24 p-0 open:md:col-span-2 [&_a]:font-semibold [&_a]:text-brand-700 hover:[&_a]:underline">
-                  <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
-                    <tp.icon size={22} weight="duotone" className="shrink-0 text-brand-600" aria-hidden="true" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{tp.title}</span>
-                      <span className="block text-sm text-stone-500 group-open:hidden">{tp.what}</span>
-                    </span>
-                    <CaretDownIcon size={16} weight="bold" className="shrink-0 text-stone-400 transition group-open:rotate-180" aria-hidden="true" />
-                  </summary>
-                  <div className="space-y-3 border-t border-[var(--line)] px-4 pt-3 pb-5 text-[15px] leading-relaxed text-stone-700 sm:pl-[3.25rem]">
-                    <p>{tp.what}</p>
-                    {tp.steps && (
-                      <ol className="space-y-2">
-                        {tp.steps.map((s, i) => (
-                          <li key={i} className="flex gap-3">
-                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-400 text-xs font-bold text-ink tabular-nums">{i + 1}</span>
-                            <span>{s}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                    {tp.tip && <p className="rounded-xl bg-brand-400/10 px-3.5 py-2.5 text-sm text-stone-700 ring-1 ring-brand-400/30">{tp.tip}</p>}
-                    <a href={`#${tp.id}`} className="inline-block text-xs text-stone-500">
-                      {t("Link to this")}
-                    </a>
-                  </div>
-                </details>
+                <TopicCard key={tp.id} tp={tp} open={Boolean(q) || target === tp.id} />
               ))}
             </div>
           </section>
@@ -524,5 +504,69 @@ export function Guide() {
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * One topic. Closed: icon, title and what it is for. Open: the steps, and for
+ * topics with a live demo, the demo beside them; the step the demo is acting
+ * out lights up so reading and watching stay together.
+ */
+function TopicCard({ tp, open: startOpen }: { tp: Topic; open: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  const [step, setStep] = useState<number | null>(null);
+  const onStep = useCallback((s: number | null) => setStep(s), []);
+  const demo: DemoId | null = hasDemo(tp.id) ? tp.id : null;
+  const side = demo != null && !WIDE_DEMOS.includes(demo);
+
+  return (
+    <details
+      id={tp.id}
+      open={startOpen || undefined}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className={`card group scroll-mt-24 p-0 open:md:col-span-2 [&_a]:font-semibold [&_a]:text-brand-700 hover:[&_a]:underline`}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+        <tp.icon size={22} weight="duotone" className="shrink-0 text-brand-600" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2 font-semibold">
+            {tp.title}
+            {demo && (
+              <span className="chip gap-1 bg-brand-400/15 py-0 text-[10px] text-brand-700">
+                <PlayIcon size={10} weight="fill" aria-hidden="true" /> {t("Live demo")}
+              </span>
+            )}
+          </span>
+          <span className="block text-sm text-stone-500 group-open:hidden">{tp.what}</span>
+        </span>
+        <CaretDownIcon size={16} weight="bold" className="shrink-0 text-stone-400 transition group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className={`grid gap-5 border-t border-[var(--line)] px-4 pt-4 pb-5 ${side ? "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start" : ""}`}>
+        <div className={`space-y-3 text-[15px] leading-relaxed text-stone-700 ${demo ? "" : "sm:pl-[2.25rem]"}`}>
+          <p>{tp.what}</p>
+          {tp.steps && (
+            <ol className="space-y-1.5">
+              {tp.steps.map((s, i) => (
+                <li key={i} className={`guide-step flex gap-3 px-1 py-1 ${step === i ? "guide-step-on" : ""}`} aria-current={step === i ? "step" : undefined}>
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-400 text-xs font-bold text-ink tabular-nums">{i + 1}</span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {tp.tip && <p className="rounded-xl bg-brand-400/10 px-3.5 py-2.5 text-sm text-stone-700 ring-1 ring-brand-400/30">{tp.tip}</p>}
+          <a href={`#${tp.id}`} className="inline-block text-xs text-stone-500">
+            {t("Link to this")}
+          </a>
+        </div>
+        {demo && open && (
+          <div className={side ? "order-first lg:order-none" : ""}>
+            <Suspense fallback={<Skeleton className="h-64 rounded-[18px]" />}>
+              <TopicDemo id={demo} onStep={onStep} />
+            </Suspense>
+          </div>
+        )}
+      </div>
+    </details>
   );
 }

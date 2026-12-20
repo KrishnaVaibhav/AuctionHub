@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CaretLeftIcon, CaretRightIcon, WifiSlashIcon, PackageIcon } from "@phosphor-icons/react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useAuth } from "../lib/auth";
@@ -11,7 +11,7 @@ import { useCloseDue } from "../lib/useCloseDue";
 import { useQuickBid, type QuickBidState } from "../lib/useQuickBid";
 import { useProfileNames } from "../lib/profiles";
 import type { Auction, Lot, LotMedia } from "../lib/types";
-import { AuctionBadge, LotBadge } from "../components/StatusBadge";
+import { AuctionBadge } from "../components/StatusBadge";
 import { BidPanel } from "../components/BidPanel";
 import { DesktopChat, FloatingChat } from "../components/FloatingChat";
 import { LotGallery } from "../components/LotGallery";
@@ -39,10 +39,10 @@ import { WatchParty } from "../components/live/WatchParty";
 import { HostRoomControls } from "../components/live/HostRoomControls";
 import { usePageTitle } from "../lib/usePageTitle";
 import { useOnline } from "../lib/useOnline";
-import { MediaThumb } from "../components/MediaThumb";
 import { ShareButton } from "../components/ShareButton";
 import { Masthead } from "../components/Masthead";
 import { EmptyState } from "../components/EmptyState";
+import { LotCard } from "../components/LotCard";
 
 type Tab = "lot" | "lots" | "bids" | "results" | "games" | "party" | "replay" | "chat";
 
@@ -467,45 +467,21 @@ function LotGrid({
         const biddable = auction.status === "live" && l.status === "open" && l.sale_type === "english" && userId != null && !isTeam;
         const note = quick.msg?.lotId === l.id ? quick.msg : null;
         return (
-          // The whole card opens the lot (a stretched button); the bid button sits above it.
-          <div key={l.id} style={{ "--i": Math.min(i, 8) } as CSSProperties} className={`card enter group relative flex gap-3 p-3 card-hover ${selectedId === l.id ? "ring-2 ring-brand-500" : ""}`}>
-            <button type="button" onClick={() => onOpen(l.id)} className="absolute inset-0 rounded-[inherit]" aria-label={t("Open lot #{n}: {title}", { n: l.position + 1, title: l.title })} />
-            <div className="pointer-events-none h-20 w-20 shrink-0 overflow-hidden rounded-[6px] bg-stone-100">
-              {cover ? (
-                <MediaThumb media={cover} sizes="80px" className="h-full w-full transition duration-700 ease-[var(--ease-spring)] group-hover:scale-110" />
-              ) : (
-                <div className="flex h-full items-center justify-center font-mono text-xs text-stone-500">#{l.position + 1}</div>
-              )}
-            </div>
-            <div className="pointer-events-none min-w-0 flex-1">
-              <p className="line-clamp-1 text-sm font-semibold">
-                <span className="mr-1 text-stone-500">#{l.position + 1}</span>
-                {l.title}
-              </p>
-              <p className="font-display text-lg font-extrabold tabular-nums">{money(l.current_bid ?? l.start_price, auction.settings)}</p>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
-                <LotBadge status={l.status} />
-                {l.status === "open" && auction.status === "live" && <Countdown endsAt={l.ends_at} />}
-                {leader && <span className="truncate">{t(l.status === "sold" ? "Won by {name}" : "Leader: {name}", { name: leader })}</span>}
-              </div>
-              {biddable && (
-                <div className="pointer-events-auto relative mt-2 flex flex-wrap items-center gap-2">
-                  {mine ? (
-                    <span className="chip bg-emerald-100 text-emerald-800">{t("You're winning")}</span>
-                  ) : (
-                    <button type="button" className="btn-accent px-3 py-1.5 text-xs" disabled={quick.busyId === l.id} onClick={() => void quick.bid(l)}>
-                      {quick.busyId === l.id ? t("Bidding...") : t("Bid {amount}", { amount: money(minNextBid(l, auction.settings), auction.settings) })}
-                    </button>
-                  )}
-                </div>
-              )}
-              {note && (
-                <p role="status" className={`mt-1 text-xs font-medium ${note.ok ? "text-emerald-700" : "text-red-600"}`}>
-                  {note.text}
-                </p>
-              )}
-            </div>
-          </div>
+          <LotCard
+            key={l.id}
+            lot={l}
+            auction={auction}
+            cover={cover}
+            index={i}
+            leader={leader}
+            mine={mine}
+            biddable={biddable}
+            busy={quick.busyId === l.id}
+            note={note}
+            selected={selectedId === l.id}
+            onOpen={() => onOpen(l.id)}
+            onBid={() => void quick.bid(l)}
+          />
         );
       })}
     </div>

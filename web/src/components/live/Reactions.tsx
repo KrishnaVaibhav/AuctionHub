@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { prefersReducedMotion } from "../../lib/fun";
 import { t } from "../../lib/i18n";
 
-const EMOJI = ["🔥", "👏", "😮", "😂", "💸", "❤️"];
+export const EMOJI = ["🔥", "👏", "😮", "😂", "💸", "❤️"];
 const BUCKET_MS = 15_000;
 const BUCKETS = 20; // 5 minutes
 const COMBO_MS = 1500;
@@ -31,17 +31,55 @@ interface Floater {
  * last five minutes.
  */
 export function Reactions({ auctionId, showHeat }: { auctionId: string; showHeat: boolean }) {
+  const room = useReactionRoom();
+  const channel = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const { spawn, tick } = room;
+
+  useEffect(() => {
+    const ch = supabase
+      .channel(`reactions:${auctionId}`, { config: { broadcast: { self: false } } })
+      .on("broadcast", { event: "react" }, ({ payload }) => {
+        const e = String((payload as { e?: string }).e ?? "");
+        if (EMOJI.includes(e)) spawn(e, false);
+      })
+      .subscribe();
+    channel.current = ch;
+    // Shift the heat strip every bucket.
+    const id = setInterval(tick, BUCKET_MS);
+    return () => {
+      clearInterval(id);
+      channel.current = null;
+      void supabase.removeChannel(ch);
+    };
+  }, [auctionId, spawn, tick]);
+
+  return (
+    <ReactionsView
+      {...room}
+      showHeat={showHeat}
+      onSend={(e) => {
+        if (room.press(e)) void channel.current?.send({ type: "broadcast", event: "react", payload: { e } });
+      }}
+    />
+  );
+}
+
+/**
+ * The room's reaction state, with no network: floaters, the heat strip, the
+ * combo counter and the pressed button. `press` throttles your own taps and
+ * returns whether the tap counted. The user guide's demo uses it as is.
+ */
+export function useReactionRoom() {
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const [heat, setHeat] = useState<number[]>(() => Array(BUCKETS).fill(0));
   const [combo, setCombo] = useState<{ emoji: string; n: number; key: number } | null>(null);
   const [pressed, setPressed] = useState<string | null>(null);
-  const channel = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const last = useRef(0);
   const nextId = useRef(0);
   const comboRef = useRef<{ emoji: string; n: number; at: number }>({ emoji: "", n: 0, at: 0 });
   const comboTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const spawn = (emoji: string, mine: boolean) => {
+  const spawn = useCallback((emoji: string, mine: boolean) => {
     setHeat((h) => {
       const next = h.slice();
       next[next.length - 1] += 1;
@@ -70,37 +108,45 @@ export function Reactions({ auctionId, showHeat }: { auctionId: string; showHeat
     };
     setFloaters((all) => [...all.slice(-40), f]);
     setTimeout(() => setFloaters((all) => all.filter((x) => x.id !== id)), ms);
-  };
+  }, []);
 
-  useEffect(() => {
-    const ch = supabase
-      .channel(`reactions:${auctionId}`, { config: { broadcast: { self: false } } })
-      .on("broadcast", { event: "react" }, ({ payload }) => {
-        const e = String((payload as { e?: string }).e ?? "");
-        if (EMOJI.includes(e)) spawn(e, false);
-      })
-      .subscribe();
-    channel.current = ch;
-    // Shift the heat strip every bucket.
-    const id = setInterval(() => setHeat((h) => [...h.slice(1), 0]), BUCKET_MS);
-    return () => {
-      clearInterval(id);
-      clearTimeout(comboTimer.current);
-      channel.current = null;
-      void supabase.removeChannel(ch);
-    };
-  }, [auctionId]);
+  useEffect(() => () => clearTimeout(comboTimer.current), []);
 
-  function send(emoji: string) {
-    const now = Date.now();
-    if (now - last.current < 250) return;
-    last.current = now;
-    setPressed(emoji);
-    setTimeout(() => setPressed((p) => (p === emoji ? null : p)), 400);
-    spawn(emoji, true);
-    void channel.current?.send({ type: "broadcast", event: "react", payload: { e: emoji } });
-  }
+  const tick = useCallback(() => setHeat((h) => [...h.slice(1), 0]), []);
 
+  /** Your own tap: throttled to one every 250 ms; true when it counted. */
+  const press = useCallback(
+    (emoji: string) => {
+      const now = Date.now();
+      if (now - last.current < 250) return false;
+      last.current = now;
+      setPressed(emoji);
+      setTimeout(() => setPressed((p) => (p === emoji ? null : p)), 400);
+      spawn(emoji, true);
+      return true;
+    },
+    [spawn],
+  );
+
+  return { floaters, heat, combo, pressed, spawn, press, tick };
+}
+
+/** The lane of rising reactions and the dock. Fixed to the screen (or to a containing stage in the guide). */
+export function ReactionsView({
+  floaters,
+  heat,
+  combo,
+  pressed,
+  showHeat,
+  onSend,
+}: {
+  floaters: Floater[];
+  heat: number[];
+  combo: { emoji: string; n: number; key: number } | null;
+  pressed: string | null;
+  showHeat: boolean;
+  onSend: (emoji: string) => void;
+}) {
   const peak = Math.max(1, ...heat);
 
   return (
@@ -136,8 +182,9 @@ export function Reactions({ auctionId, showHeat }: { auctionId: string; showHeat
             <button
               key={e}
               type="button"
+              data-emoji={e}
               className={`react-btn relative flex h-10 w-10 items-center justify-center rounded-full text-xl sm:h-11 sm:w-11 sm:text-2xl ${pressed === e ? "react-pressed" : ""}`}
-              onClick={() => send(e)}
+              onClick={() => onSend(e)}
               aria-label={t("React {emoji}", { emoji: e })}
             >
               {e}
