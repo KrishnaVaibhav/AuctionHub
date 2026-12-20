@@ -46,6 +46,7 @@ const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard").then((m
 const Privacy = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Privacy })));
 const HostProfile = lazy(() => import("./pages/HostProfile").then((m) => ({ default: m.HostProfile })));
 const Support = lazy(() => import("./pages/Support").then((m) => ({ default: m.Support })));
+const Guide = lazy(() => import("./pages/Guide").then((m) => ({ default: m.Guide })));
 const Terms = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Terms })));
 const SeasonTable = lazy(() => import("./pages/SeasonTable").then((m) => ({ default: m.SeasonTable })));
 
@@ -64,6 +65,7 @@ const router = createBrowserRouter([
       { path: "/privacy", element: page(<Privacy />) },
       { path: "/terms", element: page(<Terms />) },
       { path: "/support", element: page(<Support />) },
+      { path: "/guide", element: page(<Guide />) },
       { path: "/u/:username", element: page(<HostProfile />) },
       { path: "/league/:id/season", element: page(<SeasonTable />) },
       {
