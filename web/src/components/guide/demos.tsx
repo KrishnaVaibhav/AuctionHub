@@ -15,6 +15,7 @@ import { ThemeSegmented } from "../ThemeToggle";
 import { DemoStage, useLater, useScript, type Beat } from "./DemoStage";
 import { fromNow, RIVAL, sampleAuction, sampleLot, sampleTeam } from "./samples";
 import type { DemoId } from "./demoIds";
+import { CreateDemo, GamesDemo, JoinLeagueDemo, LeagueBidDemo, PhotosDemo, PracticeDemo, RulesDemo, RunRoomDemo, SeasonDemo } from "./moreDemos";
 
 /*
  * Live demos for the user guide, one per topic that has one. Each is the
@@ -178,11 +179,11 @@ function AutoScene({ acted }: { acted: number }) {
 // Anti-snipe and the last seconds: the real countdown and hammer count.
 
 const SNIPE_BEATS: Beat[] = [
-  { ms: 2800, say: "The clock runs down. In the last 30 seconds it turns red.", point: '[data-demo="status"]' },
-  { ms: 3000, say: "A bid lands with seconds left, so the clock goes back up.", point: '[data-demo="price"]' },
-  { ms: 1600, say: "A little later, nobody else bids...", point: '[data-demo="status"]' },
-  { ms: 4300, say: "Going once, going twice, last call." },
-  { ms: 3000, say: "Sold: the highest bid when the clock ends wins.", point: '[data-demo="status"]' },
+  { ms: 2800, say: "The clock runs down. In the last 30 seconds it turns red.", point: '[data-demo="status"]', step: 0 },
+  { ms: 3000, say: "A bid lands with seconds left, so the clock goes back up.", point: '[data-demo="price"]', step: 1 },
+  { ms: 1600, say: "A little later, nobody else bids...", point: '[data-demo="status"]', step: 1 },
+  { ms: 4300, say: "Going once, going twice, last call.", step: 2 },
+  { ms: 3000, say: "Sold: the highest bid when the clock ends wins.", point: '[data-demo="status"]', step: 3 },
 ];
 
 function SnipeDemo({ onStep }: { onStep: Step }) {
@@ -219,10 +220,10 @@ function SnipeScene({ acted }: { acted: number }) {
 // Sale types: the real list and help text; Dutch runs on the real price formula.
 
 const SALE_BEATS: Beat[] = [
-  { ms: 2400, say: "Standard bidding: bids go up, the highest wins.", point: '[data-sale="english"]', tap: true },
-  { ms: 2400, say: "Sealed bid: nobody sees the bids until the end.", point: '[data-sale="sealed"]', tap: true },
-  { ms: 6200, say: "Dutch: the price falls on a timer. Watch it drop.", point: '[data-sale="dutch"]', tap: true },
-  { ms: 2600, say: "The first person to accept buys at that price.", point: '[data-demo="buy"]', tap: true },
+  { ms: 2400, say: "Standard bidding: bids go up, the highest wins.", point: '[data-sale="english"]', tap: true, step: 0 },
+  { ms: 2400, say: "Sealed bid: nobody sees the bids until the end.", point: '[data-sale="sealed"]', tap: true, step: 2 },
+  { ms: 6200, say: "Dutch: the price falls on a timer. Watch it drop.", point: '[data-sale="dutch"]', tap: true, step: 1 },
+  { ms: 2600, say: "The first person to accept buys at that price.", point: '[data-demo="buy"]', tap: true, step: 1 },
 ];
 
 function SaleTypesDemo({ onStep }: { onStep: Step }) {
@@ -295,10 +296,10 @@ function DutchClock({ lot, bought, onBuy }: { lot: Lot; bought: number | null; o
 // Reactions: the real dock and floaters (no network: taps stay on this page).
 
 const REACT_BEATS: Beat[] = [
-  { ms: 1800, say: "Tap an emoji: it floats up for everyone in the room.", point: '[data-emoji="🔥"]', tap: true },
-  { ms: 1200, say: "The room piles on...", point: '[data-emoji="🔥"]', tap: true },
-  { ms: 2600, say: "...and three of the same in a row start a combo.", point: '[data-emoji="🔥"]', tap: true },
-  { ms: 2400, say: "Each one is short and light. Try the others.", point: '[data-emoji="👏"]', tap: true },
+  { ms: 1800, say: "Tap an emoji: it floats up for everyone in the room.", point: '[data-emoji="🔥"]', tap: true, step: 0 },
+  { ms: 1200, say: "The room piles on...", point: '[data-emoji="🔥"]', tap: true, step: 1 },
+  { ms: 2600, say: "...and three of the same in a row start a combo.", point: '[data-emoji="🔥"]', tap: true, step: 1 },
+  { ms: 2400, say: "Each one is short and light. Try the others.", point: '[data-emoji="👏"]', tap: true, step: 0 },
 ];
 
 function ReactionsDemo({ onStep }: { onStep: Step }) {
@@ -367,8 +368,11 @@ const CSV_BEATS: Beat[] = [
   { ms: 2800, say: "Every row is now a lot. Extra columns become its details.", point: '[data-demo="imported"]', step: 2 },
 ];
 
+// In the league topic the sheet steps come after the three rule steps.
+const LEAGUE_CSV_BEATS: Beat[] = CSV_BEATS.map((b) => ({ ...b, step: (b.step ?? 0) + 3 }));
+
 function CsvDemo({ onStep, league = false }: { onStep: Step; league?: boolean }) {
-  return <DemoStage beats={CSV_BEATS} onStep={onStep}>{(acted) => <CsvScene acted={acted} league={league} />}</DemoStage>;
+  return <DemoStage beats={league ? LEAGUE_CSV_BEATS : CSV_BEATS} onStep={onStep}>{(acted) => <CsvScene acted={acted} league={league} />}</DemoStage>;
 }
 
 function CsvScene({ acted, league }: { acted: number; league: boolean }) {
@@ -439,10 +443,10 @@ function CsvScene({ acted, league }: { acted: number; league: boolean }) {
 // Progress: the real level bar and the chip that appears from level 3.
 
 const XP_BEATS: Beat[] = [
-  { ms: 2400, say: "You start at level 1." },
-  { ms: 2400, say: "Watching live rooms, chatting and guessing prices add XP.", point: '[data-demo="xp"]' },
-  { ms: 2600, say: "From level 3, a level chip shows next to your name in chat.", point: '[data-demo="chip"]' },
-  { ms: 2400, say: "Each level needs a little more XP than the last. Spending never earns XP." },
+  { ms: 2400, say: "You start at level 1.", step: 0 },
+  { ms: 2400, say: "Watching live rooms, chatting and guessing prices add XP.", point: '[data-demo="xp"]', step: 1 },
+  { ms: 2600, say: "From level 3, a level chip shows next to your name in chat.", point: '[data-demo="chip"]', step: 2 },
+  { ms: 2400, say: "Each level needs a little more XP than the last. Spending never earns XP.", step: 1 },
 ];
 
 function ProgressDemo({ onStep }: { onStep: Step }) {
@@ -489,6 +493,15 @@ const DEMOS: Record<DemoId, (p: { onStep: Step }) => React.JSX.Element> = {
   "league-setup": (p) => <CsvDemo {...p} league />,
   progress: ProgressDemo,
   look: ThemeDemo,
+  create: CreateDemo,
+  rules: RulesDemo,
+  photos: PhotosDemo,
+  "join-league": JoinLeagueDemo,
+  "league-bid": LeagueBidDemo,
+  practice: PracticeDemo,
+  "run-room": RunRoomDemo,
+  games: GamesDemo,
+  season: SeasonDemo,
 };
 
 export default function TopicDemo({ id, onStep }: { id: DemoId; onStep: Step }) {
