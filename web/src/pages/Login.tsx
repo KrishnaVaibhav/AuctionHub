@@ -1,9 +1,10 @@
 import { t } from "../lib/i18n";
 import { useState, type FormEvent } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 import { supabase, errorMessage } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { usePageTitle } from "../lib/usePageTitle";
+import { LEGAL } from "../lib/legal";
 
 type Mode = "signin" | "signup" | "magic";
 
@@ -19,6 +20,7 @@ export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,11 @@ export function Login() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: redirectTo, data: { display_name: displayName } },
+          // The age and terms confirmation is kept with the account (which version, and when).
+          options: {
+            emailRedirectTo: redirectTo,
+            data: { display_name: displayName, terms_version: LEGAL.version, terms_accepted_at: new Date().toISOString(), age_confirmed: true },
+          },
         });
         if (error) throw error;
         if (!data.session) setMessage(t("Check your email to confirm your account."));
@@ -131,6 +137,22 @@ export function Login() {
             />
           </div>
         )}
+        {mode === "signup" && (
+          <label className="flex items-start gap-3 text-sm leading-snug text-stone-600">
+            <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand-500)]" />
+            <span>
+              {t("I am {age} or older and I agree to the", { age: LEGAL.minAge })}{" "}
+              <Link to="/terms" target="_blank" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+                {t("Terms")}
+              </Link>{" "}
+              {t("and")}{" "}
+              <Link to="/privacy" target="_blank" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+                {t("Privacy Policy")}
+              </Link>
+              .
+            </span>
+          </label>
+        )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         {message && <p className="text-sm text-emerald-700">{message}</p>}
         <button className="btn-accent w-full py-3" disabled={busy}>
@@ -144,6 +166,17 @@ export function Login() {
       <button className="btn-ghost w-full py-3" onClick={() => void google()}>
         {t("Continue with Google")}
       </button>
+      <p className="mt-4 text-center text-xs leading-relaxed text-stone-500">
+        {t("By continuing you confirm you are {age} or older and agree to the", { age: LEGAL.minAge })}{" "}
+        <Link to="/terms" className="underline underline-offset-2">
+          {t("Terms")}
+        </Link>{" "}
+        {t("and")}{" "}
+        <Link to="/privacy" className="underline underline-offset-2">
+          {t("Privacy Policy")}
+        </Link>
+        .
+      </p>
     </div>
     </div>
     </div>

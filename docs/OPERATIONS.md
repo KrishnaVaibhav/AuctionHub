@@ -63,6 +63,13 @@ psql "$DB_URL" -c "SET session_replication_role = replica" -f backup/data.sql
 GitHub disables scheduled workflows in a public repo after 60 days with no commits. Push something, or run the
 workflow by hand, at least every two months.
 
+## 2b. Keep-alive (free plan)
+
+`.github/workflows/keepalive.yml` reads one public row through the API on Monday, Wednesday and Friday (06:17 UTC),
+so the free Supabase project is never idle long enough to pause. It uses the `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+repository secrets. A failed run emails the repository owner: open the Supabase dashboard and restore the project.
+GitHub disables scheduled workflows after 60 days without commits; run it by hand from Actions if that happens.
+
 ## 3. Error monitoring (Sentry, optional)
 
 1. Create a free Sentry account and a **React** project. Copy its DSN.
