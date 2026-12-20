@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import {
   ArrowsLeftRightIcon,
   BellIcon,
+  BellRingingIcon,
   BroadcastIcon,
   BriefcaseIcon,
   CalendarDotsIcon,
@@ -26,6 +27,7 @@ import {
   PackageIcon,
   PlusCircleIcon,
   ShareNetworkIcon,
+  SealCheckIcon,
   ShieldCheckIcon,
   SmileyIcon,
   StarIcon,
@@ -45,7 +47,9 @@ import {
  * a tip, and real situations it helps with.
  */
 export type UseCase = { who: string; story: ReactNode };
-export type Topic = { id: string; icon: Icon; title: string; what: string; steps?: ReactNode[]; tip?: string; cases?: UseCase[] };
+/** Where in the app a topic happens, for its "Open" button. Must be a real route (a test checks). */
+export type Go = { to: string; label: string };
+export type Topic = { id: string; icon: Icon; title: string; what: string; steps?: ReactNode[]; tip?: string; cases?: UseCase[]; go?: Go; added?: string };
 export type Role = { id: string; icon: Icon; title: string; who: string; topics: Topic[] };
 
 export const ROLES: Role[] = [
@@ -57,6 +61,7 @@ export const ROLES: Role[] = [
     topics: [
       {
         id: "find",
+        go: { to: "/", label: "Browse auctions" },
         icon: MagnifyingGlassIcon,
         title: "Find an auction",
         what: "Browse what is live now, coming up, or ended.",
@@ -74,6 +79,7 @@ export const ROLES: Role[] = [
       },
       {
         id: "bid",
+        go: { to: "/", label: "Browse auctions" },
         icon: GavelIcon,
         title: "Place a bid",
         what: "Bids go up in steps the host sets. The highest bid when the clock ends wins.",
@@ -139,6 +145,7 @@ export const ROLES: Role[] = [
       },
       {
         id: "watch",
+        go: { to: "/me", label: "See what you watch" },
         icon: StarIcon,
         title: "Watch lots and get alerts",
         what: "Keep an eye on lots without bidding.",
@@ -150,7 +157,38 @@ export const ROLES: Role[] = [
         cases: [{ who: "Planner", story: "Ananya stars five lots on Friday, gets a reminder as each one closes on Sunday, and bids only on the two that are still cheap." }],
       },
       {
+        id: "saved-search",
+        icon: BellRingingIcon,
+        title: "Saved searches",
+        what: "Tell AuctionHub what you are looking for. You get a notification when new lots match.",
+        go: { to: "/account", label: "Open Account" },
+        added: "2026-12-20",
+        steps: [
+          "Open Account and scroll to Saved searches.",
+          "Type words to match (like Rolex), pick a category, and set the most you want the start price to be.",
+          "Save. New lots are checked every 15 minutes; matches arrive as a notification.",
+          "Delete a search with the bin when you have found what you wanted.",
+        ],
+        tip: "Allow notifications (the bell) so matches reach you even when the app is closed.",
+        cases: [{ who: "Hunting one thing", story: "Farhan wants a film camera under ₹8,000. He saves \"Pentax\" in Collectibles with ₹8,000 as the maximum and forgets about it until the alert comes." }],
+      },
+      {
+        id: "trust",
+        icon: SealCheckIcon,
+        title: "Check a host and a fair price",
+        what: "Before you bid, see how a host has done before and what similar lots sold for.",
+        added: "2026-12-20",
+        steps: [
+          "Host badges show on auction cards and host profiles; live auctions from higher-badge hosts are listed first. Bronze: has sold at least one lot. Silver: 10 or more sold, rated 4 stars or more (or not rated yet). Gold: 50 or more sold, 5 or more ratings, 4.5 stars or more.",
+          "Open the host's profile to read their ratings and comments from past buyers.",
+          "On an open lot, a blue note may say what similar lots sold for in the last year. It appears once there are at least 3 public sales to compare.",
+        ],
+        tip: "A price note is a guide, not a valuation. Condition and photos matter more.",
+        cases: [{ who: "First purchase", story: "Leela is new and unsure. She bids with a Gold host whose buyers rate them 4.8, and checks the price note before setting her auto-bid." }],
+      },
+      {
         id: "my-bids",
+        go: { to: "/me", label: "Open My bids" },
         icon: TrophyIcon,
         title: "My bids, wins and paying",
         what: "Everything you bid on, in one place.",
@@ -159,6 +197,7 @@ export const ROLES: Role[] = [
           "When you win, open the lot to message the host privately and agree payment and delivery.",
           "AuctionHub does not take payments. Pay the host the way you both agree.",
           "After the sale, rate the trade so others know who to trust.",
+          "Proud of it? Tap Share on a won lot to post a picture card of your win.",
         ],
         tip: "Only pay once you and the host have agreed the details in the private chat.",
         cases: [{ who: "Winner", story: "Dev wins a lamp, opens it from Won, agrees pickup on Saturday in the private chat, pays on collection and rates the trade." }],
@@ -276,6 +315,7 @@ export const ROLES: Role[] = [
     topics: [
       {
         id: "create",
+        go: { to: "/host/new", label: "New auction" },
         icon: PlusCircleIcon,
         title: "Create an auction",
         what: "Start from a template, then fill in the details.",
@@ -293,6 +333,7 @@ export const ROLES: Role[] = [
       },
       {
         id: "lots",
+        go: { to: "/host", label: "Your auctions" },
         icon: FileCsvIcon,
         title: "Add lots, or import a sheet",
         what: "Each lot has a title, start price, photos or video, and optional details.",
@@ -302,7 +343,7 @@ export const ROLES: Role[] = [
           "Every row becomes a lot. Extra columns (like Condition or Year) become its details.",
           "Use Edit all prices to change start or buy-now prices together.",
         ],
-        tip: "Photos are compressed in your browser before upload, so even large phone photos upload fast.",
+        tip: "Before a photo uploads you can rotate it and crop it to a shape (square, 4:3, 3:4, 16:9). Photos are made smaller in your browser, so big phone photos upload fast. Pick a category and the lot shows what similar lots sold for, to help you set the start price.",
         cases: [{ who: "Big catalogue", story: "A stamp dealer keeps stock in Google Sheets, downloads it as CSV and imports 120 lots in one go." }],
       },
       {
@@ -519,6 +560,7 @@ export const ROLES: Role[] = [
     topics: [
       {
         id: "profile",
+        go: { to: "/account", label: "Open Account" },
         icon: UserCircleIcon,
         title: "Profile and contact details",
         what: "Set your display name, username and picture in Account. Your email and phone stay private unless you turn on sharing after a sale.",
@@ -540,13 +582,15 @@ export const ROLES: Role[] = [
       },
       {
         id: "progress",
+        go: { to: "/account", label: "Open Account" },
         icon: TrophyIcon,
         title: "Levels and badges",
         what: "Earn XP by watching, chatting, guessing and rating trades, and badges for moments like your first win. Spending never earns XP.",
-        steps: ["Everyone starts at level 1.", "Watching, chatting, guessing and rating trades add XP.", "From level 3, a level chip shows next to your name in chat.", "Badges mark moments like your first win."],
+        steps: ["Everyone starts at level 1.", "Watching, chatting, guessing and rating trades add XP.", "From level 3, a level chip shows next to your name in chat.", "Badges mark moments like your first win.", "Lots you win in public auctions can show on a Trophy shelf on your profile. Turn it off in Account if you prefer.", "Invite a friend with your link from Account. When they join and win their first lot, you both get a badge."],
       },
       {
         id: "data",
+        go: { to: "/account", label: "Open Account" },
         icon: DownloadSimpleIcon,
         title: "Your data",
         what: "In Account: Download my data, or Delete my account.",
@@ -655,4 +699,173 @@ export const FAQ: [string, ReactNode][] = [
       <Link to="/terms">Terms</Link>.
     </>,
   ],
+];
+
+/** "I want to…": the quickest way in for a common goal. */
+export const GOALS: { label: string; topic: string }[] = [
+  { label: "Buy something", topic: "find" },
+  { label: "Bid without watching", topic: "autobid" },
+  { label: "Hear about new lots", topic: "saved-search" },
+  { label: "Pay and collect a win", topic: "my-bids" },
+  { label: "Sell my things", topic: "create" },
+  { label: "Import a spreadsheet", topic: "lots" },
+  { label: "Run a player auction", topic: "league-setup" },
+  { label: "Draft my team", topic: "join-league" },
+  { label: "Keep chat friendly", topic: "moderate" },
+  { label: "Get my data", topic: "data" },
+];
+
+/**
+ * A problem, in the words the app shows. `shows` is the real message: a test
+ * checks each one still exists (server messages through matchServerText, the
+ * rest in the source), so this list cannot drift from the app.
+ */
+export type Fix = { id: string; problem: string; shows?: string; why: string; fix: string; topic: string };
+
+export const FIXES: Fix[] = [
+  {
+    id: "min-bid",
+    problem: "My bid was refused",
+    shows: "Minimum bid is ₹1,250",
+    why: "Your amount is below the next allowed step.",
+    fix: "Tap the bid button to bid the next step, or type at least the amount shown.",
+    topic: "bid",
+  },
+  {
+    id: "next-only",
+    problem: "I can't type my own amount",
+    shows: "This auction only takes the next bid: ₹1,250",
+    why: "The host turned off custom amounts, so everyone bids one step at a time.",
+    fix: "Use the bid button. Auto-bid still works for the most you will pay.",
+    topic: "bid",
+  },
+  {
+    id: "instant-outbid",
+    problem: "I was outbid a second after bidding",
+    shows: 'Outbid on "Brass desk lamp"',
+    why: "Someone set a higher auto-bid maximum earlier. It answers your bid at once.",
+    fix: "Raise your own maximum if the lot is worth it to you, or let it go.",
+    topic: "autobid",
+  },
+  {
+    id: "reserve",
+    problem: "The top bid didn't win",
+    shows: '"Brass desk lamp" closed unsold (reserve not met)',
+    why: "The host set a hidden minimum (a reserve) and bidding stayed below it.",
+    fix: "Ask the host in chat, or watch the host's next auction.",
+    topic: "snipe",
+  },
+  {
+    id: "offer-declined",
+    problem: "My offer came back",
+    shows: "Your offer of ₹900 was declined. You can make a new one.",
+    why: "The host turned down that amount.",
+    fix: "Make a new, higher offer, or wait for the host to relist.",
+    topic: "sale-types",
+  },
+  {
+    id: "purse",
+    problem: "My league bid button is greyed out",
+    shows: "Not enough purse: ₹2.2Cr left (must keep ₹60L for remaining squad)",
+    why: "You must keep money back to fill your minimum squad at the base price.",
+    fix: "Bid lower, or let this player go. My squad shows your budget per player.",
+    topic: "league-bid",
+  },
+  {
+    id: "category-cap",
+    problem: "I can't bid on this player",
+    shows: "Your team already has 2 Wicketkeeper players",
+    why: "The host limited how many players of each role a team can have.",
+    fix: "Bid for a different role. Trades after the auction can rebalance.",
+    topic: "my-squad",
+  },
+  {
+    id: "rtm-window",
+    problem: "A pop-up asks me to match a price",
+    shows: "Match ₹2Cr to keep this player. Decide quickly.",
+    why: "This player was yours, and you have a right-to-match card left.",
+    fix: "Match to keep the player at that price, or let them go. The window is short.",
+    topic: "rtm",
+  },
+  {
+    id: "slow-mode",
+    problem: "My chat message won't send",
+    shows: "Slow mode: wait 10 seconds between messages",
+    why: "The host turned on slow mode to keep a busy chat readable.",
+    fix: "Wait for the seconds shown, then send.",
+    topic: "moderate",
+  },
+  {
+    id: "offline",
+    problem: "Prices stopped moving",
+    shows: "You're offline. Live prices and chat resume when you're back.",
+    why: "Your device lost its connection.",
+    fix: "Check Wi-Fi or mobile data. Everything catches up by itself when you are back.",
+    topic: "bid",
+  },
+  {
+    id: "reconnecting",
+    problem: "A yellow bar says it is reconnecting",
+    shows: "Reconnecting… Prices may be a few seconds behind.",
+    why: "You are online, but the live link to the room dropped for a moment.",
+    fix: "Wait a few seconds. If it stays, reload the page before you bid.",
+    topic: "snipe",
+  },
+  {
+    id: "no-alerts",
+    problem: "I don't get notifications",
+    why: "The browser was not allowed to show them, or they were blocked later.",
+    fix: "Tap the bell and allow notifications. If you blocked them, allow them again in your browser's site settings.",
+    topic: "alerts",
+  },
+  {
+    id: "private",
+    problem: "I can't find an auction a friend told me about",
+    why: "It is unlisted or private, so it is not in the public list.",
+    fix: "Ask for the link. For a private auction you also need the invite code.",
+    topic: "find",
+  },
+  {
+    id: "photos-unmatched",
+    problem: "My dropped photos became new lots",
+    why: "Their file names matched no lot number or title.",
+    fix: "Rename them like 12.jpg or brass-lamp.jpg, then drop them again. Remove the extra lots.",
+    topic: "photos",
+  },
+];
+
+/** Words you will see in the app, in plain English. */
+export const GLOSSARY: { term: string; means: string; topic: string }[] = [
+  { term: "Lot", means: "One thing (or one player) up for sale.", topic: "lots" },
+  { term: "Bid step", means: "How much each new bid must add to the last one.", topic: "rules" },
+  { term: "Auto-bid", means: "Your secret maximum. The app bids the smallest step for you, up to it.", topic: "autobid" },
+  { term: "Anti-snipe", means: "A late bid adds time, so nobody wins in the last second.", topic: "snipe" },
+  { term: "Reserve", means: "A hidden minimum. Below it the lot may not sell.", topic: "snipe" },
+  { term: "Buy now", means: "A price that ends the lot at once if someone pays it.", topic: "sale-types" },
+  { term: "Dutch", means: "The price falls over time; the first to accept buys.", topic: "sale-types" },
+  { term: "Sealed bid", means: "Bids are hidden until the lot closes; the highest wins.", topic: "sale-types" },
+  { term: "Stagger", means: "Lots close one after another, a set time apart, instead of all at once.", topic: "rules" },
+  { term: "Unlisted", means: "Anyone with the link can open it, but it is not listed.", topic: "visibility" },
+  { term: "Invite code", means: "The code a private auction asks for.", topic: "visibility" },
+  { term: "Co-host", means: "A helper who can edit lots and run the room.", topic: "cohost" },
+  { term: "Purse", means: "A league team's money for buying players.", topic: "league-bid" },
+  { term: "Base price", means: "Where bidding for a player starts.", topic: "league-setup" },
+  { term: "Max bid", means: "The most a league team can bid now, keeping money back for empty squad places.", topic: "league-bid" },
+  { term: "Squad minimum", means: "How many players each team must end with.", topic: "league-setup" },
+  { term: "Retention", means: "A player a team keeps from last season, paid from its purse.", topic: "rtm" },
+  { term: "Right to match", means: "A card that lets a team match the winning price for its former player.", topic: "rtm" },
+  { term: "XP", means: "Points for taking part. For fun only; spending earns none.", topic: "progress" },
+  { term: "Host badge", means: "Bronze, Silver or Gold, from a host's sales and ratings.", topic: "trust" },
+];
+
+/** Recent changes to the app, newest first, each pointing at the topic that explains it. */
+export const WHATS_NEW: { date: string; what: string; topic: string }[] = [
+  { date: "2026-12-20", what: "Saved searches and host badges explained, with a problem fixer and glossary here in the guide.", topic: "saved-search" },
+  { date: "2026-12-20", what: "Tutorials and live demos in this guide.", topic: "create" },
+  { date: "2026-12-20", what: "Photos open small first, then sharpen when they are on screen.", topic: "lots" },
+  { date: "2026-11-30", what: "Hosts can close any lot with a 3, 2, 1 countdown on every screen.", topic: "run-room" },
+  { date: "2026-11-30", what: "League hosts can add 15 or 30 seconds to the player on the block.", topic: "league-run" },
+  { date: "2026-11-30", what: "My squad tab, and a full view of every player with all photos.", topic: "my-squad" },
+  { date: "2026-11-30", what: "League bids explain why they are not allowed; a red banner says when you are outbid; a bid bar sticks to the bottom on phones.", topic: "league-bid" },
+  { date: "2026-11-30", what: "Reactions reach every viewer, with combo counters.", topic: "room-fun" },
 ];
