@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
-import { DotsThreeCircleIcon, GavelIcon, HandCoinsIcon, SignInIcon, StorefrontIcon, UserCircleIcon, WifiSlashIcon, XIcon } from "@phosphor-icons/react";
+import { DotsThreeCircleIcon, GavelIcon, QuestionIcon, HandCoinsIcon, SignInIcon, StorefrontIcon, UserCircleIcon, WifiSlashIcon, XIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useAuth } from "../lib/auth";
 import { supabase, supabaseConfigured } from "../lib/supabase";
@@ -93,6 +93,9 @@ export function Layout() {
 
           <div className="ml-auto hidden items-center gap-1 md:flex">
             <NotificationBell notes={notes} />
+            <Link viewTransition to="/guide" className="flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition hover:bg-stone-900/5 hover:text-stone-900 md:h-10 md:w-10" title={t("User guide")} aria-label={t("User guide")}>
+              <QuestionIcon size={20} weight="bold" aria-hidden="true" />
+            </Link>
             <LanguagePicker />
             <ThemeToggle />
             {session ? (
@@ -114,6 +117,9 @@ export function Layout() {
 
           <div className="ml-auto flex items-center md:hidden">
             <NotificationBell notes={notes} />
+            <Link viewTransition to="/guide" className="flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition hover:bg-stone-900/5 hover:text-stone-900 md:h-10 md:w-10" title={t("User guide")} aria-label={t("User guide")}>
+              <QuestionIcon size={20} weight="bold" aria-hidden="true" />
+            </Link>
             <ThemeToggle />
             <button className="btn-icon" onClick={() => setMenuOpen((o) => !o)} aria-label={t("Menu")} aria-expanded={menuOpen}>
               {menuOpen ? <XIcon size={22} weight="bold" aria-hidden="true" /> : <DotsThreeCircleIcon size={24} aria-hidden="true" />}
@@ -214,6 +220,7 @@ export function Layout() {
             </nav>
             <nav aria-label={t("Help")} className="flex flex-col gap-2 text-sm">
               <p className="mb-1 font-mono text-[11px] tracking-[0.18em] text-stone-500 uppercase">{t("Help")}</p>
+              <Link viewTransition to="/guide" className="w-fit text-stone-700 hover:text-brand-400">{t("User guide")}</Link>
               <Link viewTransition to="/support" className="w-fit text-stone-700 hover:text-brand-400">{t("Support")}</Link>
               <Link viewTransition to="/privacy" className="w-fit text-stone-700 hover:text-brand-400">{t("Privacy")}</Link>
               <Link viewTransition to="/terms" className="w-fit text-stone-700 hover:text-brand-400">{t("Terms")}</Link>
