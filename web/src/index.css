@@ -1446,3 +1446,121 @@ html:not(:lang(en)) .hero-title {
   --color-stone-50: #181a1f;
   --color-stone-100: #2a2e35;
 }
+
+/*
+ * User guide demos (components/guide): the real components on sample data,
+ * on a dotted stage, with a pointer that travels to the part being explained
+ * and taps it. The stage is a containing block for absolute overlays (the
+ * hammer count) and for fixed ones (the reactions dock), so they stay inside.
+ */
+@layer components {
+  .demo {
+    margin: 0;
+  }
+  .demo-stage {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
+    contain: layout paint;
+    min-height: 11rem;
+    padding: 2.75rem 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 18px 18px 0 0;
+    background-color: var(--color-stone-50);
+    background-image: radial-gradient(var(--line-strong) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    @media (width >= 40rem) {
+      padding-inline: 1.75rem;
+    }
+  }
+  .demo-label {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-stone-500);
+  }
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem 0.6rem 1rem;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+    background: var(--color-white);
+    min-height: 3.25rem;
+  }
+  .demo-pointer {
+    position: absolute;
+    top: -3px;
+    left: -4px;
+    z-index: 30;
+    pointer-events: none;
+    color: var(--color-ink);
+    filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+    transition: transform 560ms var(--ease-spring);
+  }
+  .demo-tap {
+    position: absolute;
+    top: -12px;
+    left: -12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: 2px solid var(--color-brand-400);
+    animation: demo-tap 700ms var(--ease-spring) 520ms both;
+  }
+  @keyframes demo-tap {
+    from {
+      opacity: 1;
+      scale: 0.3;
+    }
+    to {
+      opacity: 0;
+      scale: 1.9;
+    }
+  }
+  .demo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-stone-300);
+    transition:
+      width 300ms var(--ease-spring),
+      background-color 200ms;
+  }
+  .demo-dot-past {
+    background: var(--color-brand-300);
+  }
+  .demo-dot-on {
+    width: 20px;
+    background: var(--color-brand-400);
+  }
+  /* The numbered step a demo is acting out lights up, so reading and watching stay together. */
+  .guide-step {
+    transition:
+      background-color 300ms,
+      box-shadow 300ms;
+    border-radius: 12px;
+  }
+  .guide-step-on {
+    background: rgb(245 158 11 / 0.1);
+    box-shadow: 0 0 0 6px rgb(245 158 11 / 0.1);
+  }
+  /* Text typed into a demo field shows a caret while it is being written. */
+  .demo-typing {
+    caret-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgb(245 158 11 / 0.35);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo-pointer {
+      display: none;
+    }
+  }
+}

@@ -55,7 +55,7 @@ export function MySquad({
           </div>
           <span className="font-display text-6xl leading-none font-extrabold tracking-tighter opacity-30">{team.short_name}</span>
         </div>
-        <dl className="grid grid-cols-2 gap-px bg-black/10 sm:grid-cols-3 lg:grid-cols-6">
+        <dl data-demo="squad-stats" className="grid grid-cols-2 gap-px bg-black/10 sm:grid-cols-3 lg:grid-cols-6">
           {stats.map(([label, value]) => (
             <div key={label} className="px-5 py-4" style={{ background: team.color }}>
               <dt className="text-[11px] font-semibold tracking-wider uppercase opacity-70">{label}</dt>
@@ -76,7 +76,7 @@ export function MySquad({
             const over = base > 0 ? Math.round(((paid - base) / base) * 100) : 0;
             const fields = Object.entries(l.custom_fields ?? {});
             return (
-              <li key={l.id} className="card card-hover group relative flex flex-col overflow-hidden">
+              <li key={l.id} data-demo="player" className="card card-hover group relative flex flex-col overflow-hidden">
                 {/* The whole card opens the full view; the visible "View player" label says so. */}
                 <button type="button" className="absolute inset-0 z-10 rounded-[inherit]" onClick={() => setViewing(i)} aria-label={`View ${l.title}`} />
                 <div className="flex gap-4 p-4">
