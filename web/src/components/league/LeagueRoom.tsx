@@ -5,7 +5,7 @@ import { bidIncrement, minNextBid, round2 } from "../../lib/bidding";
 import { dateTime, money, remaining } from "../../lib/format";
 import { serverNow, useServerNow } from "../../lib/clock";
 import { useProfileNames } from "../../lib/profiles";
-import { LEAGUE_DEFAULTS, freeColors, useLeagueTeams } from "../../lib/useLeagueTeams";
+import { LEAGUE_DEFAULTS, freeColors, leagueMaxBid, maxBidReason, teamCode, useLeagueTeams } from "../../lib/useLeagueTeams";
 import type { Auction, LeagueTeam, Lot, LotMedia } from "../../lib/types";
 import { DesktopChat, FloatingChat } from "../FloatingChat";
 import { BidLog } from "../BidLog";
@@ -152,21 +152,12 @@ function JoinOrMyTeam({
   const shareUrl = typeof window !== "undefined" ? window.location.href.split("?")[0] : "";
   const telegram = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`Join my auction league "${auction.title}" on AuctionHub`)}`;
 
-  const autoShort = (n: string) =>
-    n
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 4);
 
   async function join(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.rpc("join_league", { p_auction_id: auction.id, p_name: name.trim(), p_short_name: (short || autoShort(name)).padEnd(2, "X"), p_color: color });
+    const { error } = await supabase.rpc("join_league", { p_auction_id: auction.id, p_name: name.trim(), p_short_name: (short || teamCode(name)).padEnd(2, "X"), p_color: color });
     setBusy(false);
     if (error) setError(errorMessage(error));
   }
@@ -248,7 +239,7 @@ function JoinOrMyTeam({
               className="input uppercase"
               maxLength={4}
               pattern="[A-Za-z0-9]{2,4}"
-              placeholder={autoShort(name) || "MM"}
+              placeholder={teamCode(name) || "MM"}
               value={short}
               onChange={(e) => setShort(e.target.value.toUpperCase())}
             />
@@ -408,8 +399,9 @@ function OnTheBlock({
   const minBid = minNextBid(current, s);
   const step = bidIncrement(Number(current.current_bid ?? current.start_price), s);
   const squad = myTeam ? lots.filter((l) => l.winner_team_id === myTeam.id && l.status === "sold").length : 0;
-  const reserveNeed = Math.max(league.squad_min - squad - 1, 0) * league.min_base;
-  const maxAllowed = myTeam ? Number(myTeam.purse_left) - reserveNeed : 0;
+  const limit = leagueMaxBid(Number(myTeam?.purse_left ?? 0), squad, league);
+  const reserveNeed = limit.reserve;
+  const maxAllowed = myTeam ? limit.max : 0;
   // The host can limit bids to the next step only (settings.custom_bids = false).
   const options = s.custom_bids === false ? [minBid] : [minBid, round2(minBid + step), round2(minBid + step * 3)];
   const iLead = myTeam && current.winner_team_id === myTeam.id;
@@ -421,9 +413,7 @@ function OnTheBlock({
       : waiting
         ? `Bidding opens in ${remaining(opensIn)}.`
         : minBid > maxAllowed
-          ? reserveNeed > 0
-            ? `Your max bid is ${money(maxAllowed, s)}: ${money(reserveNeed, s)} stays in your purse to fill ${Math.max(league.squad_min - squad - 1, 0)} more squad places at the minimum base.`
-            : `Not enough purse left: ${money(myTeam.purse_left, s)}.`
+          ? maxBidReason(limit, Number(myTeam.purse_left), s)
           : null;
   const cover = media.get(current.id)?.[0];
   const total = league.lot_seconds * 1000;

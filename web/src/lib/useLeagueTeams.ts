@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase, channelName } from "./supabase";
-import type { LeagueTeam } from "./types";
+import type { AuctionSettings, LeagueTeam } from "./types";
+import { money } from "./format";
 
 /** League teams for an auction, kept live via Realtime (purse changes, joins, leaves). */
 export function useLeagueTeams(auctionId: string | undefined, enabled: boolean) {
@@ -77,4 +78,32 @@ export function teamPalette(maxTeams: number): string[] {
 export function freeColors(maxTeams: number, taken: string[]): string[] {
   const used = new Set(taken.map((c) => c.toLowerCase()));
   return teamPalette(maxTeams).filter((c) => !used.has(c.toLowerCase()));
+}
+
+/**
+ * The most a team may bid now: its purse, minus enough to fill the rest of the
+ * minimum squad at the minimum base price (the player on the block counts as one).
+ */
+export function leagueMaxBid(purseLeft: number, squad: number, league: { squad_min: number; min_base: number }) {
+  const slots = Math.max(league.squad_min - squad - 1, 0);
+  const reserve = slots * league.min_base;
+  return { slots, reserve, max: Number(purseLeft) - reserve };
+}
+
+/** A team's short code from its name: "Coastal Kites" -> "CK" (up to 4 letters). */
+export const teamCode = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 4);
+
+/** Why a bid above the team's limit is not allowed, in words. */
+export function maxBidReason(limit: ReturnType<typeof leagueMaxBid>, purseLeft: number, settings?: AuctionSettings): string {
+  return limit.reserve > 0
+    ? `Your max bid is ${money(limit.max, settings)}: ${money(limit.reserve, settings)} stays in your purse to fill ${limit.slots} more squad places at the minimum base.`
+    : `Not enough purse left: ${money(purseLeft, settings)}.`;
 }
