@@ -1,5 +1,6 @@
 import { PlayIcon } from "@phosphor-icons/react";
-import { photoSrcSet, publicUrl, thumbUrl } from "../lib/media";
+import { publicUrl, thumbUrl } from "../lib/media";
+import { SharpImg } from "./SharpImg";
 
 /**
  * A lot photo or video at list size. Photos (GIFs keep animating) use their
@@ -10,12 +11,11 @@ export function MediaThumb({
   media,
   className = "",
   playBadge = true,
-  sizes = "160px",
 }: {
   media: { path: string; thumb_path?: string | null; kind: "image" | "video" };
   className?: string;
   playBadge?: boolean;
-  /** How wide the box is (CSS sizes): the browser then picks the copy that stays sharp. */
+  /** Kept for callers; the photo now measures its own box (SharpImg). */
   sizes?: string;
 }) {
   if (media.kind === "video") {
@@ -33,16 +33,5 @@ export function MediaThumb({
       </span>
     );
   }
-  const full = publicUrl("lot-media", media.path);
-  return (
-    <img
-      src={thumbUrl(media)}
-      srcSet={photoSrcSet(full, media.thumb_path ? thumbUrl(media) : null)}
-      sizes={sizes}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      className={`object-cover ${className}`}
-    />
-  );
+  return <SharpImg thumb={media.thumb_path ? thumbUrl(media) : null} full={publicUrl("lot-media", media.path)} className={`object-cover ${className}`} />;
 }

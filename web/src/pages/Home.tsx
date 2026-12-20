@@ -12,7 +12,7 @@ import { t } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { TIER_STYLE, tierRank, useHostTiers, type Tier } from "../lib/hostTiers";
 import { EventBanner, MysteryDrop, RemindButton, TopGuessers, useActiveEvent, useMyReminders } from "../components/HomeExtras";
-import { photoSrcSet } from "../lib/media";
+import { SharpImg } from "../components/SharpImg";
 
 const tr = t;
 
@@ -330,9 +330,9 @@ function When({ a }: { a: Row }) {
   return <>{t("Ended {date}", { date: dateTime(a.ends_at) })}</>;
 }
 
-function Cover({ a, className, sizes = "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" }: { a: Pick<Row, "cover_url" | "cover_thumb_url" | "title">; className: string; sizes?: string }) {
+function Cover({ a, className, eager = false }: { a: Pick<Row, "cover_url" | "cover_thumb_url" | "title">; className: string; eager?: boolean }) {
   return a.cover_url ? (
-    <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url, a.cover_thumb_url, 960, 2400)} sizes={sizes} alt="" decoding="async" className={`${className} object-cover`} loading="lazy" />
+    <SharpImg eager={eager} thumb={a.cover_thumb_url} full={a.cover_url} className={`${className} object-cover`} />
   ) : (
     <div className={`${className} plate flex items-center justify-center`}>
       <span className="font-display text-5xl font-extrabold">{a.title.slice(0, 1).toUpperCase()}</span>
@@ -351,7 +351,7 @@ function CatalogueRow({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; 
       {remind && <RemindButton auctionId={a.id} on={remind.on} onChange={remind.set} />}
       <Link viewTransition to={`/a/${a.id}`} className="catalogue-row group">
         {/* Phones get the photo; wide screens get the lot number and a floating cover on hover. */}
-        <Cover a={a} sizes="80px" className="h-20 w-20 rounded-2xl md:hidden" />
+        <Cover a={a} className="h-20 w-20 rounded-2xl md:hidden" />
         <span className="lot-no hidden text-7xl md:block" aria-hidden="true">
           {String(i + 1).padStart(2, "0")}
         </span>
@@ -383,7 +383,7 @@ function CatalogueRow({ a, i, tier, remind }: { a: Row; i: number; tier?: Tier; 
           </span>
         </div>
         <span className="catalogue-peek" aria-hidden="true">
-          <Cover a={a} sizes="320px" className="h-full w-full" />
+          <Cover a={a} className="h-full w-full" />
         </span>
       </Link>
     </li>
@@ -430,7 +430,7 @@ function LotOnTheBlock({ l }: { l: FloorLot }) {
     <Link viewTransition to={`/a/${l.auction_id}`} className="block-lot enter group" style={{ ["--i" as string]: 3 }}>
       <span className="lot-tag">{t("Lot 01")}</span>
       <div className="relative overflow-hidden rounded-[18px]">
-        <Cover a={l.auctions} sizes="(min-width: 1024px) 36vw, 100vw" className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.04]" />
+        <Cover a={l.auctions} eager className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.04]" />
         <span className="chip absolute top-3 left-3 gap-1.5 bg-ink/80 text-snow">
           <span className="live-dot" aria-hidden="true" /> {t("On the block")}
         </span>
