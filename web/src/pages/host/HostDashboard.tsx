@@ -14,9 +14,9 @@ import { CategoryIcon } from "../../components/CategoryIcon";
 import { TEMPLATES } from "../../lib/templates";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
-import { photoSrcSet } from "../../lib/media";
 import { Masthead } from "../../components/Masthead";
 import { EmptyState } from "../../components/EmptyState";
+import { SharpImg } from "../../components/SharpImg";
 
 type Row = Auction & { lots: { count: number }[]; sold?: { count: number }[] };
 type Filter = "all" | "live" | "next" | "draft" | "done";
@@ -222,7 +222,7 @@ function AuctionCard({ a, i, cohost, onDuplicate, onDelete }: { a: Row; i: numbe
     <article className="reveal card group flex flex-col overflow-hidden" style={{ ["--i" as string]: i % 4 }}>
       <Link viewTransition to={primary.to} className="relative block aspect-[16/7] overflow-hidden" tabIndex={-1} aria-hidden="true">
         {a.cover_url ? (
-          <img src={a.cover_thumb_url ?? a.cover_url} srcSet={photoSrcSet(a.cover_url, a.cover_thumb_url, 960, 2400)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" decoding="async" alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
+          <SharpImg thumb={a.cover_thumb_url} full={a.cover_url} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
         ) : (
           <div className="plate flex h-full w-full items-center justify-center">
             <CategoryIcon name={a.category ?? "Other"} className="h-10 w-10" />

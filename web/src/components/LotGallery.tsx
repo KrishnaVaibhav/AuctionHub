@@ -2,9 +2,10 @@ import { useState } from "react";
 import { ArrowsOutIcon, CameraIcon } from "@phosphor-icons/react";
 import { MediaViewer } from "./MediaViewer";
 import { t } from "../lib/i18n";
-import { photoSrcSet, publicUrl, thumbUrl } from "../lib/media";
+import { publicUrl, thumbUrl } from "../lib/media";
 import type { LotMedia } from "../lib/types";
 import { MediaThumb } from "./MediaThumb";
+import { SharpImg } from "./SharpImg";
 
 export function LotGallery({ items, title }: { items: LotMedia[]; title: string }) {
   const [index, setIndex] = useState(0);
@@ -27,15 +28,7 @@ export function LotGallery({ items, title }: { items: LotMedia[]; title: string 
           <video key={src} src={src} controls playsInline preload="metadata" className="h-full w-full bg-black object-contain" />
         ) : (
           <button type="button" className="h-full w-full cursor-zoom-in" onClick={() => setViewing(Math.min(index, items.length - 1))} aria-label={t("View full screen")}>
-            <img
-              src={src}
-              srcSet={photoSrcSet(src, current.thumb_path ? thumbUrl(current) : null)}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              alt={title}
-              decoding="async"
-              fetchPriority="high"
-              className="h-full w-full object-contain"
-            />
+            <SharpImg eager thumb={current.thumb_path ? thumbUrl(current) : null} full={src} alt={title} className="h-full w-full object-contain" />
           </button>
         )}
         <button
