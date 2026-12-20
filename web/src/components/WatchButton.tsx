@@ -15,7 +15,9 @@ export function WatchButton({ lotId, userId, compact = false }: { lotId: string;
       title={watching ? "Remove from watchlist" : "Add to watchlist"}
       className={`btn-ghost ${compact ? "px-2 py-1" : "py-1.5"} ${watching ? "border-brand-400 text-brand-700" : ""}`}
     >
-      <StarIcon size={16} weight={watching ? "fill" : "bold"} aria-hidden="true" />
+      <span key={watching ? "on" : "off"} className="icon-swap inline-flex">
+        <StarIcon size={16} weight={watching ? "fill" : "bold"} aria-hidden="true" />
+      </span>
       {!compact && (watching ? "Watching" : "Watch")}
     </button>
   );

@@ -55,7 +55,7 @@ export function EventBanner({ ev, active, onToggle }: { ev: SiteEvent; active: b
   return (
     <section
       className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-[28px] p-5 text-snow sm:p-6"
-      style={{ background: `linear-gradient(120deg, #0c0a09 30%, ${ev.color})` }}
+      style={{ background: `linear-gradient(120deg in oklch, #0c0a09 30%, ${ev.color})` }}
     >
       <SparkleIcon size={28} weight="fill" className="text-brand-300" aria-hidden="true" />
       <div className="min-w-0 flex-1">

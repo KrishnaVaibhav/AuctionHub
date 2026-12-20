@@ -177,7 +177,7 @@ export function LiveStage({
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="h-2 min-w-32 flex-1 overflow-hidden rounded-full bg-white/10" role="meter" aria-label={t("Hype")} aria-valuenow={Math.round(hype * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-orange-500 to-rose-500 transition-[width] duration-700 ease-[var(--ease-spring)]"
+              className="h-full rounded-full bg-linear-to-r/oklch from-amber-300 via-orange-500 to-rose-500 transition-[width] duration-700 ease-[var(--ease-spring)]"
               style={{ width: `${Math.max(4, hype * 100)}%` }}
             />
           </div>

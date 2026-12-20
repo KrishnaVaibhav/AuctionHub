@@ -105,7 +105,7 @@ function Draft({ auction, lots, onClose }: { auction: Auction; lots: Lot[]; onCl
         </div>
 
         {lot ? (
-          <div className="rounded-[26px] p-5 text-snow" style={{ background: `linear-gradient(135deg, #0c0a09 45%, ${leader != null && leader >= 0 ? bots[leader].color : leader === -1 ? "#10b981" : "#44403c"})` }}>
+          <div className="rounded-[26px] p-5 text-snow" style={{ background: `linear-gradient(135deg in oklch, #0c0a09 45%, ${leader != null && leader >= 0 ? bots[leader].color : leader === -1 ? "#10b981" : "#44403c"})` }}>
             <p className="text-xs font-semibold tracking-widest text-brand-300 uppercase">
               Player {i + 1} of {pool.length}
             </p>

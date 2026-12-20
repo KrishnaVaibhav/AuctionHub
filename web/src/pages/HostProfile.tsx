@@ -164,7 +164,7 @@ function AuctionList({ title, rows, empty }: { title: string; rows: Auction[]; e
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
           {rows.map((a) => (
             <Link viewTransition key={a.id} to={`/a/${a.id}`} className="card flex gap-3 overflow-hidden p-3 card-hover">
-              <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-stone-100">
+              <div className="h-16 w-20 shrink-0 overflow-hidden rounded-[6px] bg-stone-100">
                 {a.cover_url && <SharpImg thumb={a.cover_thumb_url} full={a.cover_url} className="h-full w-full object-cover" />}
               </div>
               <div className="min-w-0">

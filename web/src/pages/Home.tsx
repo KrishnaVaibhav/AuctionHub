@@ -241,7 +241,7 @@ export function Home() {
             </label>
           </div>
 
-          <div className="scrollbar-none flex gap-1.5 overflow-x-auto px-0.5 py-0.5">
+          <div className="fade-x scrollbar-none flex gap-1.5 overflow-x-auto px-0.5 py-0.5">
             {[["", "All"] as const, ["league", "Team leagues"] as const, ...CATEGORIES].map(([k, label]) => (
               <button
                 key={k || "all"}
@@ -497,7 +497,7 @@ function Ticker({ lots }: { lots: FloorLot[] }) {
   const reps = Math.max(1, Math.ceil(8 / items.length)) * 2;
   const strip = Array.from({ length: reps }, (_, r) => items.map((it) => ({ ...it, key: `${it.key}-${r}` }))).flat();
   return (
-    <div className="mx-[calc(50%-50vw)] -mt-12 overflow-hidden bg-brand-400 text-ink" role="marquee" aria-label={t("Live prices")}>
+    <div className="fade-edges mx-[calc(50%-50vw)] -mt-12 overflow-hidden bg-brand-400 text-ink" role="marquee" aria-label={t("Live prices")}>
       <div className="marquee flex w-max items-center py-3.5">
         {strip.map((it, i) => {
           const copy = i >= items.length;

@@ -476,7 +476,7 @@ function OnTheBlock({
 
       <div
         className="relative overflow-hidden rounded-[32px] p-5 text-snow shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] sm:p-7"
-        style={{ background: leader ? `linear-gradient(135deg, #0c0a09 40%, ${leader.color})` : "linear-gradient(135deg, #0c0a09 50%, #44403c)" }}
+        style={{ background: leader ? `linear-gradient(135deg in oklch, #0c0a09 40%, ${leader.color})` : "linear-gradient(135deg in oklch, #0c0a09 50%, #44403c)" }}
       >
         <div className="flex flex-col gap-5 sm:flex-row">
           <button
@@ -658,7 +658,7 @@ function OnTheBlock({
       {upNext.length > 0 && (
         <div className="card p-4">
           <p className="mb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">Up next</p>
-          <div className="scrollbar-none flex gap-2 overflow-x-auto">
+          <div className="fade-x scrollbar-none flex gap-2 overflow-x-auto">
             {upNext.slice(0, 12).map((l) => (
               <span key={l.id} className="chip shrink-0 bg-stone-100 py-1 text-stone-700">
                 #{l.position + 1} {l.title} · {money(l.start_price, s)}

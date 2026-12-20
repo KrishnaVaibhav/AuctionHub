@@ -27,7 +27,7 @@ export function ShareButton({ title, url, className = "btn-ghost h-10 w-10 p-0" 
 
   return (
     <button type="button" className={className} onClick={() => void share()} aria-label={copied ? t("Link copied") : t("Share this lot")} title={copied ? t("Link copied") : t("Share this lot")}>
-      {copied ? <CheckIcon size={16} weight="bold" aria-hidden="true" /> : <ShareNetworkIcon size={16} weight="bold" aria-hidden="true" />}
+      <span key={copied ? "done" : "share"} className="icon-swap inline-flex">{copied ? <CheckIcon size={16} weight="bold" aria-hidden="true" /> : <ShareNetworkIcon size={16} weight="bold" aria-hidden="true" />}</span>
     </button>
   );
 }
