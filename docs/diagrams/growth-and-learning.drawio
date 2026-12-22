@@ -1,0 +1,151 @@
+<mxfile host="app.diagrams.net" agent="AuctionHub docs">
+  <diagram id="growth" name="Growth and learning">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1620" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="&lt;b&gt;AuctionHub: how the right people find it and learn to use it&lt;/b&gt;" style="text;html=1;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="15" width="900" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="legLive" value="Live today" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="20" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legPlan" value="Planned" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;dashed=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1440" y="20" width="120" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- A: Who -->
+        <mxCell id="A" value="1. Who it is for" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="80" width="230" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="&lt;b&gt;League organisers (start here)&lt;/b&gt;&lt;br&gt;Cricket, sports and office leagues. One organiser brings 6 to 12 team owners." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;strokeWidth=2;" vertex="1" parent="A">
+          <mxGeometry x="15" y="55" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="&lt;b&gt;Collectors and resellers&lt;/b&gt;&lt;br&gt;WhatsApp and Facebook groups. From week 6." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="A">
+          <mxGeometry x="15" y="165" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="&lt;b&gt;Charity and school fundraisers&lt;/b&gt;&lt;br&gt;One charity auction by week 10." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="A">
+          <mxGeometry x="15" y="255" width="200" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- B: Where they hear of it -->
+        <mxCell id="B" value="2. Where they hear of it" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="285" y="80" width="230" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="&lt;b&gt;Hand-held first auctions&lt;/b&gt;&lt;br&gt;You set up the first auction with 10 organisers." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;strokeWidth=2;" vertex="1" parent="B">
+          <mxGeometry x="15" y="55" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="&lt;b&gt;WhatsApp invites&lt;/b&gt;&lt;br&gt;Links with ?ref= so you see who brought whom." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="B">
+          <mxGeometry x="15" y="133" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="&lt;b&gt;Reels and Shorts&lt;/b&gt;&lt;br&gt;Screen recordings of the guide's live demos." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="B">
+          <mxGeometry x="15" y="211" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" value="&lt;b&gt;Community answers&lt;/b&gt;&lt;br&gt;Reply to &quot;how do we run our auction?&quot; with a tutorial link." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="B">
+          <mxGeometry x="15" y="289" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" value="&lt;b&gt;Search pages (later)&lt;/b&gt;&lt;br&gt;Guide topics, once the permanent domain is bought." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;dashed=1;fontSize=11;" vertex="1" parent="B">
+          <mxGeometry x="15" y="367" width="200" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- C: First click -->
+        <mxCell id="C" value="3. First click" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="550" y="80" width="230" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;b&gt;Auction link /a/:id&lt;/b&gt;&lt;br&gt;Shows a preview card in WhatsApp." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="C">
+          <mxGeometry x="15" y="55" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Tutorial link /guide#topic&lt;/b&gt;&lt;br&gt;With its own preview card, so organisers can forward it." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;dashed=1;fontSize=11;" vertex="1" parent="C">
+          <mxGeometry x="15" y="133" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;Home page&lt;/b&gt;&lt;br&gt;Live auctions, higher-badge hosts first." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="C">
+          <mxGeometry x="15" y="211" width="200" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- D: Learn -->
+        <mxCell id="D" value="4. Learn when they need it" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="815" y="80" width="230" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;Tutorials and practice draft&lt;/b&gt;&lt;br&gt;Start-to-finish tutorials; try a draft before the real one." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="D">
+          <mxGeometry x="15" y="55" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="&lt;b&gt;&quot;Why?&quot; on error messages&lt;/b&gt;&lt;br&gt;Opens the matching fix in the guide." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;dashed=1;fontSize=11;" vertex="1" parent="D">
+          <mxGeometry x="15" y="133" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="&lt;b&gt;&quot;?&quot; next to hard features&lt;/b&gt;&lt;br&gt;Auto-bid, league max bid, CSV import, rules." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;dashed=1;fontSize=11;" vertex="1" parent="D">
+          <mxGeometry x="15" y="211" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="&lt;b&gt;First-time hints&lt;/b&gt;&lt;br&gt;Shown once: new host, first league visit, first manual bid." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;dashed=1;fontSize=11;" vertex="1" parent="D">
+          <mxGeometry x="15" y="289" width="200" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- E: Use -->
+        <mxCell id="E" value="5. Use it" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="80" width="230" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="&lt;b&gt;Host runs the auction&lt;/b&gt;&lt;br&gt;Lots, rules, room controls." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="E">
+          <mxGeometry x="15" y="55" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="&lt;b&gt;Everyone bids from their phone&lt;/b&gt;&lt;br&gt;Team owners, bidders, watchers." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="E">
+          <mxGeometry x="15" y="133" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="&lt;b&gt;Results and replay&lt;/b&gt;&lt;br&gt;Who won what, and for how much." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="E">
+          <mxGeometry x="15" y="211" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="e1e2" style="endArrow=block;html=1;strokeColor=#b85450;" edge="1" parent="E" source="e1" target="e2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2e3" style="endArrow=block;html=1;strokeColor=#b85450;" edge="1" parent="E" source="e2" target="e3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- F: Spread -->
+        <mxCell id="F" value="6. Spread it" style="swimlane;html=1;startSize=40;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1345" y="80" width="230" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="&lt;b&gt;Share card&lt;/b&gt;&lt;br&gt;Live today. Adding a &quot;Made with AuctionHub&quot; line is planned." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="F">
+          <mxGeometry x="15" y="55" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="&lt;b&gt;&quot;Run your own league&quot; button&lt;/b&gt;&lt;br&gt;On finished league rooms." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;dashed=1;fontSize=11;" vertex="1" parent="F">
+          <mxGeometry x="15" y="133" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="&lt;b&gt;Host link and ?ref= invites&lt;/b&gt;&lt;br&gt;Every bidder can become the next host." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="F">
+          <mxGeometry x="15" y="211" width="200" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Flow between stages -->
+        <mxCell id="AB" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="A" target="B">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="BC" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="B" target="C">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="CD" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="C" target="D">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DE" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="D" target="E">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="EF" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="E" target="F">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Loop back -->
+        <mxCell id="loop" value="Each finished auction brings in the next organiser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;html=1;strokeWidth=2;strokeColor=#d79b00;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="F" target="B">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="590" />
+              <mxPoint x="400" y="590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Metrics -->
+        <mxCell id="metrics" value="&lt;b&gt;Check every week&lt;/b&gt;&lt;br&gt;Guide visits from in-app links vs the header icon &amp;nbsp;|&amp;nbsp; hosts who open a tutorial and then finish an auction &amp;nbsp;|&amp;nbsp; sign-ups from ?ref= links &amp;nbsp;|&amp;nbsp; organisers who run a second auction" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="630" width="1555" height="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
